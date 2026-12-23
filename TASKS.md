@@ -26,7 +26,7 @@ Xong mục 2 thì dừng cho chủ dự án duyệt hình.
 Mục tiêu là có thứ để chủ dự án xem sớm. Chưa làm trang chủ, chưa viết nội dung dài.
 - [x] Test rồi viết phép tính rơi: chân không, có không khí, vật rất nhẹ, độ cao rất nhỏ
 - [~] Cảnh 3D: tháp, giàn thả, mặt đất, trời, ánh sáng, bóng đổ
-- [~] Sáu vật thả, mỗi vật đúng chất liệu
+- [x] Sáu vật thả, mỗi vật đúng chất liệu
 - [~] Cảnh sống khi đứng yên: mây, cỏ, cây, bụi nắng
 - [~] Vuốt cắt dây, cầm vật lên rồi thả, kéo giàn đổi độ cao. Chạy được bằng chuột, ngón tay và bàn phím
 - [~] Rơi: bóng mờ theo thời gian, bụi, rung nhẹ, camera bám theo, tốc độ chậm
