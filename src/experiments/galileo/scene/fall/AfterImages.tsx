@@ -6,7 +6,7 @@
  */
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
-import { BoxGeometry, InstancedMesh, MeshBasicMaterial, Object3D, type Group } from 'three';
+import { BoxGeometry, InstancedMesh, MeshBasicMaterial, Object3D, Vector3, type Group } from 'three';
 import { PALETTE } from '../../../../scene/look';
 import { metresToUnits } from '../../layout';
 import { OBJECTS, momentAt } from '../../physics';
@@ -15,6 +15,7 @@ import type { BodyState, LabState, World } from '../../types';
 import { ObjectModel } from '../objects/ObjectModel';
 import { bodyPose, type BodyPose } from '../rig/pose';
 import { STEP_S, copyStride, countPassed, planTicks, sameDrop, tickCapacity } from './afterImages';
+import { pushBehind } from './copyPlace';
 import type { ShownDrop } from './useShownDrop';
 
 /** Opacity of the copies, of the thread under each copy, and of the thread between the lanes. */
@@ -23,6 +24,8 @@ const MARK_OPACITY = 0.75;
 const LINK_OPACITY = 0.3;
 /** Thickness of the threads, scene units. */
 const THREAD = 0.014;
+/** Copies are drawn this many radii farther away, so the live object always passes cleanly in front of them. */
+const COPY_DEPTH = 1.6;
 
 const threadGeometry = new BoxGeometry(1, 1, 1);
 const helper = new Object3D();
@@ -87,6 +90,8 @@ export function LaneAfterImages({ shown }: { shown: ShownDrop }) {
   const capacity = tickCapacity(id, world);
   const ticks = useMemo(() => (drop ? planTicks(drop, world) : []), [drop, world]);
   const copies = useRef<Group>(null);
+  /** True places of the copies, by copy number. */
+  const places = useRef<Vector3[]>([]);
   const marks = useThreads(capacity);
 
   useEffect(() => {
@@ -101,17 +106,20 @@ export function LaneAfterImages({ shown }: { shown: ShownDrop }) {
       marks.lay(i, pose.x - half, low, pose.x + half, low, THREAD);
       if (tick.hasCopy) {
         const copy = copies.current?.children[i / stride];
-        copy?.position.set(pose.x, pose.y, pose.z);
+        places.current[i / stride] = new Vector3(pose.x, pose.y, pose.z);
         copy?.rotation.set(0, 0, pose.roll);
       }
     }
   }, [drop, ticks, world, marks, stride]);
 
-  useFrame(() => {
+  useFrame(({ camera }) => {
     const passed = countPassed(sinceRelease(drop), ticks.length);
     marks.show(passed, MARK_OPACITY * visibility);
     copies.current?.children.forEach((copy, i) => {
-      copy.visible = i * stride < passed;
+      const place = places.current[i];
+      copy.visible = place !== undefined && i * stride < passed && (ticks[i * stride]?.hasCopy ?? false);
+      if (!place || !copy.visible) return;
+      copy.scale.setScalar(pushBehind(copy.position.copy(place), camera.position, COPY_DEPTH * OBJECTS[id].displayRadius));
     });
   });
 

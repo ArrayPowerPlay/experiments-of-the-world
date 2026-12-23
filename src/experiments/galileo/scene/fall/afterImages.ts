@@ -3,9 +3,10 @@
  *
  * Quick objects get a full see-through copy at every tick. A feather needs about 30 s, which would be 120 overlapping
  * copies, so a slow object gets a copy only at every 2nd, 4th or 8th tick: the step is longer but still equal.
+ * A copy that would overlap the object lying on the ground is left out too; its mark stays.
  * The small tick marks are never thinned out, so both lanes can always be compared at the same 0.25 s rhythm.
  */
-import { HEIGHT_MAX_M } from '../../layout';
+import { HEIGHT_MAX_M, metresToUnits } from '../../layout';
 import { EARTH, OBJECTS, fallTime, momentAt } from '../../physics';
 import type { BodyState, ObjectId, World } from '../../types';
 
@@ -42,11 +43,12 @@ export function planTicks(body: BodyState, world: World): Tick[] {
   if (body.mode !== 'released' || body.releasedAtS === null) return [];
   const duration = fallTime(OBJECTS[body.objectId], world, body.heightM);
   const stride = copyStride(body.objectId, world);
+  const lyingHeight = 2 * OBJECTS[body.objectId].displayRadius;
   const ticks: Tick[] = [];
   for (let i = 0; i * STEP_S < duration - LANDING_GAP_S; i += 1) {
     const sinceReleaseS = i * STEP_S;
     const { heightM } = momentAt(body, world, body.releasedAtS + sinceReleaseS);
-    ticks.push({ sinceReleaseS, heightM, hasCopy: i % stride === 0 });
+    ticks.push({ sinceReleaseS, heightM, hasCopy: i % stride === 0 && (i === 0 || metresToUnits(heightM) >= lyingHeight) });
   }
   return ticks;
 }

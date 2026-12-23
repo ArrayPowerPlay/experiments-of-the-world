@@ -16,11 +16,13 @@ import {
   MeshStandardMaterial,
   Object3D,
   PlaneGeometry,
+  Vector4,
 } from 'three';
 import { MATERIALS, PALETTE } from '../../../../scene/look';
 import { momentAt } from '../../physics';
 import { labStore } from '../../state/labStore';
 import type { Lane } from '../../types';
+import { roundObstacles } from './copyPlace';
 import { createPuffMaterial, createRingMaterial } from './dustMaterial';
 import { DUST_LIFE_S, RING_LIFE_S, grainAt, impactStrength, makeGrains, makePuffs, puffAt, ringAt, seeded } from './impact';
 import { createMarkTexture } from './markTexture';
@@ -42,6 +44,8 @@ class LandingMeshes {
   private readonly place = new InstancedBufferAttribute(new Float32Array(MAX_PUFFS * 4), 4).setUsage(DynamicDrawUsage);
   private readonly look = new InstancedBufferAttribute(new Float32Array(MAX_PUFFS * 2), 2).setUsage(DynamicDrawUsage);
   private readonly dustGeometry = new InstancedBufferGeometry();
+  /** Middle and radius of both live balls, shared with the dust shader. */
+  private readonly balls = [new Vector4(), new Vector4()];
   private readonly dust: Mesh;
   private readonly plane = new PlaneGeometry(2, 2);
   private readonly ringMaterial = createRingMaterial();
@@ -62,7 +66,9 @@ class LandingMeshes {
     this.dustGeometry.setAttribute('position', quad.getAttribute('position'));
     this.dustGeometry.setAttribute('aPlace', this.place);
     this.dustGeometry.setAttribute('aLook', this.look);
-    this.dust = new Mesh(this.dustGeometry, createPuffMaterial());
+    const dustMaterial = createPuffMaterial();
+    dustMaterial.uniforms.uBalls!.value = this.balls;
+    this.dust = new Mesh(this.dustGeometry, dustMaterial);
     this.dust.renderOrder = 6;
 
     this.plane.rotateX(-Math.PI / 2);
@@ -134,6 +140,8 @@ class LandingMeshes {
   private drawDust(t: number, strength: number, visibility: number): void {
     this.dust.visible = t < DUST_LIFE_S;
     if (!this.dust.visible) return;
+    const { bodies, world } = labStore.getState();
+    roundObstacles(bodies, world, labStore.now(), this.balls);
     const count = Math.min(MAX_PUFFS, Math.round(7 + strength * MAX_PUFFS));
     this.dustGeometry.instanceCount = count;
     for (let i = 0; i < count; i += 1) {

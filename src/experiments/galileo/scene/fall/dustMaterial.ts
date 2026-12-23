@@ -2,7 +2,7 @@
  * Materials drawn by small shaders: soft round dust puffs that are lit like little balls of haze, and the flat dust ring.
  * Both use the scene's tone mapping, so dust sits in the same light as everything else.
  */
-import { Color, DoubleSide, ShaderMaterial, Vector3 } from 'three';
+import { Color, DoubleSide, ShaderMaterial, Vector3, Vector4 } from 'three';
 import { LIGHT, PALETTE } from '../../../../scene/look';
 import { SUN_POSITION } from '../../layout';
 
@@ -25,20 +25,22 @@ function dustColours(): { lit: Color; shade: Color } {
 
 /**
  * Puffs always face the camera. Per puff: `aPlace` (x, y, z, size) and `aLook` (opacity, seed).
- * They thin out towards the ground instead of being cut off by it.
+ * They thin out towards the ground, and in front of the two balls in `uBalls` (middle, radius), instead of being cut off:
+ * a flat puff would otherwise leave a hard circle on the ball.
  */
 export function createPuffMaterial(): ShaderMaterial {
   const { lit, shade } = dustColours();
   return new ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    uniforms: { uLit: { value: lit }, uShade: { value: shade }, uSun: { value: new Vector3(...SUN_POSITION).normalize() } },
+    uniforms: { uLit: { value: lit }, uShade: { value: shade }, uSun: { value: new Vector3(...SUN_POSITION).normalize() }, uBalls: { value: [new Vector4(), new Vector4()] } },
     vertexShader: /* glsl */ `
       attribute vec4 aPlace;
       attribute vec2 aLook;
       varying vec2 vAt;
       varying vec2 vLook;
       varying float vHeight;
+      varying vec3 vWorld;
       void main() {
         vAt = position.xy * 2.0;
         vLook = aLook;
@@ -46,18 +48,31 @@ export function createPuffMaterial(): ShaderMaterial {
         vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
         vec3 up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
         vec3 world = centre.xyz + (right * position.x + up * position.y) * 2.0 * aPlace.w;
+        vWorld = world;
         vHeight = world.y / max(aPlace.w, 0.001);
         gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
       }`,
     fragmentShader: /* glsl */ `
       uniform vec3 uLit; uniform vec3 uShade; uniform vec3 uSun;
-      varying vec2 vAt; varying vec2 vLook; varying float vHeight;
+      uniform vec4 uBalls[2];
+      varying vec2 vAt; varying vec2 vLook; varying float vHeight; varying vec3 vWorld;
       ${NOISE}
+      // 1 = free, falling softly to 0 where this point of the puff reaches the surface of the ball behind it.
+      float clearOf(vec4 ball) {
+        vec3 ray = vWorld - cameraPosition;
+        float far = length(ray);
+        ray /= far;
+        vec3 from = cameraPosition - ball.xyz;
+        float along = dot(from, ray);
+        float inside = along * along - dot(from, from) + ball.w * ball.w;
+        if (ball.w <= 0.0 || inside <= 0.0) return 1.0;
+        return smoothstep(0.0, 0.35, -along - sqrt(inside) - far);
+      }
       void main() {
         float shape = cloud(vAt * 1.5 + vLook.y * 37.0);
         float edge = length(vAt) + (shape - 0.5) * 0.75;
         float density = smoothstep(0.95, 0.1, edge) * (0.45 + 0.8 * shape) * smoothstep(0.0, 0.45, vHeight);
-        float alpha = density * vLook.x;
+        float alpha = density * vLook.x * clearOf(uBalls[0]) * clearOf(uBalls[1]);
         if (alpha < 0.004) discard;
         vec3 sun = (viewMatrix * vec4(uSun, 0.0)).xyz;
         vec3 bulge = normalize(vec3(vAt + (shape - 0.5) * 0.6, 0.75));
