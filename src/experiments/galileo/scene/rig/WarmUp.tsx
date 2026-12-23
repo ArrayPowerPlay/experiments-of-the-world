@@ -10,6 +10,7 @@ import { labStore } from '../../state/labStore';
 import type { ObjectId } from '../../types';
 import { halfHeight } from './pose';
 import { objectParts, prepareObject, tieParts } from '../objects/library';
+import { isBusy } from './warmUpRule';
 
 /** Quiet time after the scene appears before the first step, and pause between steps, ms. */
 const START_MS = 2500;
@@ -77,10 +78,9 @@ export function WarmUp() {
     ]);
     let cancelIdle = (): void => undefined;
     let timer = 0;
-    /** Does the next step, unless the visitor is busy with the experiment: then it tries again later. */
+    /** Does the next step, unless something important is moving: then it tries again later. */
     const next = (): void => {
-      const isBusy = labStore.getState().bodies.some((body) => body.mode !== 'hanging');
-      const step = isBusy ? undefined : steps[0];
+      const step = isBusy(labStore.getState(), labStore.now()) ? undefined : steps[0];
       let isDone = true;
       if (step) {
         const startTime = performance.now();
