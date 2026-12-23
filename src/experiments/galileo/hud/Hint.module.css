@@ -1,0 +1,31 @@
+/* A strip of paper at the top, beside the title: the ropes and the landing spot stay in view. */
+.hint {
+  margin: 0 auto;
+  padding: 0.25rem 0.875rem;
+  text-align: center;
+  text-wrap: balance;
+  background: var(--paper-grain), var(--paper-light);
+  border-radius: 2px;
+  box-shadow: var(--shadow-resting);
+  transition: opacity 0.4s, visibility 0.4s;
+}
+
+.hint[data-done] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (width < 1180px) {
+  .hint {
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+}
+
+/* No room beside the title: a row of its own. */
+@media (width < 700px) {
+  .hint {
+    order: 1;
+    max-width: 17rem;
+  }
+}
