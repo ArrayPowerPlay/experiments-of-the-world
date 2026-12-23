@@ -10,6 +10,10 @@ import { BASE_RADIUS, SUN_POSITION, TABLE_Y, TOWER } from '../experiments/galile
 import { SkyDome } from './SkyDome';
 import { LIGHT, TONE } from './look';
 import { fitShadowFrustum } from './shadowFit';
+import { installSmoothShadows } from './smoothShadows';
+
+// Before any material is compiled.
+installSmoothShadows();
 
 /** The sun light stands this many times farther away than SUN_POSITION, so the tower is never behind it. */
 const SUN_DISTANCE_FACTOR = 2.4;
