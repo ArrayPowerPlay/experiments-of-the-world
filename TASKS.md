@@ -29,7 +29,7 @@ Mục tiêu là có thứ để chủ dự án xem sớm. Chưa làm trang chủ
 - [x] Sáu vật thả, mỗi vật đúng chất liệu
 - [x] Cảnh sống khi đứng yên: mây, cỏ, cây, bụi nắng
 - [~] Vuốt cắt dây, cầm vật lên rồi thả, kéo giàn đổi độ cao. Chạy được bằng chuột, ngón tay và bàn phím
-- [~] Rơi: bóng mờ theo thời gian, bụi, rung nhẹ, camera bám theo, tốc độ chậm
+- [x] Rơi: bóng mờ theo thời gian, bụi, rung nhẹ, camera bám theo, tốc độ chậm
 - [ ] Chụp nhiều thời điểm, tự xem và sửa
 - [ ] **DỪNG: đưa chủ dự án xem, duyệt animation và chốt hẳn phong cách hình**
 
