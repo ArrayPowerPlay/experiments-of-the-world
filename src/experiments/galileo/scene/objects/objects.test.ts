@@ -64,6 +64,10 @@ describe.each(IDS)('%s', (id) => {
     if (id !== 'feather') expect(material.side).toBe(FrontSide);
   });
 
+  it('uses one shader for ghosts of every opacity, so that fading compiles nothing new', () => {
+    expect(ghostMaterial(id, 0, 0.4).customProgramCacheKey()).toBe(ghostMaterial(id, 0, 0.1).customProgramCacheKey());
+  });
+
   it('is tied at the middle of its top', () => {
     expect(attachPoint(id).toArray()).toEqual([0, r, 0]);
   });

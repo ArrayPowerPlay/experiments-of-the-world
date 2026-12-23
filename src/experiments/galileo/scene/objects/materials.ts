@@ -54,6 +54,34 @@ export interface GhostLook {
 }
 
 /**
+ * Lets a see-through ball read as round at a glance, inside its one ordinary draw: the side away from the sun is darker, the
+ * sunny side carries a broad soft spot, and the outline is a paler, slightly denser rim, like thin blown glass.
+ * Only the first directional light (the sun) is used.
+ */
+function giveVolume(material: MeshStandardMaterial): void {
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `vec3 ghostEye = normalize(vViewPosition);
+      float ghostRim = pow(1.0 - clamp(dot(normal, ghostEye), 0.0, 1.0), 3.0);
+      float ghostSun = 0.5, ghostSpot = 0.0;
+      #if NUM_DIR_LIGHTS > 0
+        vec3 ghostSunDir = directionalLights[0].direction;
+        ghostSun = smoothstep(-0.35, 0.95, dot(normal, ghostSunDir));
+        ghostSpot = pow(max(dot(normal, normalize(ghostSunDir + ghostEye)), 0.0), 24.0);
+      #endif
+      vec3 ghostLight = vec3(1.0, 0.9, 0.74);
+      outgoingLight *= mix(0.28, 1.2, ghostSun);
+      outgoingLight += ghostLight * 0.42 * ghostSpot;
+      outgoingLight = mix(outgoingLight, ghostLight, ghostRim * mix(0.3, 0.65, ghostSun));
+      diffuseColor.a = min(1.0, diffuseColor.a * (1.0 + 0.45 * ghostRim + 0.35 * ghostSpot + 0.2 * (1.0 - ghostSun)));
+      #include <opaque_fragment>`,
+    );
+  };
+  material.customProgramCacheKey = () => 'ghost-volume';
+}
+
+/**
  * See-through copy material: lit like the object but plain and cheap. Back faces are not drawn (so no inner walls show),
  * and depth is not written (so ghosts never cut holes in each other).
  */
@@ -64,6 +92,7 @@ export function createGhostMaterial(look: GhostLook, step: number): MeshStandard
     roughness: 0.8, transparent: true, opacity: step / GHOST_STEPS, depthWrite: false,
   });
   material.forceSinglePass = true;
+  if (!look.twoSided) giveVolume(material);
   return material;
 }
 

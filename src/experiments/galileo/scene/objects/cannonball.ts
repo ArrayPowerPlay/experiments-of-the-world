@@ -44,6 +44,6 @@ export function buildCannonball(radius: number): ObjectParts {
   const material = new MeshStandardMaterial({ ...MATERIALS.iron, ...maps, color: '#ffffff', roughness: 1, metalness: 0.72 });
   return {
     solid: [{ geometry: new SphereGeometry(radius, 80, 48), material }],
-    ghost: [{ geometry: new SphereGeometry(radius, 32, 20), look: { map: maps.map, tone: '#6f6c6c' } }],
+    ghost: [{ geometry: new SphereGeometry(radius, 32, 20), look: { map: maps.map, tone: '#565355' } }],
   };
 }
