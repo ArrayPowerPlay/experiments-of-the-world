@@ -1,0 +1,172 @@
+/**
+ * Three small birds that come now and then, circle the tower a few times, alternate wing beats with long glides, and leave again.
+ * The path is a pure function of time; the wings bend in the shader at the shoulder and again at the wrist.
+ */
+import {
+  BufferGeometry, Color, DoubleSide, DynamicDrawUsage, Float32BufferAttribute, InstancedBufferAttribute, InstancedMesh, Matrix4,
+  MeshStandardMaterial, Vector3,
+} from 'three';
+import { PALETTE } from '../../../../scene/look';
+import type { LifePart } from './lifePart';
+
+const BIRDS = 3;
+const TAU = Math.PI * 2;
+/** Seconds between two visits, and how long a visit lasts (coming and leaving included). */
+const VISIT_EVERY = 71;
+const VISIT_LENGTH = 47;
+const COMING = 7;
+/** Middle of the circles: between tower and lanes, so the birds go round everything. */
+const CENTRE = { x: -0.4, z: -0.6 };
+
+/** Where a bird is and how its wings move. */
+export interface BirdPose {
+  position: Vector3;
+  /** 0 = away, 1 = fully here. */
+  presence: number;
+  flapPhase: number;
+  /** Size of the wing beat in radians; near zero while gliding. */
+  flapSize: number;
+}
+
+/** Creates a pose to be reused every frame. */
+export function createBirdPose(): BirdPose {
+  return { position: new Vector3(), presence: 0, flapPhase: 0, flapSize: 0 };
+}
+
+/** Smooth step from 0 to 1. */
+function smooth(x: number): number {
+  const c = Math.min(1, Math.max(0, x));
+  return c * c * (3 - 2 * c);
+}
+
+/** Fills `out` with the pose of bird `index` at `t` seconds. Allocates nothing. */
+export function birdPoseAt(index: number, t: number, out: BirdPose): BirdPose {
+  // The first visit begins a few seconds after the page opens; birds follow each other.
+  const s = (((t - 4 - index * 0.9) % VISIT_EVERY) + VISIT_EVERY) % VISIT_EVERY;
+  out.presence = smooth(s / COMING) * smooth((VISIT_LENGTH - s) / COMING);
+  const angle = -(0.27 * t + index * 0.42 + 0.1 * Math.sin(t * 0.31 + index * 2));
+  const radius = 6.3 + index * 0.35 + 0.5 * Math.sin(t * 0.23 + index * 2.1) + 5 * (1 - out.presence);
+  out.position.set(
+    CENTRE.x + Math.cos(angle) * radius,
+    10.6 + index * 0.55 + 0.7 * Math.sin(t * 0.37 + index * 1.9) + 2.5 * (1 - out.presence),
+    CENTRE.z + Math.sin(angle) * radius,
+  );
+  const effort = smooth(0.5 + 1.4 * Math.sin(t * 0.8 + index * 2.6));
+  out.flapPhase = (t * TAU * 2.3 + index * 1.7) % TAU;
+  out.flapSize = 0.06 + 0.62 * effort;
+  return out;
+}
+
+/** Builds a bird 0.94 units across, flying towards +z: slim body, forked tail, pointed swept wings. */
+function buildBird(): BufferGeometry {
+  const positions: number[] = [];
+  const colors: number[] = [];
+  const back = new Color(PALETTE.iron);
+  const belly = new Color(PALETTE.paper);
+  const wing = new Color(PALETTE.iron).lerp(new Color(PALETTE.stoneDark), 0.3);
+  const hand = wing.clone().lerp(back, 0.4);
+  /** Adds one triangle in one colour. */
+  const face = (c: Color, ...points: readonly (readonly [number, number, number])[]): void => {
+    for (const p of points) {
+      positions.push(...p);
+      colors.push(c.r, c.g, c.b);
+    }
+  };
+  // Body: rings of eight points between beak and tail.
+  const rings = [[0.215, 0.002], [0.18, 0.011], [0.155, 0.026], [0.12, 0.028], [0.05, 0.04], [-0.06, 0.034], [-0.17, 0.012]] as const;
+  for (let i = 0; i < rings.length - 1; i++) {
+    const [z0, r0] = rings[i] ?? [0, 0];
+    const [z1, r1] = rings[i + 1] ?? [0, 0];
+    for (let j = 0; j < 8; j++) {
+      const [a, b] = [(j / 8) * TAU, ((j + 1) / 8) * TAU];
+      const at = (angle: number, r: number, z: number) => [Math.cos(angle) * r, Math.sin(angle) * r, z] as const;
+      const c = j >= 4 ? belly : back;
+      face(c, at(a, r0, z0), at(b, r0, z0), at(b, r1, z1));
+      face(c, at(a, r0, z0), at(b, r1, z1), at(a, r1, z1));
+    }
+  }
+  for (const s of [-1, 1]) {
+    // Half of the forked tail.
+    face(back, [0, 0.005, -0.14], [s * 0.016, 0.005, -0.14], [s * 0.07, 0.005, -0.3]);
+    face(back, [0, 0.005, -0.14], [s * 0.07, 0.005, -0.3], [0, 0.005, -0.23]);
+    /** A point of the flat, open wing. */
+    const at = (x: number, z: number) => [s * x, 0.02, z] as const;
+    // Broad inner wing, then a hand that narrows in a curve to the swept tip.
+    const [shoulder, wrist, inner, armpit] = [at(0.02, 0.09), at(0.17, 0.125), at(0.17, -0.045), at(0.02, -0.07)];
+    const [front, rear, tip] = [at(0.32, 0.06), at(0.3, -0.055), at(0.47, -0.09)];
+    face(wing, shoulder, wrist, inner);
+    face(wing, shoulder, inner, armpit);
+    face(hand, wrist, front, rear);
+    face(hand, wrist, rear, inner);
+    face(hand, front, tip, rear);
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+/** Vertex code: turns the wing at the shoulder, and its outer half again at the wrist a moment later. */
+const FLAP_GLSL = /* glsl */ `
+#include <begin_vertex>
+{
+  float reach = max(abs(position.x) - 0.02, 0.0);
+  if (abs(position.x) > 0.1) {
+    float inner = min(reach, 0.15);
+    float outer = reach - inner;
+    float a = 0.12 + aFlap.y * sin(aFlap.x);
+    float b = a * 0.35 - 0.05 + aFlap.y * 1.15 * sin(aFlap.x - 1.0);
+    transformed.x = sign(position.x) * (0.02 + inner * cos(a) + outer * cos(b));
+    transformed.y += inner * sin(a) + outer * sin(b);
+  }
+}`;
+
+/** Creates the birds. */
+export function createBirds(): LifePart {
+  const geometry = buildBird();
+  const flap = new InstancedBufferAttribute(new Float32Array(BIRDS * 2), 2).setUsage(DynamicDrawUsage);
+  geometry.setAttribute('aFlap', flap);
+  // Flat shading recomputes the light from the bent wing, so each beat catches the sun.
+  const material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: DoubleSide, flatShading: true });
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute vec2 aFlap;')
+      .replace('#include <begin_vertex>', FLAP_GLSL);
+  };
+  const object = new InstancedMesh(geometry, material, BIRDS);
+  object.name = 'birds';
+  object.frustumCulled = false;
+  object.instanceMatrix.setUsage(DynamicDrawUsage);
+
+  const [now, next] = [createBirdPose(), createBirdPose()];
+  const [forward, right, up, matrix] = [new Vector3(), new Vector3(), new Vector3(), new Matrix4()];
+  return {
+    object,
+    update({ time }) {
+      let seen = false;
+      for (let i = 0; i < BIRDS; i++) {
+        birdPoseAt(i, time, now);
+        birdPoseAt(i, time + 0.05, next);
+        seen ||= now.presence > 0;
+        forward.subVectors(next.position, now.position).normalize();
+        // Lean into the turn: tip the bird's "up" towards the middle of the circle.
+        up.set(CENTRE.x - now.position.x, 0, CENTRE.z - now.position.z).normalize().multiplyScalar(0.42);
+        up.y += 1;
+        right.crossVectors(up, forward).normalize();
+        up.crossVectors(forward, right);
+        matrix.makeBasis(right, up, forward).scale(next.position.setScalar(now.presence));
+        matrix.setPosition(now.position);
+        object.setMatrixAt(i, matrix);
+        flap.setXY(i, now.flapPhase, now.flapSize);
+      }
+      object.visible = seen;
+      object.instanceMatrix.needsUpdate = flap.needsUpdate = true;
+    },
+    dispose() {
+      geometry.dispose();
+      material.dispose();
+      object.dispose();
+    },
+  };
+}
