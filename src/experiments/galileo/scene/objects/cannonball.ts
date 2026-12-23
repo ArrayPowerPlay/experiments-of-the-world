@@ -3,6 +3,7 @@ import { MeshStandardMaterial, SphereGeometry } from 'three';
 import { MATERIALS, PALETTE } from '../../../../scene/look';
 import type { ObjectParts } from './materials';
 import { fbm, noise, scatter, smooth, type ScatterHit } from './noise';
+import type { Steps } from './steps';
 import { paintBall, rgb, setColour, shade, tint, type Paint } from './surface';
 
 const IRON = rgb('#5d5c5e');
@@ -39,8 +40,8 @@ function paintIron(x: number, y: number, z: number, out: Paint): void {
 }
 
 /** Builds the cannonball with the given radius. */
-export function buildCannonball(radius: number): ObjectParts {
-  const maps = paintBall(1024, paintIron);
+export function* buildCannonball(radius: number): Steps<ObjectParts> {
+  const maps = yield* paintBall(1024, paintIron);
   const material = new MeshStandardMaterial({ ...MATERIALS.iron, ...maps, color: '#ffffff', roughness: 1, metalness: 0.72 });
   return {
     solid: [{ geometry: new SphereGeometry(radius, 80, 48), material }],

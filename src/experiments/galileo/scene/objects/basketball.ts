@@ -7,6 +7,7 @@
 import { MeshStandardMaterial, SphereGeometry } from 'three';
 import type { ObjectParts } from './materials';
 import { fbm, scatter, smooth, type ScatterHit } from './noise';
+import type { Steps } from './steps';
 import { paintBall, rgb, setColour, shade, tint, type Paint } from './surface';
 
 const LEATHER = rgb('#c75c1d');
@@ -62,8 +63,8 @@ function paintLeather(px: number, py: number, pz: number, out: Paint): void {
 }
 
 /** Builds the basketball with the given radius. */
-export function buildBasketball(radius: number): ObjectParts {
-  const maps = paintBall(1024, paintLeather);
+export function* buildBasketball(radius: number): Steps<ObjectParts> {
+  const maps = yield* paintBall(1024, paintLeather);
   const material = new MeshStandardMaterial({ ...maps, roughness: 1, metalness: 0 });
   return {
     solid: [{ geometry: new SphereGeometry(radius, 80, 48), material }],

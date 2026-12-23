@@ -10,6 +10,7 @@ import type { ObjectId } from '../../types';
 import { featherTiePoints } from './feather';
 import type { ModelPart, ObjectParts } from './materials';
 import { merged } from './shapes';
+import type { Steps } from './steps';
 import { byteTexture, rgb } from './surface';
 
 /** Rope as a twisted cord: a small striped colour texture, painted once. */
@@ -66,14 +67,20 @@ function loops(radius: number, thickness: number, count: number, turn: number): 
   });
 }
 
-/** Ball net: cords that wind down both ways and cross in diamonds. */
-function net(radius: number, thickness: number): BufferGeometry[] {
+/** Ball net: cords that wind down both ways and cross in diamonds. Pauses after each cord. */
+function* net(radius: number, thickness: number): Steps<BufferGeometry[]> {
   const cords = 8;
-  return Array.from({ length: cords * 2 }, (_, k) => cord(curveThrough(16, (q) => {
-    const theta = 0.05 + q * (Math.PI - 0.1), way = k % 2 === 0 ? 1 : -1;
-    const phi = ((k >> 1) * 2 * Math.PI) / cords + way * 2.4 * (q - 0.5);
-    return new Vector3(Math.sin(theta) * Math.cos(phi), Math.cos(theta), Math.sin(theta) * Math.sin(phi)).multiplyScalar(radius + thickness * 0.5);
-  }), thickness, 36, 4));
+  const pieces: BufferGeometry[] = [];
+  for (let k = 0; k < cords * 2; k += 1) {
+    const way = k % 2 === 0 ? 1 : -1;
+    pieces.push(cord(curveThrough(16, (q) => {
+      const theta = 0.05 + q * (Math.PI - 0.1);
+      const phi = ((k >> 1) * 2 * Math.PI) / cords + way * 2.4 * (q - 0.5);
+      return new Vector3(Math.sin(theta) * Math.cos(phi), Math.cos(theta), Math.sin(theta) * Math.sin(phi)).multiplyScalar(radius + thickness * 0.5);
+    }), thickness, 36, 4));
+    yield;
+  }
+  return pieces;
 }
 
 /** Two crossed strips of paper tape lying on top of a ball. */
@@ -94,7 +101,7 @@ function tape(radius: number): BufferGeometry {
 }
 
 /** Builds the tie of one object; `parts` is the finished object it has to fit. */
-export function buildTie(id: ObjectId, parts: ObjectParts): ModelPart[] {
+export function* buildTie(id: ObjectId, parts: ObjectParts): Steps<ModelPart[]> {
   const r = OBJECTS[id].displayRadius;
   /** Merges cords into one rope-coloured piece. */
   const ropes = (pieces: BufferGeometry[]): ModelPart => ({ geometry: merged(pieces), material: rope() });
@@ -104,7 +111,7 @@ export function buildTie(id: ObjectId, parts: ObjectParts): ModelPart[] {
     case 'musketBall':
       return [ropes([...loops(r, 0.0085, 2, 0.75), ...knot(r + 0.012, 0.016)])];
     case 'basketball':
-      return [ropes([...net(r, 0.0085), ...knot(r + 0.016, 0.026)])];
+      return [ropes([...(yield* net(r, 0.0085)), ...knot(r + 0.016, 0.026)])];
     case 'apple':
       return [ropes([
         cord(curveThrough(28, (q) => new Vector3(Math.cos(q * 20) * 0.021, r - 0.045 + q * 0.035, Math.sin(q * 20) * 0.021)), 0.0075, 80, 5),

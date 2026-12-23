@@ -9,6 +9,7 @@ import { BufferAttribute, Color, DoubleSide, MeshStandardMaterial, Vector3, type
 import { makeThin, type ObjectParts } from './materials';
 import { hash, mix, noise, smooth } from './noise';
 import { indexed, merged, painted, verticalRange, wrappedGrid } from './shapes';
+import type { Steps } from './steps';
 
 /** Length of the feather divided by displayRadius. */
 export const FEATHER_LENGTH_RATIO = 2.9;
@@ -110,8 +111,8 @@ function barbReach(s: number, slope: number, side: -1 | 1): number {
   return inside;
 }
 
-/** Adds the tidy barbs of the vane on one side. */
-function addVane(ribbons: RibbonBuilder, side: -1 | 1): void {
+/** Adds the tidy barbs of the vane on one side, pausing after each. */
+function* addVane(ribbons: RibbonBuilder, side: -1 | 1): Steps<void> {
   const root = new Vector3(), up = new Vector3(), colour = new Color();
   const spacing = (0.99 - DOWN_END) / BARBS;
   for (let i = 0; i < BARBS; i += 1) {
@@ -132,11 +133,12 @@ function addVane(ribbons: RibbonBuilder, side: -1 | 1): void {
     const wide = spacing * 1.35 / Math.hypot(1, slope) * 1.25;
     ribbons.add(points, up, (q) => wide * (q > 0.99 ? 0.35 : 1.08 - 0.2 * q),
       (q) => vaneColour(s + q * reach * slope * (0.62 + 0.38 * q), q * reach, colour).multiplyScalar(0.93 + 0.12 * random));
+    yield;
   }
 }
 
-/** Adds loose, curly down near the quill. */
-function addDown(ribbons: RibbonBuilder): void {
+/** Adds loose, curly down near the quill, pausing after each strand. */
+function* addDown(ribbons: RibbonBuilder): Steps<void> {
   const root = new Vector3(), up = new Vector3(0, 1, 0), colour = new Color();
   for (let i = 0; i < DOWN_STRANDS * 2; i += 1) {
     const side = i % 2 === 0 ? 1 : -1;
@@ -155,6 +157,7 @@ function addDown(ribbons: RibbonBuilder): void {
       );
     });
     ribbons.add(points, up, (q) => 0.003 * (1 - 0.6 * q), () => colour.copy(DOWN).multiplyScalar(0.9 + 0.1 * b));
+    yield;
   }
 }
 
@@ -218,12 +221,19 @@ const SHAFT_COLUMNS = 8;
 const SHAFT_ROWS = 40;
 
 /** Builds the feather; see the size convention at the top of this file. */
-export function buildFeather(radius: number): ObjectParts {
+export function* buildFeather(radius: number): Steps<ObjectParts> {
   const ribbons = new RibbonBuilder();
-  addVane(ribbons, -1);
-  addVane(ribbons, 1);
-  addDown(ribbons);
-  const geometry = pose(merged([buildShaft(SHAFT_COLUMNS, SHAFT_ROWS), ribbons.build()]), radius);
+  yield* addVane(ribbons, -1);
+  yield* addVane(ribbons, 1);
+  yield* addDown(ribbons);
+  const shaft = buildShaft(SHAFT_COLUMNS, SHAFT_ROWS);
+  yield;
+  const barbs = ribbons.build();
+  yield;
+  const whole = merged([shaft, barbs]);
+  yield;
+  const geometry = pose(whole, radius);
+  yield;
   const material = makeThin(new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.66 }), { through: 0.95, edge: 0 });
   return {
     solid: [{ geometry, material }],

@@ -6,7 +6,8 @@ import { MeshStandardMaterial, Vector3 } from 'three';
 import { MATERIALS } from '../../../../scene/look';
 import type { ObjectParts } from './materials';
 import { fbm, hash, smooth } from './noise';
-import { ballDirection, fitHeight, wrappedGrid } from './shapes';
+import { ballDirection, fitHeight, wrappedGridSteps } from './shapes';
+import type { Steps } from './steps';
 import { paintBall, rgb, setColour, shade, tint, type Paint } from './surface';
 
 const LEAD = rgb('#9ca2ab');
@@ -108,14 +109,14 @@ function paintLead(x: number, y: number, z: number, out: Paint): void {
 }
 
 /** Builds the musket ball with the given half height. */
-export function buildMusketBall(radius: number): ObjectParts {
-  const maps = paintBall(512, paintLead);
+export function* buildMusketBall(radius: number): Steps<ObjectParts> {
+  const maps = yield* paintBall(512, paintLead);
   const dir = new Vector3();
-  const skin = (columns: number, rows: number) => wrappedGrid(columns, rows, (u, v, out) => {
+  const skin = (columns: number, rows: number) => wrappedGridSteps(columns, rows, (u, v, out) => {
     ballDirection(u, v, dir);
     out.copy(dir).multiplyScalar(leadRadius(dir));
   });
-  const geometry = skin(96, 60), ghost = skin(32, 20);
+  const geometry = yield* skin(96, 60), ghost = yield* skin(32, 20);
   fitHeight([geometry], radius);
   fitHeight([ghost], radius);
   const material = new MeshStandardMaterial({ ...MATERIALS.lead, ...maps, color: '#ffffff', roughness: 1, metalness: 0.5 });

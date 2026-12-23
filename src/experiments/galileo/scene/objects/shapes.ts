@@ -2,6 +2,8 @@
 import { BufferAttribute, BufferGeometry, Color, Vector3 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
+import { finish, type Steps } from './steps';
+
 /** Writes the surface point for u (once round) and v (0 bottom .. 1 top) into `out`. */
 export type SurfaceFunction = (u: number, v: number, out: Vector3) => void;
 
@@ -11,6 +13,11 @@ export type SurfaceFunction = (u: number, v: number, out: Vector3) => void;
  * must shrink to one point.
  */
 export function wrappedGrid(columns: number, rows: number, surface: SurfaceFunction): BufferGeometry {
+  return finish(wrappedGridSteps(columns, rows, surface));
+}
+
+/** The same as `wrappedGrid`, pausing after every row, for surface functions that take long. */
+export function* wrappedGridSteps(columns: number, rows: number, surface: SurfaceFunction): Steps<BufferGeometry> {
   const positions: number[] = [], normals: number[] = [], uvs: number[] = [], indices: number[] = [];
   const p = new Vector3(), a = new Vector3(), b = new Vector3(), c = new Vector3(), d = new Vector3();
   const e = 1e-3;
@@ -25,6 +32,7 @@ export function wrappedGrid(columns: number, rows: number, surface: SurfaceFunct
       const n = a.sub(b).cross(c.sub(d)).normalize();
       positions.push(p.x, p.y, p.z); normals.push(n.x, n.y, n.z); uvs.push(u, v);
     }
+    yield;
   }
   const stride = columns + 1;
   for (let row = 0; row < rows; row += 1) {

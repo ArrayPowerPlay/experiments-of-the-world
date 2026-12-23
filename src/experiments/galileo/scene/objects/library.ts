@@ -12,9 +12,10 @@ import { buildFeather } from './feather';
 import { createGhostMaterial, ghostStep, type ModelPart, type ObjectParts } from './materials';
 import { buildMusketBall } from './musketBall';
 import { buildPingPongBall } from './pingPongBall';
+import { advance, type Steps } from './steps';
 import { buildTie } from './ties';
 
-const BUILDERS: Record<ObjectId, (radius: number) => ObjectParts> = {
+const BUILDERS: Record<ObjectId, (radius: number) => Steps<ObjectParts>> = {
   cannonball: buildCannonball,
   musketBall: buildMusketBall,
   apple: buildApple,
@@ -24,27 +25,57 @@ const BUILDERS: Record<ObjectId, (radius: number) => ObjectParts> = {
 };
 
 const objects = new Map<ObjectId, ObjectParts>();
+/** The building work of each object, begun or finished. */
+const works = new Map<ObjectId, Steps<void>>();
 const ties = new Map<ObjectId, readonly ModelPart[]>();
 const ghosts = new Map<string, MeshStandardMaterial>();
 
-/** Shared geometry and materials of one object. The first call paints its textures (a fraction of a second). */
-export function objectParts(id: ObjectId): ObjectParts {
-  let parts = objects.get(id);
-  if (!parts) {
-    parts = BUILDERS[id](OBJECTS[id].displayRadius);
-    objects.set(id, parts);
-  }
-  return parts;
+/** Builds an object and then its tie, putting each on its shelf as soon as it is finished. */
+function* build(id: ObjectId): Steps<void> {
+  const parts = yield* BUILDERS[id](OBJECTS[id].displayRadius);
+  objects.set(id, parts);
+  yield;
+  ties.set(id, yield* buildTie(id, parts));
 }
 
-/** Shared geometry and materials of the rope, net or tape that holds one object. */
-export function tieParts(id: ObjectId): readonly ModelPart[] {
-  let parts = ties.get(id);
-  if (!parts) {
-    parts = buildTie(id, objectParts(id));
-    ties.set(id, parts);
+/** The building work of an object: where it was left, or from the beginning. */
+function workOn(id: ObjectId): Steps<void> {
+  let work = works.get(id);
+  if (!work) {
+    work = build(id);
+    works.set(id, work);
   }
-  return parts;
+  return work;
+}
+
+/** Takes something from its shelf; if it is not there yet, does the building work up to that point first. */
+function take<T>(shelf: ReadonlyMap<ObjectId, T>, id: ObjectId): T {
+  for (;;) {
+    const found = shelf.get(id);
+    if (found) return found;
+    if (workOn(id).next().done && !shelf.has(id)) throw new Error(`Object ${id} could not be built.`);
+  }
+}
+
+/**
+ * Shared geometry and materials of one object, at once. If it is not ready yet, the rest of its textures is painted now, which
+ * can take a noticeable part of a second; call `prepareObject` in quiet moments beforehand to avoid that.
+ */
+export function objectParts(id: ObjectId): ObjectParts {
+  return take(objects, id);
+}
+
+/** Shared geometry and materials of the rope, net or tape that holds one object, at once. */
+export function tieParts(id: ObjectId): readonly ModelPart[] {
+  return take(ties, id);
+}
+
+/**
+ * Builds an object and its tie bit by bit: works for about `budgetMs` and returns true once both are ready.
+ * `objectParts` and `tieParts` may be called at any time in between; they carry on from the same place.
+ */
+export function prepareObject(id: ObjectId, budgetMs: number): boolean {
+  return ties.has(id) || advance(workOn(id), budgetMs).done === true;
 }
 
 /** Shared see-through material for piece number `piece` of an object's after-image. */

@@ -5,6 +5,7 @@
 import { MeshStandardMaterial, SphereGeometry } from 'three';
 import { makeThin, type ObjectParts } from './materials';
 import { fbm, noise, smooth } from './noise';
+import type { Steps } from './steps';
 import { paintBall, rgb, setColour, shade, tint, type Paint } from './surface';
 
 const CELLULOID = rgb('#fbf7ec');
@@ -54,8 +55,8 @@ function paintCelluloid(x: number, y: number, z: number, out: Paint): void {
 }
 
 /** Builds the table tennis ball with the given radius. */
-export function buildPingPongBall(radius: number): ObjectParts {
-  const maps = paintBall(1024, paintCelluloid);
+export function* buildPingPongBall(radius: number): Steps<ObjectParts> {
+  const maps = yield* paintBall(1024, paintCelluloid);
   const material = makeThin(new MeshStandardMaterial({ ...maps, roughness: 1, metalness: 0 }), { through: 0.5, edge: 0.7 });
   return {
     solid: [{ geometry: new SphereGeometry(radius, 64, 40), material }],

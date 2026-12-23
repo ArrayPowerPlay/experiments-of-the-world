@@ -6,7 +6,8 @@ import { BufferAttribute, Color, DoubleSide, MeshPhysicalMaterial, MeshStandardM
 import { PALETTE } from '../../../../scene/look';
 import { makeThin, type ObjectParts } from './materials';
 import { clamp01, fbm, mix, noise, scatter, smooth, type ScatterHit } from './noise';
-import { ballDirection, fitHeight, indexed, merged, painted, wrappedGrid } from './shapes';
+import { ballDirection, fitHeight, indexed, merged, painted, wrappedGrid, wrappedGridSteps } from './shapes';
+import type { Steps } from './steps';
 import { paintBall, rgb, setColour, shade, tint, type Paint } from './surface';
 
 const YELLOW = rgb('#e6b63c');
@@ -115,13 +116,14 @@ function buildCalyx(): BufferGeometry {
 }
 
 /** Builds the apple; its height INCLUDING the stem is twice `radius`. */
-export function buildApple(radius: number): ObjectParts {
-  const maps = paintBall(1024, paintSkin);
+export function* buildApple(radius: number): Steps<ObjectParts> {
+  const maps = yield* paintBall(1024, paintSkin);
   const dir = new Vector3();
-  const skin = (columns: number, rows: number) => wrappedGrid(columns, rows, (u, v, out) => fruitPoint(u, v, dir, out));
-  const fruit = skin(88, 60), ghostFruit = skin(28, 18);
+  const skin = (columns: number, rows: number) => wrappedGridSteps(columns, rows, (u, v, out) => fruitPoint(u, v, dir, out));
+  const fruit = yield* skin(88, 60), ghostFruit = yield* skin(28, 18);
   const trim = merged([painted(buildStem(12, 28), STEM), buildLeaf(40, 10), buildCalyx()]);
   const ghostTrim = merged([painted(buildStem(6, 14), STEM), buildLeaf(12, 4)]);
+  yield;
   fitHeight([fruit, trim], radius);
   fitHeight([ghostFruit, ghostTrim], radius);
   // Thin layer of wax over the skin.

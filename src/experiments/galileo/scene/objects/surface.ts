@@ -4,6 +4,8 @@
  */
 import { Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, RepeatWrapping, RGBAFormat, SRGBColorSpace } from 'three';
 
+import type { Steps } from './steps';
+
 /** Red, green, blue as screen (sRGB) values 0..1. */
 export type Rgb = readonly [number, number, number];
 
@@ -58,6 +60,9 @@ export function byteTexture(data: Uint8Array, width: number, height: number, isC
   return texture;
 }
 
+/** Pixels painted between two pauses: well under a millisecond of work. */
+const PIXELS_PER_STEP = 128;
+
 /** Converts 0..1 to a byte, clamped. */
 function toByte(x: number): number {
   return Math.max(0, Math.min(255, Math.round(x * 255)));
@@ -66,8 +71,9 @@ function toByte(x: number): number {
 /**
  * Paints a `width` x `width / 2` picture that fits the uv layout of three.js SphereGeometry (and of `wrappedGrid`).
  * Bumps become a normal map with physically correct slopes, so `height` really is a fraction of the radius.
+ * Pauses many times in every row.
  */
-export function paintBall(width: number, painter: Painter): SurfaceMaps {
+export function* paintBall(width: number, painter: Painter): Steps<SurfaceMaps> {
   const height = width / 2;
   const colour = new Uint8Array(width * height * 4);
   const rough = new Uint8Array(width * height * 4);
@@ -85,6 +91,7 @@ export function paintBall(width: number, painter: Painter): SurfaceMaps {
       colour.set([toByte(paint.r), toByte(paint.g), toByte(paint.b), 255], i * 4);
       // three.js reads roughness from green and metalness from blue.
       rough.set([255, toByte(paint.roughness), 255, 255], i * 4);
+      if (col % PIXELS_PER_STEP === PIXELS_PER_STEP - 1) yield;
     }
   }
   const step = (2 * Math.PI) / width; // radians per pixel, equal in both directions
@@ -98,6 +105,7 @@ export function paintBall(width: number, painter: Painter): SurfaceMaps {
       const length = Math.hypot(nx, ny, 1);
       normal.set([toByte(nx / length / 2 + 0.5), toByte(ny / length / 2 + 0.5), toByte(1 / length / 2 + 0.5), 255], (row * width + col) * 4);
     }
+    yield;
   }
   return {
     map: byteTexture(colour, width, height, true),
