@@ -1,0 +1,27 @@
+# Local-only files (never published)
+.claude/
+
+# Dependencies and builds
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+
+# Test output
+coverage/
+test-results/
+playwright-report/
+screenshots/
+
+# Working files of agents and local browser libraries
+.work/
+__pycache__/
+.venv/
+
+# Environment and editor files
+.env
+.env.*
+*.log
+.DS_Store
+.vscode/
+.idea/
