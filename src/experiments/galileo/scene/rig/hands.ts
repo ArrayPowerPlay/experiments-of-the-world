@@ -57,9 +57,13 @@ export interface Hands {
   letGo: (lane: Lane) => void;
   /** Sideways speed of a carried object, scene units/s; 0 when not carried. Used to tilt it. */
   sidewaysSpeed: (lane: Lane) => number;
-  /** Wanted height of the rig, metres. The beam goes there with some inertia. */
-  moveBeamTo: (heightM: number) => void;
-  /** Height the beam is on its way to, or null when it rests. */
+  /**
+   * Wanted height of the rig, metres. The beam goes there with some inertia, and fallen objects are hung back first.
+   * A cut or a dropped object always wins: it stops the beam where it is. `drag` is any object that stands for one
+   * continuous drag: once something has fallen during that drag, its later moves are ignored.
+   */
+  moveBeamTo: (heightM: number, drag?: object) => void;
+  /** Height the beam is on its way to, or null when it rests or was stopped by a drop. */
   beamTarget: () => number | null;
   /** Advances all springs by one real frame and writes the results to the store. */
   step: (realDeltaS: number) => void;
@@ -71,9 +75,13 @@ export function createHands(store: LabStore): Hands {
   const beam: SpringState = { value: 0, velocity: 0 };
   let beamTarget: number | null = null;
   let beamWritten = 0;
+  let lastDrag: object | undefined;
 
   /** True while the store says this body is in the hand; a reset or another part of the page may have taken it away. */
   const isHeld = (lane: Lane): boolean => store.getState().bodies[lane].mode === 'held';
+
+  /** True while an object is falling or lies on the ground. */
+  const hasDropped = (): boolean => store.getState().bodies.some((body) => body.mode === 'released');
 
   const moveTo = (lane: Lane, heightM: number, x: number): void => {
     const carry = carries[lane];
@@ -101,11 +109,11 @@ export function createHands(store: LabStore): Hands {
     store.carry(lane, carry.height.value, carry.x.value);
   };
 
-  /** Moves the beam along its spring until it has arrived. */
+  /** Moves the beam along its spring until it has arrived, or until something is dropped: moving on would hang it back up. */
   const stepBeam = (deltaS: number): void => {
     if (beamTarget === null) return;
-    if (store.getState().rigHeightM !== beamWritten) {
-      // Somebody else (the height slider) moved the rig: they win.
+    if (hasDropped() || store.getState().rigHeightM !== beamWritten) {
+      // Also stops when somebody else has set the height: they win.
       beamTarget = null;
       return;
     }
@@ -138,15 +146,23 @@ export function createHands(store: LabStore): Hands {
       store.letGo(lane);
     },
     sidewaysSpeed: (lane) => carries[lane]?.x.velocity ?? 0,
-    moveBeamTo(heightM) {
+    moveBeamTo(heightM, drag) {
       if (!Number.isFinite(heightM)) return;
+      const sameDrag = drag !== undefined && drag === lastDrag;
+      lastDrag = drag;
+      if (hasDropped()) {
+        beamTarget = null;
+        if (sameDrag) return;
+        // By the rule of the store this hangs dropped objects back, here at the present height.
+        store.setRigHeight(store.getState().rigHeightM);
+      }
       if (beamTarget === null) {
         beam.value = beamWritten = store.getState().rigHeightM;
         beam.velocity = 0;
       }
       beamTarget = clamp(heightM, HEIGHT_MIN_M, HEIGHT_MAX_M);
     },
-    beamTarget: () => beamTarget,
+    beamTarget: () => (hasDropped() ? null : beamTarget),
     step(realDeltaS) {
       stepCarry(0, realDeltaS);
       stepCarry(1, realDeltaS);

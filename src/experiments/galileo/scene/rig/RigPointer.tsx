@@ -144,9 +144,9 @@ function connectPointer(canvas: HTMLCanvasElement, getViewport: () => Viewport):
       hands.moveTo(gesture.lane, lowest / UNITS_PER_METRE, plane.x + gesture.offsetX);
     } else {
       const change = (plane.y - gesture.startY) / UNITS_PER_METRE;
-      // A tap on the beam must not hang fallen objects back.
+      // A tap on the beam must not hang fallen objects back, nor may this drag once something has been dropped during it.
       gesture.moved ||= Math.abs(change) > 0.4;
-      if (gesture.moved) hands.moveBeamTo(gesture.startHeightM + change);
+      if (gesture.moved) hands.moveBeamTo(gesture.startHeightM + change, gesture);
     }
   };
 

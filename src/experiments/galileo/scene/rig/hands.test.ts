@@ -76,3 +76,79 @@ describe('the beam', () => {
     expect(store.getState().rigHeightM).toBe(33);
   });
 });
+
+describe('a cut while the beam is moving', () => {
+  /** Modes of both bodies. */
+  const modes = (store: ReturnType<typeof createLabStore>) => store.getState().bodies.map((body) => body.mode);
+
+  it.each([
+    ['in mid-glide', 12, 10 / 60],
+    ['when the beam only looks still', 2, 40 / 60],
+    ['before the first frame of the glide', 12, 0],
+  ])('%s: both fall from the height at the cut, and the beam stops there', (_, target, seconds) => {
+    const { store, hands, run } = setup();
+    hands.moveBeamTo(target);
+    run(seconds);
+    expect(hands.beamTarget()).toBe(target);
+    const heightM = store.getState().rigHeightM;
+    store.cutRopes([0, 1]);
+    const releasedAtS = store.now();
+    expect(hands.beamTarget()).toBeNull();
+    store.advance(0.1);
+    run(3);
+    for (const body of store.getState().bodies) expect(body).toMatchObject({ mode: 'released', heightM, releasedAtS });
+    expect(store.getState().rigHeightM).toBe(heightM);
+  });
+
+  it('one rope: that body falls, the other keeps hanging level with the stopped beam', () => {
+    const { store, hands, run } = setup();
+    hands.moveBeamTo(12);
+    run(0.15);
+    const heightM = store.getState().rigHeightM;
+    store.cutRopes([1]);
+    run(3);
+    expect(modes(store)).toEqual(['hanging', 'released']);
+    expect(store.getState().bodies.map((body) => body.heightM)).toEqual([heightM, heightM]);
+    expect(store.getState().rigHeightM).toBe(heightM);
+  });
+
+  it('an object let go from the hand is not hung up again', () => {
+    const { store, hands, run } = setup();
+    hands.grab(0, LANE_X[0]);
+    hands.moveBeamTo(12);
+    run(0.15);
+    hands.letGo(0);
+    run(3);
+    expect(modes(store)).toEqual(['released', 'hanging']);
+  });
+
+  it('a glide started after a drop hangs the bodies up once; the next cut counts again', () => {
+    const { store, hands, run } = setup();
+    store.cutRopes([0, 1]);
+    hands.moveBeamTo(20);
+    expect(modes(store)).toEqual(['hanging', 'hanging']);
+    run(0.1);
+    store.cutRopes([0, 1]);
+    run(3);
+    expect(modes(store)).toEqual(['released', 'released']);
+  });
+
+  it.each([['still moving', 0.1], ['already at rest', 5]])('later moves of the same drag change nothing (beam %s); a new drag hangs up', (_, seconds) => {
+    const { store, hands, run } = setup();
+    const drag = {};
+    hands.moveBeamTo(30, drag);
+    run(seconds);
+    const heightM = store.getState().rigHeightM;
+    store.cutRopes([0, 1]);
+    hands.moveBeamTo(25, drag);
+    run(0.2);
+    hands.moveBeamTo(20, drag);
+    run(3);
+    expect(modes(store)).toEqual(['released', 'released']);
+    expect(store.getState().rigHeightM).toBe(heightM);
+    hands.moveBeamTo(20, {});
+    run(5);
+    expect(modes(store)).toEqual(['hanging', 'hanging']);
+    expect(store.getState().rigHeightM).toBe(20);
+  });
+});
