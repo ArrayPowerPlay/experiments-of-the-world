@@ -1,0 +1,78 @@
+/** Tests of carrying objects and moving the beam through the real lab store. */
+import { describe, expect, it } from 'vitest';
+import { LANE_X } from '../../layout';
+import { createLabStore } from '../../state/labStore';
+import { createHands } from './hands';
+
+/** A fresh lab with hands; `run` plays real time in 60 Hz frames. */
+function setup() {
+  const store = createLabStore();
+  const hands = createHands(store);
+  const run = (seconds: number) => {
+    for (let t = 0; t < seconds; t += 1 / 60) hands.step(1 / 60);
+  };
+  return { store, hands, run };
+}
+
+describe('carrying', () => {
+  it('starts without a jump, follows, and falls from exactly the shown place', () => {
+    const { store, hands, run } = setup();
+    hands.grab(0, LANE_X[0]);
+    expect(store.getState().bodies[0]).toMatchObject({ mode: 'held', heightM: 40, x: LANE_X[0] });
+    hands.moveTo(0, 20, 3.2);
+    run(0.3);
+    const shown = store.getState().bodies[0];
+    expect(shown.heightM).toBeLessThan(40);
+    hands.letGo(0);
+    expect(store.getState().bodies[0]).toMatchObject({ mode: 'released', heightM: shown.heightM, x: shown.x, releasedAtS: store.now() });
+  });
+  it('the cannonball lags behind the feather', () => {
+    const { store, hands, run } = setup();
+    store.setObject(1, 'feather');
+    hands.grab(0, 2);
+    hands.grab(1, 2);
+    hands.moveTo(0, 30, 3);
+    hands.moveTo(1, 30, 3);
+    run(0.1);
+    const [ball, feather] = store.getState().bodies;
+    expect(ball.heightM).toBeGreaterThan(feather.heightM + 2);
+  });
+  it('never goes below the ground, even with a hard push and a long frame', () => {
+    const { store, hands } = setup();
+    hands.grab(0, 2);
+    hands.moveTo(0, -500, 99);
+    for (let i = 0; i < 20; i++) {
+      hands.step(0.4);
+      expect(store.getState().bodies[0].heightM).toBeGreaterThanOrEqual(0);
+    }
+    expect(store.getState().bodies[0]).toMatchObject({ x: 4.5 });
+  });
+  it('lets go of its spring when the lab is reset meanwhile', () => {
+    const { store, hands, run } = setup();
+    hands.grab(0, 2);
+    hands.moveTo(0, 10, 4);
+    store.reset();
+    run(0.5);
+    expect(store.getState().bodies[0]).toMatchObject({ mode: 'hanging', heightM: 40, x: LANE_X[0] });
+  });
+});
+
+describe('the beam', () => {
+  it('moves with inertia and arrives exactly', () => {
+    const { store, hands, run } = setup();
+    hands.moveBeamTo(10);
+    run(0.05);
+    expect(store.getState().rigHeightM).toBeGreaterThan(30);
+    run(4);
+    expect(store.getState().rigHeightM).toBe(10);
+    expect(hands.beamTarget()).toBeNull();
+  });
+  it('gives way when the height is set from elsewhere', () => {
+    const { store, hands, run } = setup();
+    hands.moveBeamTo(10);
+    run(0.1);
+    store.setRigHeight(33);
+    run(2);
+    expect(store.getState().rigHeightM).toBe(33);
+  });
+});

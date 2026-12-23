@@ -25,10 +25,10 @@ Xong mục 2 thì dừng cho chủ dự án duyệt hình.
 ## 2. Bài mẫu Galileo: hình và chuyển động trước
 Mục tiêu là có thứ để chủ dự án xem sớm. Chưa làm trang chủ, chưa viết nội dung dài.
 - [x] Test rồi viết phép tính rơi: chân không, có không khí, vật rất nhẹ, độ cao rất nhỏ
-- [~] Cảnh 3D: tháp, giàn thả, mặt đất, trời, ánh sáng, bóng đổ
+- [x] Cảnh 3D: tháp, giàn thả, mặt đất, trời, ánh sáng, bóng đổ
 - [x] Sáu vật thả, mỗi vật đúng chất liệu
 - [x] Cảnh sống khi đứng yên: mây, cỏ, cây, bụi nắng
-- [~] Vuốt cắt dây, cầm vật lên rồi thả, kéo giàn đổi độ cao. Chạy được bằng chuột, ngón tay và bàn phím
+- [x] Vuốt cắt dây, cầm vật lên rồi thả, kéo giàn đổi độ cao. Chạy được bằng chuột, ngón tay và bàn phím
 - [x] Rơi: bóng mờ theo thời gian, bụi, rung nhẹ, camera bám theo, tốc độ chậm
 - [ ] Chụp nhiều thời điểm, tự xem và sửa
 - [ ] **DỪNG: đưa chủ dự án xem, duyệt animation và chốt hẳn phong cách hình**
