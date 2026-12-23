@@ -24,7 +24,7 @@ Xong mục 2 thì dừng cho chủ dự án duyệt hình.
 
 ## 2. Bài mẫu Galileo: hình và chuyển động trước
 Mục tiêu là có thứ để chủ dự án xem sớm. Chưa làm trang chủ, chưa viết nội dung dài.
-- [~] Test rồi viết phép tính rơi: chân không, có không khí, vật rất nhẹ, độ cao rất nhỏ
+- [x] Test rồi viết phép tính rơi: chân không, có không khí, vật rất nhẹ, độ cao rất nhỏ
 - [~] Cảnh 3D: tháp, giàn thả, mặt đất, trời, ánh sáng, bóng đổ
 - [~] Sáu vật thả, mỗi vật đúng chất liệu
 - [~] Cảnh sống khi đứng yên: mây, cỏ, cây, bụi nắng
