@@ -1,0 +1,18 @@
+/* A small paper label. */
+.button {
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--paper-grain), var(--paper);
+  border: 0;
+  border-radius: 3px;
+  box-shadow: var(--shadow-resting);
+}
+
+.button:hover {
+  background: var(--paper-grain), var(--paper-light);
+}

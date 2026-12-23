@@ -1,0 +1,31 @@
+/*
+ * Colours, textures and shadows of everything that lies over the 3D scene.
+ * The page parts are made of the same things as the diorama: walnut, brass, manila paper, twine and aged copper.
+ */
+:root {
+  --walnut: #4a2c19;
+  --walnut-light: #6d4427;
+  --brass: #c99a44;
+  --brass-light: #e6c579;
+  --brass-dark: #7d5a1f;
+  --paper: #e4c795;
+  --paper-light: #efd7ab;
+  --ink: #2b1b10;
+  --ink-soft: #573c26;
+  --copper: #1f5f55;
+  --copper-light: #2b7a6d;
+  --on-copper: #fdf3dc;
+  --twine: #9b7542;
+  --haze: #dcc6a0;
+
+  /* Real grain instead of flat colour. Noise stretched along x reads as wood, fine even noise as paper. */
+  --wood-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='220'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .19' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .05 0 0 0 0 .02 2.6 0 0 0 -.95'/%3E%3C/filter%3E%3Crect width='700' height='220' filter='url(%23g)'/%3E%3C/svg%3E");
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.35 .5' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .1 .42 0 0 0 -.14'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  --shadow-resting: 0 1px 1px rgb(43 27 16 / 35%), 0 3px 8px rgb(43 27 16 / 28%);
+  --shadow-lifted: 0 2px 2px rgb(43 27 16 / 30%), 0 14px 34px rgb(43 27 16 / 38%);
+
+  --font-text: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
+  /* Small capitals, for words engraved in brass or stamped on paper. */
+  --font-engraved: 'Alegreya Sans SC', 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
+}

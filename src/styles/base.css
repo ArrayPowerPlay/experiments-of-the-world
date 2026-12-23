@@ -1,0 +1,56 @@
+/* Global element defaults. Everything else lives in CSS modules beside its component. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  font: 500 1.0625rem/1.4 var(--font-text);
+  font-variant-numeric: lining-nums;
+  /* The font's own space is very narrow in bold. */
+  word-spacing: 0.1em;
+  color: var(--ink);
+  background: var(--haze);
+  -webkit-text-size-adjust: 100%;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  word-spacing: inherit;
+  color: inherit;
+}
+
+button,
+select,
+label {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* Two rings, dark and light, so the focus is visible on wood, brass, paper and the scene alike. */
+:focus-visible {
+  outline: 3px solid #fff8e4;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 8px var(--ink);
+}
+
+/* Read by screen readers only. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
