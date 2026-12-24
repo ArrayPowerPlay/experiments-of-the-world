@@ -10,9 +10,9 @@ import { createBirds } from './birds';
 import { createClouds } from './clouds';
 import { createDust } from './dust';
 import { createGrass } from './grass';
-import type { LifeFrame, LifePart } from './lifePart';
+import type { LifeFrame, LifePart } from '../../../../scene/life/lifePart';
 import { createTrees } from './trees';
-import { applyWind, createWindPhases, createWindUniforms, windPhasesAt } from './wind';
+import { applyWind, createWindPhases, createWindUniforms, windPhasesAt } from '../../../../scene/life/wind';
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 const REDUCED_SWAY = 0.25;

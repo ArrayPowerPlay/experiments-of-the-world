@@ -1,11 +1,11 @@
 /**
- * The sign on top of the rail: a wooden board with a cream-painted face and one word in red, so that nobody takes the scroll
- * for a measurement. It stands above the threads, which would cross a title on the parchment.
+ * The sign on top of the rail: a wooden board with a cream-painted face, one word in red, so that nobody takes the scroll for a
+ * measurement, and what the scroll shows in brown ink. It stands above the threads, which would cross any words on the parchment.
  */
 import { CanvasTexture, Mesh, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace, type BufferGeometry } from 'three';
 import type { Language } from '../../../../i18n';
 import { MATERIALS, PALETTE } from '../../../../scene/look';
-import { TITLE_FONT } from './inkDrawing';
+import { FONT, INK, TITLE_FONT } from './inkDrawing';
 import { SIGN } from './places';
 import { SCROLL_WORDS } from './texts';
 
@@ -15,18 +15,20 @@ const PIXELS = 200;
 const RIM = 0.045;
 const RED = '#8c2f1c';
 const FACE = { width: SIGN.width - 2 * RIM, height: SIGN.height - 2 * RIM } as const;
-/** Height of the letters and the widest a word may get, scene units. */
-const LETTERS = { size: 0.52, room: FACE.width - 0.2 };
+/** Title and lines: height of the letters, middle of each row measured from the upper edge, widest a row may get; scene units. */
+const TITLE = { size: 0.46, middle: 0.235 };
+const LINES = { size: 0.275, middle: 0.565, step: 0.26 };
+const ROOM = FACE.width - 0.2;
 
 /** The painted face; the board behind it belongs to the frame. */
 export interface Sign {
   readonly mesh: Mesh<BufferGeometry, MeshStandardMaterial>;
-  /** Writes the word of one language; its font must have been loaded. */
+  /** Writes the words of one language; its font must have been loaded. */
   paint: (language: Language) => void;
   dispose: () => void;
 }
 
-/** Paints face and word; replaces what was there. */
+/** Paints face and words; replaces what was there. */
 function paintFace(canvas: HTMLCanvasElement, language: Language): void {
   const paint = canvas.getContext('2d');
   if (!paint) return;
@@ -37,16 +39,24 @@ function paintFace(canvas: HTMLCanvasElement, language: Language): void {
   paint.lineWidth = 0.014 * PIXELS;
   const inset = 0.035 * PIXELS;
   paint.strokeRect(inset, inset, width - 2 * inset, height - 2 * inset);
-  const word = SCROLL_WORDS[language].title;
+  const { title, lines } = SCROLL_WORDS[language];
   paint.textAlign = 'center';
   paint.textBaseline = 'alphabetic';
-  const write = (size: number): void => { paint.font = `700 ${size * PIXELS}px ${TITLE_FONT}, Georgia, serif`; };
-  write(LETTERS.size);
-  // Shrinks evenly instead of squeezing the letters.
-  write(LETTERS.size * Math.min(1, (LETTERS.room * PIXELS) / paint.measureText(word).width));
+  /** Chooses the font so that every one of `texts` fits the board: shrinks evenly instead of squeezing the letters. */
+  const setFont = (font: string, size: number, texts: readonly string[]): void => {
+    const choose = (s: number): void => { paint.font = `700 ${s * PIXELS}px ${font}, Georgia, serif`; };
+    choose(size);
+    choose(size * Math.min(1, (ROOM * PIXELS) / Math.max(...texts.map((text) => paint.measureText(text).width))));
+  };
+  setFont(TITLE_FONT, TITLE.size, [title]);
   // Centred by its real outline: Vietnamese marks reach higher and lower than plain letters.
-  const { actualBoundingBoxAscent: up, actualBoundingBoxDescent: down } = paint.measureText(word);
-  paint.fillText(word, width / 2, (height + up - down) / 2);
+  const { actualBoundingBoxAscent: up, actualBoundingBoxDescent: down } = paint.measureText(title);
+  paint.fillText(title, width / 2, TITLE.middle * PIXELS + (up - down) / 2);
+  paint.fillStyle = INK;
+  setFont(FONT, LINES.size, lines);
+  // Both rows keep the same distance whatever marks they carry, so they are placed by the height of a plain small letter.
+  const half = paint.measureText('x').actualBoundingBoxAscent / 2;
+  lines.forEach((line, i) => paint.fillText(line, width / 2, (LINES.middle + i * LINES.step) * PIXELS + half));
 }
 
 /** Builds the face, blank until `paint` is called. */

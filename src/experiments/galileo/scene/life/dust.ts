@@ -6,7 +6,7 @@ import { AdditiveBlending, Color, Float32BufferAttribute, InstancedBufferAttribu
 import { LIGHT } from '../../../../scene/look';
 import { createRandom } from '../../../../scene/random';
 import { SUN_POSITION } from '../../layout';
-import type { LifePart } from './lifePart';
+import type { LifePart } from '../../../../scene/life/lifePart';
 
 const COUNT = 170;
 

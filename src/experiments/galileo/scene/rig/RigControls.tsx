@@ -2,7 +2,7 @@
  * The same hands-on actions for keyboard and screen reader: real buttons and a slider that lie invisibly over the
  * canvas. The focused one lights up in the scene. No global shortcuts: keys work only on the focused control.
  */
-import { useEffect, useReducer, useSyncExternalStore, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useReducer, useSyncExternalStore, type KeyboardEvent } from 'react';
 import { formatMessage, useI18n } from '../../../../i18n';
 import { HEIGHT_MAX_M, HEIGHT_MIN_M } from '../../layout';
 import { labStore, useLab } from '../../state/labStore';
@@ -32,11 +32,13 @@ function ObjectControl({ lane }: { lane: Lane }) {
   const object = `${t(`object.${objectId}`)} (${t(`lab.rope.${lane}`)})`;
 
   /** Lets go when this button is the one holding the object. */
-  const release = () => {
+  const release = useCallback(() => {
     if (!rigFocus.active.has(target) || labStore.getState().bodies[lane].mode !== 'held') return;
     rigFocus.active.delete(target);
     hands.letGo(lane);
-  };
+  }, [lane, target]);
+  // Leaving the page removes the button without a blur.
+  useEffect(() => release, [release]);
   /** Enter, Space or a screen reader's click. */
   const toggle = () => {
     if (labStore.getState().bodies[lane].mode === 'held') {

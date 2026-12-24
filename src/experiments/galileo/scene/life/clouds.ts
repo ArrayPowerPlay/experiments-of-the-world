@@ -11,8 +11,8 @@ import {
 import { LIGHT, PALETTE, SKY } from '../../../../scene/look';
 import { createRandom } from '../../../../scene/random';
 import { SUN_POSITION } from '../../layout';
-import type { LifePart } from './lifePart';
-import { noise2 } from './noise';
+import type { LifePart } from '../../../../scene/life/lifePart';
+import { noise2 } from '../../../../scene/noise';
 
 /** One cloud's fixed properties. It travels along x at constant height and depth. */
 export interface CloudSpec {

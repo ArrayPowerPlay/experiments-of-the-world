@@ -2,8 +2,10 @@
 import { Vector3, type BufferGeometry } from 'three';
 import { describe, expect, it } from 'vitest';
 import {
-  buildContactShade, buildPlate, buildRim, buildSoilEdge, buildSoilSurface, buildStones, buildTable, roundCorners,
+  buildContactShade, buildPlate, buildRim, buildSoilEdge, buildSoilSurface, buildStones, roundCorners,
 } from './groundGeometry';
+import { TABLE_Y } from '../../layout';
+import { buildTable } from '../../../../scene/table/tableGeometry';
 import { layPaving } from './pavingLayout';
 
 /** Number of triangles of an indexed or plain geometry. */
@@ -31,7 +33,7 @@ function wrongFaces(geometry: BufferGeometry): number {
 
 const shapes = {
   soil: buildSoilSurface(), edge: buildSoilEdge(), stones: buildStones(layPaving()), rim: buildRim(), plate: buildPlate(0),
-  table: buildTable(),
+  table: buildTable(TABLE_Y),
 };
 
 describe('ground meshes', () => {

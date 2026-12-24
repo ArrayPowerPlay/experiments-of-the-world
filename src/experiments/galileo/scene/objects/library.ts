@@ -2,7 +2,7 @@
  * Builds each object the first time it is needed and keeps it, so that all copies on screen share the same geometry,
  * textures and materials. These resources live as long as the page: there are only six objects.
  */
-import { Vector3, type MeshStandardMaterial } from 'three';
+import { Vector3, type Material, type MeshStandardMaterial } from 'three';
 import { OBJECTS } from '../../physics';
 import type { ObjectId } from '../../types';
 import { buildApple } from './apple';
@@ -95,4 +95,16 @@ export function ghostMaterial(id: ObjectId, piece: number, opacity: number): Mes
 /** Local point where the rope ends, for every object the middle of its top: (0, displayRadius, 0). Returns a new vector. */
 export function attachPoint(id: ObjectId): Vector3 {
   return new Vector3(0, OBJECTS[id].displayRadius, 0);
+}
+
+/**
+ * Disposes every cached object, tie and ghost material so the leaving renderer drops its listeners and can be collected.
+ * The materials and their painted textures stay cached; Three.js registers them again when the next scene renders.
+ */
+export function releaseSharedMaterials(): void {
+  const materials = new Set<Material>();
+  for (const parts of objects.values()) for (const part of parts.solid) materials.add(part.material);
+  for (const parts of ties.values()) for (const part of parts) materials.add(part.material);
+  for (const material of ghosts.values()) materials.add(material);
+  for (const material of materials) material.dispose();
 }

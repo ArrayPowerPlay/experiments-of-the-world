@@ -9,7 +9,7 @@ import { UNITS_PER_METRE } from '../../layout';
 import { halfHeight } from './pose';
 import { labStore } from '../../state/labStore';
 import type { Lane } from '../../types';
-import { cameraControl } from '../camera/cameraControl';
+import { cameraControl } from '../../../../scene/camera/cameraControl';
 import { bladeTrail } from './trailPoints';
 import { hoverTarget, pick, ropeOnScreen, toDropPlane, type Viewport } from './picking';
 import { hands, LANES, rigFocus, rigView, ropeTracker, swipe, type RigTarget } from './rigCore';
@@ -175,6 +175,8 @@ function connectPointer(canvas: HTMLCanvasElement, getViewport: () => Viewport):
   window.addEventListener('pointercancel', onUp, { capture: true });
   return () => {
     [...gestures.keys()].forEach(finish);
+    // A canvas that disappears under a resting mouse sends no "leave".
+    rigFocus.hover = null;
     canvas.style.touchAction = touchAction;
     container.removeEventListener('pointerdown', onDown, { capture: true });
     container.removeEventListener('pointerleave', onLeave);

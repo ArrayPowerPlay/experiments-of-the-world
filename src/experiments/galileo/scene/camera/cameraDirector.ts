@@ -8,7 +8,7 @@
  * Only the point looked at and the distance are directed. The angle always belongs to the visitor.
  */
 import type { Shot } from './followShot';
-import { coast, createSpring, resetSpring, stepSpring, type Spring } from './spring';
+import { coast, createSpring, resetSpring, stepSpring, type Spring } from '../../../../scene/motion/spring';
 
 /** The part of the camera pose that the director moves. */
 export interface View {

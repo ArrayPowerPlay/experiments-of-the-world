@@ -6,10 +6,10 @@ import { Color, Group, InstancedMesh, Matrix4, QuadraticBezierCurve3, Quaternion
 import { PALETTE } from '../../../../scene/look';
 import { createRandom } from '../../../../scene/random';
 import { groundHeight } from '../../layout';
-import type { LifePart } from './lifePart';
-import { PlantBuilder, type LeafClump } from './plantBuilder';
-import type { WindUniforms } from './wind';
-import { createPlantMaterial, createPlantShadowMaterial, type PlantMotion } from './windMaterial';
+import type { LifePart } from '../../../../scene/life/lifePart';
+import { PlantBuilder, type LeafClump } from '../../../../scene/life/plantBuilder';
+import type { WindUniforms } from '../../../../scene/life/wind';
+import { createPlantMaterial, createPlantShadowMaterial, type PlantMotion } from '../../../../scene/life/windMaterial';
 
 /** Where one tree stands: x, z, uniform scale, turn in radians. */
 export type TreeSpot = readonly [x: number, z: number, scale: number, turn: number];

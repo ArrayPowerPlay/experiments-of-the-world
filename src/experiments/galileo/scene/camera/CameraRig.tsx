@@ -18,14 +18,15 @@ import { lessonStore } from '../../lesson/lessonStore';
 import { labStore } from '../../state/labStore';
 import type { BodyState } from '../../types';
 import { impactStrength } from '../fall/impact';
-import { cameraControl } from './cameraControl';
+import { FOV_DEG, distanceFor, insetsFor, viewShift, type ScreenSize } from '../../../../scene/camera/framing';
+import { cameraControl } from '../../../../scene/camera/cameraControl';
 import { AIM_SMOOTH_S, CameraDirector, type View } from './cameraDirector';
 import { createShot, followShot } from './followShot';
-import { AIM_BOX, FOV_DEG, HOME, clearDistance, distanceFor, homeView, insetsFor, maxPolar, viewShift, type ScreenSize } from './framing';
-import { HomeTurn } from './homeTurn';
-import { LayoutGlide } from './layoutGlide';
+import { AIM_BOX, HOME, TOOLS_PX, clearDistance, homeView, maxPolar } from './framing';
+import { HomeTurn } from '../../../../scene/camera/homeTurn';
+import { LayoutGlide } from '../../../../scene/camera/layoutGlide';
 import { SHAKE_LIFE_S, shakeAt } from './shake';
-import { followLag } from './spring';
+import { followLag } from '../../../../scene/motion/spring';
 
 /** Runs after the orbit controls (-1) and before ordinary frame callbacks, which may read the camera. */
 const PRIORITY = -0.5;
@@ -55,7 +56,7 @@ function createStrengthCache(): (body: BodyState) => number {
 /** Everything the camera remembers between frames, with one `update` per frame. */
 class RigCamera {
   readonly director = new CameraDirector();
-  private readonly turn = new HomeTurn();
+  private readonly turn = new HomeTurn(HOME);
   private readonly shot = createShot();
   private readonly strengthOf = createStrengthCache();
   private readonly aim = new Vector3();
@@ -112,17 +113,17 @@ class RigCamera {
   private followLayout(controls: CameraControlsImpl, size: ScreenSize, deltaS: number, calm: boolean): LayoutGlide {
     const { open, imagined } = lessonStore.getState();
     const isFirst = this.layout === null;
-    this.layout ??= new LayoutGlide(insetsFor(size, open), imagined);
+    this.layout ??= new LayoutGlide(insetsFor(size, open, TOOLS_PX), imagined);
     const { layout, framed } = this;
     const resized = framed.width !== size.width || framed.height !== size.height;
     // The picture must not start to move under a hand that holds something.
-    if (resized || !cameraControl.isLocked()) layout.aim(insetsFor(size, open), imagined);
+    if (resized || !cameraControl.isLocked()) layout.aim(insetsFor(size, open, TOOLS_PX), imagined);
     const moved = calm ? layout.finish() : layout.step(deltaS);
     if (!isFirst && !moved && !resized) return layout;
 
     framed.width = size.width;
     framed.height = size.height;
-    const home: View = homeView(size, layout.insets, layout.imagined);
+    const home: View = homeView(size, layout.insets, layout.extra);
     const inUse = this.atHome && this.director.phase === 'visitor';
     // A view of the visitor's own may be farther away than the new limit; it must not be pulled in.
     controls.maxDistance = Math.max(home.distance * MAX_ZOOM_OUT, inUse ? 0 : controls.distance);

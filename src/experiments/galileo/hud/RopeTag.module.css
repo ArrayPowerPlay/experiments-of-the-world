@@ -165,3 +165,65 @@
     font-size: 0.8125rem;
   }
 }
+
+/* Very narrow phones: shift the eyelet slightly right and ease the header text so "Right rope" clears the brass ring. */
+@media (width < 380px) {
+  .tag {
+    --hole: 61%;
+  }
+
+  .top {
+    font-size: 0.875rem;
+  }
+}
+
+/* Short wide windows (phones held sideways): flatten the tag to two tight lines plus a compact readout strip. */
+@media (width >= 700px) and (max-height: 500px) {
+  .tag {
+    --hole: 62%;
+  }
+
+  .paper {
+    --corner: 0.75rem;
+    padding: 0.125rem 0.375rem 0.125rem;
+    background:
+      radial-gradient(circle at var(--hole) 0.625rem, var(--walnut) 0 3.5px, var(--brass) 4px 6.5px, var(--brass-dark) 7px, transparent 7.5px),
+      var(--paper-grain),
+      linear-gradient(var(--paper-light), var(--paper));
+  }
+
+  .top {
+    padding: 0 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .select {
+    height: 44px;
+    padding: 0 1.25rem 0 0.25rem;
+    font-size: 0.9375rem;
+  }
+
+  .numbers {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem;
+    margin: 0.0625rem 0 0;
+    padding: 0 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  /* Keep all labels for screen readers; show the values side by side to save vertical space. */
+  .numbers > div:last-child dt {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .twine {
+    bottom: calc(100% - 0.75rem);
+    width: 2rem;
+    left: calc(var(--hole) - 1rem);
+  }
+}

@@ -7,12 +7,12 @@ import { PALETTE } from '../../../../scene/look';
 import { createRandom } from '../../../../scene/random';
 import { groundHeight } from '../../layout';
 import { lawnAmount, SOIL_RADIUS } from '../ground/groundPlan';
-import type { LifePart } from './lifePart';
-import { PlantBuilder } from './plantBuilder';
-import { noise2 } from './noise';
+import type { LifePart } from '../../../../scene/life/lifePart';
+import { PlantBuilder } from '../../../../scene/life/plantBuilder';
+import { noise2 } from '../../../../scene/noise';
 import { CYPRESS_SPOTS, PINE_SPOTS, disposeInstanced } from './trees';
-import type { WindUniforms } from './wind';
-import { createPlantMaterial, type PlantMotion } from './windMaterial';
+import type { WindUniforms } from '../../../../scene/life/wind';
+import { createPlantMaterial, type PlantMotion } from '../../../../scene/life/windMaterial';
 
 /** Tall tufts stand in a short, dense under-layer, which hides the soil cheaply. */
 const TALL: TuftStyle = { count: 740, blades: 6, bent: true, halfWidth: 0.05, spread: 0.4, size: 0.25 };

@@ -1,5 +1,21 @@
-/** Works out the tightest shadow camera for a round scene, so that no shadow-map pixel is wasted. */
+/** Settings shared by all shadow-casting suns, and the tightest shadow camera for a round scene, so that no shadow-map pixel is wasted. */
 import { Vector3 } from 'three';
+
+/** Shadow settings of every sun. */
+export const SHADOW = {
+  /** Shadow map width in pixels: large screens, then small ones (phones). */
+  mapSize: { large: 4096, small: 2048 },
+  /** Canvas width in CSS pixels below which the small shadow map is used. */
+  smallScreenPx: 700,
+  /**
+   * How far a surface is pushed out before its shadow is looked up, in scene units. Must stay tiny: at 0.02 and more a bright
+   * crescent opens under small resting objects and they seem to float.
+   */
+  normalBias: 0.003,
+  bias: -0.0002,
+  /** Softness of the shadow edge. */
+  radius: 2.2,
+} as const;
 
 /** Limits of an orthographic shadow camera that looks from `position` at `target`. */
 export interface ShadowFrustum {

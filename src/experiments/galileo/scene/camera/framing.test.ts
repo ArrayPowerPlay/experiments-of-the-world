@@ -1,23 +1,11 @@
-/** Tests of the framing: chosen points stay in the free part of the screen, and the camera stays in legal places. */
+/** Tests of the Galileo framing: chosen points stay in the free part of the screen, and the camera stays in legal places. */
 import { PerspectiveCamera, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { HEIGHT_MAX_M, LANE_X, ROPE_LENGTH, TOWER, metresToUnits } from '../../layout';
-import {
-  AIM_BOX,
-  FOV_DEG,
-  HOME,
-  KEEP_IN_VIEW,
-  clearDistance,
-  homeView,
-  imaginedPoints,
-  insetsFor,
-  maxPolar,
-  viewShift,
-  type Insets,
-  type ScreenSize,
-} from './framing';
+import { FOV_DEG, insetsFor, viewShift, type Insets, type Point, type ScreenSize } from '../../../../scene/camera/framing';
+import { AIM_BOX, HOME, KEEP_IN_VIEW, TOOLS_PX, clearDistance, homeView, imaginedPoints, maxPolar } from './framing';
 import { IMAGINED_BOX } from '../imagined/places';
-import { LayoutGlide } from './layoutGlide';
+import { LayoutGlide } from '../../../../scene/camera/layoutGlide';
 
 const SIZES: readonly ScreenSize[] = [
   { width: 1440, height: 900 },
@@ -28,8 +16,9 @@ const SIZES: readonly ScreenSize[] = [
   { width: 390, height: 844 },
   { width: 360, height: 640 },
   { width: 844, height: 390 },
+  { width: 700, height: 360 },
+  { width: 932, height: 430 },
 ];
-type Point = readonly [number, number, number];
 
 /** Gives the pixel position of scene points, using a real three.js camera set up the way CameraRig does it. */
 function projector(size: ScreenSize, insets: Insets, imagined: number): (point: Point) => { x: number; y: number } {
@@ -75,7 +64,7 @@ const STATES = SIZES.flatMap((size) =>
 );
 
 describe.each(STATES)('start view $name, story open: $open, imagined: $imagined', ({ size, open, imagined }) => {
-  const insets = insetsFor(size, open);
+  const insets = insetsFor(size, open, TOOLS_PX);
   const project = projector(size, insets, imagined);
   const points = imagined ? imaginedPoints(size, insets) : KEEP_IN_VIEW;
 
@@ -104,7 +93,7 @@ describe.each(STATES)('start view $name, story open: $open, imagined: $imagined'
 describe('folded story tab', () => {
   it.each([[1440, 900], [1280, 720], [1024, 768], [1024, 1366]])('never lies over the start view of %i x %i', (width, height) => {
     const size = { width, height };
-    const insets = insetsFor(size, false);
+    const insets = insetsFor(size, false, TOOLS_PX);
     for (const imagined of [0, 1]) {
       const project = projector(size, insets, imagined);
       for (const point of imagined ? imaginedPoints(size, insets) : KEEP_IN_VIEW) {
@@ -118,7 +107,7 @@ describe('folded story tab', () => {
 
 describe('imagined world', () => {
   it.each(STATES.filter((state) => state.imagined === 1))('shows its frame up to the sign on top: $name, story open: $open', ({ size, open }) => {
-    const insets = insetsFor(size, open);
+    const insets = insetsFor(size, open, TOOLS_PX);
     const project = projector(size, insets, 1);
     const { min, max } = IMAGINED_BOX;
     for (const x of [min[0], max[0]]) for (const y of [min[1], max[1]]) expectFree(project([x, y, min[2]]), size, insets);
@@ -127,21 +116,21 @@ describe('imagined world', () => {
   it('shows the whole tower on wide screens and cuts it at the left on tall narrow ones', () => {
     const leftmost = (size: ScreenSize, insets: Insets) => Math.min(...imaginedPoints(size, insets).map((p) => p[0]));
     const desktop = { width: 1440, height: 900 };
-    expect(leftmost(desktop, insetsFor(desktop, true))).toBeCloseTo(-4.6);
+    expect(leftmost(desktop, insetsFor(desktop, true, TOOLS_PX))).toBeCloseTo(-4.6);
     const tall = { width: 300, height: 1000 };
-    expect(leftmost(tall, insetsFor(tall, false))).toBeGreaterThan(-2);
-    expect(leftmost(tall, insetsFor(tall, false))).toBeLessThan(1);
+    expect(leftmost(tall, insetsFor(tall, false, TOOLS_PX))).toBeGreaterThan(-2);
+    expect(leftmost(tall, insetsFor(tall, false, TOOLS_PX))).toBeLessThan(1);
   });
 
   it('comes into view without a jump, even while the story folds', () => {
     const size = { width: 390, height: 844 };
-    const glide = new LayoutGlide(insetsFor(size, true), false);
-    glide.aim(insetsFor(size, false), true);
-    let last = homeView(size, glide.insets, glide.imagined);
+    const glide = new LayoutGlide(insetsFor(size, true, TOOLS_PX), false);
+    glide.aim(insetsFor(size, false, TOOLS_PX), true);
+    let last = homeView(size, glide.insets, glide.extra);
     let lastStep = 0;
     for (let i = 0; i < 240; i += 1) {
       glide.step(1 / 60);
-      const next = homeView(size, glide.insets, glide.imagined);
+      const next = homeView(size, glide.insets, glide.extra);
       const step = next.distance - last.distance;
       expect(Math.abs(next.x - last.x)).toBeLessThan(0.1);
       expect(Math.abs(step - lastStep)).toBeLessThan(0.35);

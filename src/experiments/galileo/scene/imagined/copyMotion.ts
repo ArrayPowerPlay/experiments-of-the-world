@@ -27,6 +27,14 @@ export function createCopyPose(): CopyPose {
 /** Share of the real sideways drift: the parchment is narrow, and a feather is wide. */
 const DRIFT = 0.35;
 
+/** The thread of a feather is tied to its quill, which sags below the middle of the model like a shallow boat. */
+const QUILL_TOP = -0.19;
+
+/** Distance from the middle of an object up to the place where its thread is tied. */
+export function tieHeight(objectId: BodyState['objectId']): number {
+  return objectId === 'feather' ? QUILL_TOP : OBJECTS[objectId].displayRadius;
+}
+
 /** Writes the pose of the copy in `lane` at lab time `nowS` into `out` and returns it. */
 export function copyPose(lane: Lane, bodies: Pair, world: World, nowS: number, out: CopyPose): CopyPose {
   const body = bodies[lane];
@@ -35,12 +43,12 @@ export function copyPose(lane: Lane, bodies: Pair, world: World, nowS: number, o
   const moment = imaginedMomentAt(own, bodies, world, nowS);
   bodyPose(own, moment, nowS, out);
   out.x = COPY_X[lane] + (out.x - LANE_X[lane]) * DRIFT;
-  const radius = OBJECTS[body.objectId].displayRadius;
+  const tie = tieHeight(body.objectId);
   out.sinceS = body.mode === 'released' && body.releasedAtS !== null ? nowS - body.releasedAtS : -1;
-  // The thread reaches the top of the object, and stays where that was once the object has left.
+  // The thread reaches the place where the object is tied, and stays where that was once the object has left.
   out.threadY = out.sinceS >= 0
-    ? metresToUnits(body.heightM) + halfHeight(body.objectId, 0) + radius
-    : out.y + radius * Math.cos(out.roll);
+    ? metresToUnits(body.heightM) + halfHeight(body.objectId, 0) + tie
+    : out.y + tie * Math.cos(out.roll);
   return out;
 }
 

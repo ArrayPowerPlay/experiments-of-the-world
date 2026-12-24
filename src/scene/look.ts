@@ -55,6 +55,26 @@ export const PALETTE = {
   terracotta: '#b9683f',
   /** Soft warm glow for "you can grab this". */
   highlight: '#ffcf7a',
+  /** Egypt: desert sand, sun-dried brick, the beds of rock below, and the green thread of the Nile. */
+  sand: '#d9b67f',
+  sandLight: '#ecd2a2',
+  sandDark: '#b08a58',
+  mudBrick: '#b98a60',
+  mudBrickLight: '#d6ac7e',
+  mudBrickDark: '#86603f',
+  sandstone: '#c2946c',
+  sandstoneRed: '#a76d50',
+  granite: '#a98f86',
+  graniteDark: '#6f5d59',
+  nile: '#4d8283',
+  nileDark: '#2b5356',
+  papyrus: '#8f9a4e',
+  palm: '#718445',
+  palmDark: '#3c4c2a',
+  /** Undyed linen and the two dyes used for awnings. */
+  linen: '#efe3c9',
+  dyeRed: '#a94f38',
+  dyeBlue: '#4f7886',
 } as const;
 
 /** Settings shared by any MeshStandardMaterial or MeshPhysicalMaterial. */
@@ -112,6 +132,24 @@ export const SKY = {
   /** Hills, from the nearest layer to the farthest, more and more lost in haze. */
   hills: ['#7f8a66', '#a3a688', '#c0b99f', '#dcc9a6'],
 } as const;
+
+/** What lies around the table: far landscape under the same sky. Same meaning of the names as in `SKY`. */
+export interface LandColors {
+  readonly fieldLight: string;
+  readonly field: string;
+  readonly fieldShade: string;
+  readonly trees: string;
+  readonly hills: readonly [string, string, string, string];
+}
+
+/** The desert of Egypt: pale dunes in warm haze and a dark green thread of palms along the Nile. */
+export const DESERT_LAND: LandColors = {
+  fieldLight: '#dfbd86',
+  field: '#c79d66',
+  fieldShade: '#6b4a30',
+  trees: '#5c6540',
+  hills: ['#b98d5c', '#cda673', '#dcbd91', '#e7d0ac'],
+};
 
 /** The available film-like curves, so the choice below can be switched by name. */
 const TONE_CURVES = { agx: AgXToneMapping, aces: ACESFilmicToneMapping, neutral: NeutralToneMapping } as const;

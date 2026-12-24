@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { LANE_X, metresToUnits } from '../../layout';
 import { EARTH, fallTime, OBJECTS } from '../../physics';
 import type { BodyState, Lane, ObjectId } from '../../types';
+import { objectParts } from '../objects/library';
 import { copyPose, createCopyPose, MARK_CAPACITY, markHeights, waitingFor, type Pair } from './copyMotion';
 import { COPY_X, PEG_Y } from './places';
 
@@ -46,6 +47,19 @@ describe('sepia copies', () => {
     const before = copyPose(0, PAIR, EARTH, 1, createCopyPose()).threadY;
     expect(copyPose(0, PAIR, EARTH, 3, createCopyPose()).threadY).toBe(before);
   });
+
+  it('tie the thread to the feather itself, not to the air above it', () => {
+    const bodies: Pair = [body(0, 'apple', 25, 'hanging'), body(1, 'feather', 25, 'hanging')];
+    const pose = copyPose(1, bodies, EARTH, 0, createCopyPose());
+    // The model is curved, so its upper side in the middle is found on the shape itself.
+    let top = -Infinity;
+    for (const { geometry } of objectParts('feather').ghost) {
+      const place = geometry.getAttribute('position');
+      for (let i = 0; i < place.count; i += 1) if (Math.abs(place.getX(i)) < 0.02) top = Math.max(top, place.getY(i));
+    }
+    expect(Math.abs(pose.threadY - pose.y - top)).toBeLessThan(0.03);
+  });
+
 });
 
 describe('time marks', () => {

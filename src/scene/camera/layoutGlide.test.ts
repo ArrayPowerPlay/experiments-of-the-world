@@ -1,4 +1,4 @@
-/** Tests of the layout glide: the free area and the imagined world move softly, without overshoot or jumps. */
+/** Tests of the layout glide: the free area and a second subject move softly, without overshoot or jumps. */
 import { describe, expect, it } from 'vitest';
 import type { Insets } from './framing';
 import { LayoutGlide } from './layoutGlide';
@@ -49,20 +49,20 @@ describe('layout glide', () => {
       const glide = new LayoutGlide(FOLDED, false);
       glide.aim(OPEN, true);
       record(glide, 0.5, fps);
-      return [glide.insets.right, glide.imagined];
+      return [glide.insets.right, glide.extra];
     });
     expect(ends[0]?.[0]).toBeCloseTo(ends[1]?.[0] ?? NaN, 6);
     expect(ends[0]?.[1]).toBeCloseTo(ends[1]?.[1] ?? NaN, 6);
   });
 
-  it('fades the imagined world in and out between 0 and 1', () => {
+  it('fades the second subject in and out between 0 and 1', () => {
     const glide = new LayoutGlide(FOLDED, false);
     glide.aim(FOLDED, true);
     record(glide, 0.3, 60);
-    expect(glide.imagined).toBeGreaterThan(0.1);
-    expect(glide.imagined).toBeLessThan(0.9);
+    expect(glide.extra).toBeGreaterThan(0.1);
+    expect(glide.extra).toBeLessThan(0.9);
     record(glide, 4, 60);
-    expect(glide.imagined).toBe(1);
+    expect(glide.extra).toBe(1);
   });
 
   it('arrives without a ride when asked to', () => {
@@ -70,6 +70,6 @@ describe('layout glide', () => {
     glide.aim(OPEN, true);
     glide.finish();
     expect(glide.insets).toEqual(OPEN);
-    expect(glide.imagined).toBe(1);
+    expect(glide.extra).toBe(1);
   });
 });

@@ -10,7 +10,7 @@ import type { BodyState, Lane } from '../../types';
 import { createHands } from './hands';
 import { bodyPose, halfHeight, type BodyPose } from './pose';
 import { createRopeTracker } from './ropeTracker';
-import { stepSpring, type SpringState } from './spring';
+import { stepSpring, type SpringState } from '../../../../scene/motion/dampedSpring';
 import { createSwipe } from './swipe';
 
 /** Things the visitor can handle. */

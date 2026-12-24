@@ -8,7 +8,7 @@ import { labStore } from '../../state/labStore';
 import type { ObjectId } from '../../types';
 import { lessonStore } from '../lessonStore';
 import { GalileoStory } from './GalileoStory';
-import { WorldSwitch } from './WorldSwitch';
+import { GalileoSwitch } from './GalileoSwitch';
 
 /** Hangs up a pair with everything at its beginning. */
 function start(a: ObjectId = 'cannonball', b: ObjectId = 'musketBall') {
@@ -137,7 +137,7 @@ describe('at any time', () => {
 
 describe('WorldSwitch', () => {
   it('turns the imagined world on and off, and always calls it imagined', async () => {
-    render(<WorldSwitch />);
+    render(<GalileoSwitch />);
     const believed = screen.getByRole('radio', { name: 'What people believed imagined' });
     expect(believed).not.toBeChecked();
     await userEvent.click(believed);

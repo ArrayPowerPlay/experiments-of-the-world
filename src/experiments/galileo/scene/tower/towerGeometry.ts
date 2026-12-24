@@ -5,7 +5,7 @@
 import { Color, Vector3, type BufferGeometry, type Matrix4 } from 'three';
 import { PALETTE } from '../../../../scene/look';
 import { createRandom } from '../../../../scene/random';
-import { noise2 } from '../life/noise';
+import { noise2 } from '../../../../scene/noise';
 import { addArchPanel } from './archPanel';
 import { GREY_MARBLE, WHITE_MARBLE } from './marbleTextures';
 import { MeshBuilder, placeOnWall, placeRound, type Point } from './meshBuilder';

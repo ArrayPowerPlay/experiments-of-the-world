@@ -2,7 +2,7 @@
  * How the imagined world appears: the frame rises out of the ground, the parchment runs down, the copies are hung up.
  * It leaves in the reverse order. Runs on real time, because it answers the visitor's switch and not the experiment.
  */
-import { stepSpring, type SpringState } from '../rig/spring';
+import { stepSpring, type SpringState } from '../../../../scene/motion/dampedSpring';
 
 /** Progress of the three stages, 0 (hidden) to 1 (there). The parchment may pass 1 a little: its soft bounce. */
 export interface Unfolding {

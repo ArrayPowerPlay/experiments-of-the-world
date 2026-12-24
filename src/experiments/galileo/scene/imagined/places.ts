@@ -8,38 +8,30 @@ import { UNITS_PER_METRE } from '../../layout';
 export const SHEET = { x: 5, z: -1.05, halfWidth: 1.12, thickness: 0.016 } as const;
 
 /** The rod from which the parchment hangs, and the core of the roll at its lower end. */
-export const ROLLER = { y: 13, radius: 0.1 } as const;
+export const ROLLER = { y: 12.46, radius: 0.1 } as const;
 /** Height of the lower end of the flat parchment once it is fully unrolled. */
 export const SHEET_FOOT_Y = 0.36;
 
 /** The frame: two posts behind the parchment, and the rail that carries everything. */
-export const FRAME = { postX: [3.72, 6.28], z: -1.32, railY: 13.28, postRadius: 0.085, footDepth: 1.1 } as const;
+export const FRAME = { postX: [3.72, 6.28], z: -1.32, railY: 12.74, postRadius: 0.085, footDepth: 1.1 } as const;
 
 /** The sepia copies hang in front of the parchment, in lanes of their own. */
-export const COPY_X: readonly [number, number] = [4.66, 5.6];
+export const COPY_X: readonly [number, number] = [4.76, 5.665];
 export const COPY_Z = -0.5;
 /** Height at which their threads are tied to two pegs of the rail. Above every height a visitor can reach. */
-export const PEG_Y = 13.24;
+export const PEG_Y = 12.7;
 
-/** The painted board on top of the rail. It is nailed to the heads of the posts, higher than the threads and their arms. */
-export const SIGN = { x: 5, y: 13.62, z: -1.17, width: 2.84, height: 0.58, thickness: 0.07 } as const;
+/**
+ * The painted board on top of the rail, nailed to the heads of the posts. It carries ALL the words: copies and threads can be
+ * anywhere on the parchment, from 2 m to 45 m, so only a place above the threads is never crossed.
+ */
+export const SIGN = { x: 5, y: 13.36, z: -1.17, width: 2.84, height: 1.1, thickness: 0.07 } as const;
 
-/** Part of the parchment, in scene units of the world. */
-export interface Area { x: readonly [number, number]; y: readonly [number, number] }
-/** Where the words and the small drawing stand: low, so that the link to a copy at the start height of 40 m passes above them. */
-export const WORDS_AREA: Area = { x: [4.78, 5.94], y: [4.6, 6.4] };
-export const DRAWING_AREA: Area = { x: [4.85, 5.95], y: [1.4, 4.25] };
-/** Distance from words or drawing over which the link fades out. */
-const LINK_MARGIN = { none: 0.12, full: 0.45 };
-
-/** Visibility of the dashed link at a point, 0 to 1: it is gone wherever something must be read behind it. */
-export function linkFade(x: number, y: number): number {
-  const distance = Math.min(...[WORDS_AREA, DRAWING_AREA].map((area) => Math.hypot(
-    Math.max(area.x[0] - x, 0, x - area.x[1]),
-    Math.max(area.y[0] - y, 0, y - area.y[1]),
-  )));
-  return Math.min(1, Math.max(0, (distance - LINK_MARGIN.none) / (LINK_MARGIN.full - LINK_MARGIN.none)));
-}
+/**
+ * The height scale at the left edge of the parchment: its upright line, the heights it covers, and the room for its numbers,
+ * which ends before the left lane so that no copy hides the height it hangs at.
+ */
+export const SCALE = { lineX: 3.98, numbersX: 4.11, numbersEndX: 4.32, fromY: 0.62, toY: 11.5 } as const;
 
 /** Everything of this part fits in here once it stands: useful for framing the camera. */
 export const IMAGINED_BOX = { min: [3.58, 0, -1.9], max: [6.42, 13.92, 0] } as const;

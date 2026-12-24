@@ -2,8 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import { BEAM_END_X, HEIGHT_MAX_M, ROPE_LENGTH, metresToUnits } from '../../layout';
 import { OBJECTS } from '../../physics';
+import { HOME } from '../camera/framing';
 import { CYPRESS_SPOTS, PINE_SPOTS } from '../life/trees';
-import { COPY_X, COPY_Z, DRAWING_AREA, FRAME, IMAGINED_BOX, linkFade, PEG_Y, ROLLER, scaleMarks, SHEET, SIGN, WORDS_AREA } from './places';
+import { COPY_X, COPY_Z, FRAME, IMAGINED_BOX, PEG_Y, ROLLER, SCALE, scaleMarks, SHEET, SIGN } from './places';
 
 const largest = Math.max(...Object.values(OBJECTS).map((object) => object.displayRadius));
 
@@ -43,17 +44,18 @@ describe('things to read', () => {
     expect(SIGN.x + SIGN.width / 2).toBeLessThanOrEqual(IMAGINED_BOX.max[0]);
   });
 
-  it('never lets the dashed link run through words or drawing', () => {
-    for (const { x, y } of [WORDS_AREA, DRAWING_AREA]) {
-      expect(linkFade((x[0] + x[1]) / 2, (y[0] + y[1]) / 2)).toBe(0);
-      expect(linkFade(x[0], y[1])).toBe(0);
+  it('keeps the numbers of the scale beside the copies, not behind them', () => {
+    // The usual view comes from the right (yaw 0.2), so a copy hanging in front of the sheet seems to stand further left.
+    const seenLeft = Math.tan(HOME.yaw) * (COPY_Z - SHEET.z);
+    for (const id of ['cannonball', 'musketBall', 'feather'] as const) {
+      const edge = COPY_X[0] - OBJECTS[id].displayRadius - seenLeft;
+      expect(SCALE.numbersEndX).toBeLessThan(edge + (id === 'feather' ? 0.1 : 0.04));
     }
-    expect(linkFade(COPY_X[1], 10)).toBe(1);
-    expect(linkFade(3, 1)).toBe(1);
   });
 
-  it('fades the link instead of cutting it', () => {
-    for (let y = 0; y < 12; y += 0.02) expect(Math.abs(linkFade(5.3, y + 0.02) - linkFade(5.3, y))).toBeLessThan(0.12);
+  it('covers every height a visitor can choose with the scale', () => {
+    expect(SCALE.toY).toBeGreaterThan(metresToUnits(HEIGHT_MAX_M));
+    expect(SCALE.toY).toBeLessThan(ROLLER.y);
   });
 });
 

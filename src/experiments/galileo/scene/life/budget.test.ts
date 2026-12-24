@@ -6,7 +6,7 @@ import { createClouds } from './clouds';
 import { createDust } from './dust';
 import { createGrass } from './grass';
 import { createTrees } from './trees';
-import { createWindUniforms } from './wind';
+import { createWindUniforms } from '../../../../scene/life/wind';
 
 describe('budget', () => {
   it('stays small enough for an ordinary laptop', () => {

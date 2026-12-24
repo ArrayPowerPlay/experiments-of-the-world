@@ -59,3 +59,24 @@ Mỗi mục ghi quyết định và lý do. Mục mới thêm xuống cuối.
 - Kích thước bảng khai báo một chỗ ở `src/story/metrics.ts`, dùng chung cho CSS và camera, để hình luôn nằm trong phần trống.
 - Trên điện thoại, chạm đất xong tấm kéo không tự mở mà chỉ đổi dòng nhắc, để không che mất cảnh vừa xảy ra.
 - Mở, gấp bảng chỉ dời hình, không đổi góc nhìn người xem đã chọn. Riêng lúc bật thế giới tưởng tượng thì camera đưa về chỗ thấy đủ cả hai bên.
+
+## Phần dùng chung cho mọi bài (2026-12-24)
+
+### Thêm một bài mới
+- Một thư mục trong `src/experiments/`, một dòng ở `src/router/routes.ts`, một dòng ở `src/experiments/registry.ts`. Không sửa khung.
+- Galileo vẫn là trang đầu nên nằm trong lần tải đầu tiên. Các bài khác chỉ tải khi mở. Cảnh 3D của bài nào cũng tải riêng.
+
+### Cái gì dùng chung, cái gì không
+- Dùng chung: khung trang (`src/page/`), canvas, đồng hồ và tay cầm cho test (`src/lab/`), ánh sáng, bàn gỗ, gió, lò xo và phép tính khung hình
+  (`src/scene/`), bảng câu chuyện và nút đổi thế giới (`src/story/`).
+- Chưa dùng chung: giàn camera, kho trạng thái, thanh dụng cụ, các bước bài học. Mới có hai bài, chưa đủ để biết khung chung nên ra sao.
+- Có hai loại lò xo, cố ý không gộp: `spring.ts` không vọt quá đích (camera), `dampedSpring.ts` có thể vọt quá (vật nặng trong tay).
+- `Lights` nhận vị trí mặt trời và vùng đổ bóng từ bài. Bài có mặt trời di chuyển thì dùng `SkyLight` và tự đặt đèn mặt trời.
+
+### Đi qua lại giữa các bài
+- Rời trang thì cảnh bị bỏ, trạng thái bài học được giữ và đồng hồ đứng yên. Quay lại giữa cú rơi thì vật rơi tiếp.
+- Đang cầm vật mà rời trang thì vật được thả ra và camera được mở khoá.
+
+### Chứng minh Galileo không đổi
+- Chụp bản build trước và sau với đồng hồ của trang bị giữ lại rồi nhích từng bước đều nhau, sau đó so từng điểm ảnh. Hai lần chụp cùng một bản phải
+  giống hệt thì phép so mới có nghĩa.

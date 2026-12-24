@@ -109,6 +109,88 @@ test.describe('on a narrow 360x640 phone', () => {
         expect(iconBox.x + iconBox.width).toBeLessThanOrEqual(cutBox.x + cutBox.width);
         expect(iconBox.y + iconBox.height).toBeLessThanOrEqual(cutBox.y + cutBox.height);
       }
+
+      // Rope tag label must have at least a 4 px gap from the drawn brass eyelet (outer radius 8.5 px).
+      const gaps = await bar.locator('[data-lane]').evaluateAll((tags) =>
+        tags.map((tag) => {
+          const label = tag.querySelector('label')!;
+          const paper = label.closest('div')!.parentElement!;
+          const holeRaw = getComputedStyle(tag).getPropertyValue('--hole').trim();
+          const holePct = parseFloat(holeRaw) / 100;
+          const paperRect = paper.getBoundingClientRect();
+          const eyeletLeft = paperRect.left + paperRect.width * holePct - 8.5;
+          const labelRect = label.getBoundingClientRect();
+          return {
+            text: label.textContent,
+            gap: eyeletLeft - labelRect.right,
+          };
+        }),
+      );
+      expect(gaps).toHaveLength(2);
+      for (const { text, gap } of gaps) {
+        expect(gap, `gap between "${text}" and eyelet in ${language}`).toBeGreaterThanOrEqual(4);
+      }
+    });
+  }
+});
+
+test.describe('on a landscape 844x390 phone', () => {
+  test.use({ viewport: { width: 844, height: 390 } });
+
+  for (const [language, dict] of [
+    ['English', en],
+    ['Vietnamese', vi],
+  ] as const) {
+    test(`keeps the tool bar compact on one row with clear scene height in ${language}`, async ({ page }) => {
+      await openLab(page);
+      if (language === 'Vietnamese') {
+        await page.getByRole('button', { name: 'Tiếng Việt' }).click();
+        await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
+      }
+      const skip = page.getByRole('button', { name: dict['lesson.guess.skip'] });
+      if (await skip.isVisible()) {
+        await skip.click();
+        await expect(skip).toBeHidden();
+      }
+      const bar = page.getByRole('region', { name: dict['lab.controls'] });
+      await expect(bar).toBeVisible();
+      const header = page.locator('header');
+      const barBox = (await bar.boundingBox())!;
+      const headerBox = (await header.boundingBox())!;
+      const freeHeight = barBox.y - (headerBox.y + headerBox.height);
+      expect(freeHeight, `free scene height above tool bar in ${language}`).toBeGreaterThanOrEqual(190);
+
+      // Every interactive target stays at least 44 px and inside the viewport without overflowing text.
+      const size = page.viewportSize()!;
+      const targets = bar.locator('button, select, input[type=range], fieldset label');
+      expect(await targets.count()).toBeGreaterThanOrEqual(9);
+      for (const target of await targets.all()) {
+        const box = (await target.boundingBox())!;
+        const info = await target.evaluate((el) => ({
+          scrollWidth: el.scrollWidth,
+          clientWidth: el.clientWidth,
+          html: el.outerHTML.slice(0, 80),
+        }));
+        expect(Math.min(box.width, box.height), info.html).toBeGreaterThanOrEqual(44);
+        expect(box.x, info.html).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width, info.html).toBeLessThanOrEqual(size.width);
+        expect(box.y + box.height, info.html).toBeLessThanOrEqual(size.height);
+        expect(info.scrollWidth, info.html).toBeLessThanOrEqual(info.clientWidth);
+      }
+
+      // The center buttons and playback speed strip share one horizontal row.
+      const cut = (await bar.getByRole('button', { name: dict['lab.cut'], exact: true }).boundingBox())!;
+      const reset = (await bar.getByRole('button', { name: dict['lab.reset'], exact: true }).boundingBox())!;
+      const pause = (await bar.getByRole('button', { name: dict['lab.pause'], exact: true }).boundingBox())!;
+      const slider = (await bar.locator('input[type=range]').boundingBox())!;
+      const cutCenterY = cut.y + cut.height / 2;
+      for (const [name, box] of [
+        ['reset', reset],
+        ['pause', pause],
+        ['slider', slider],
+      ] as const) {
+        expect(Math.abs(box.y + box.height / 2 - cutCenterY), `${name} aligned on one row with cut`).toBeLessThanOrEqual(6);
+      }
     });
   }
 });

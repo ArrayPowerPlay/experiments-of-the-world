@@ -2,13 +2,11 @@
  * The lab store: visitor choices (React state) plus the lab clock (deliberately NOT React state).
  * GalileoScene calls `advance` once per frame; everybody else reads `now()` inside their own frame loop.
  */
-import { useMemo, useSyncExternalStore } from 'react';
+import { createLabClock } from '../../../lab/clock';
+import { createStoreHook } from '../../../lab/storeHook';
 import { momentAt } from '../physics';
 import type { LabState, Lane, ObjectId } from '../types';
 import { initialLabState, labReducer, type LabAction } from './labReducer';
-
-/** Longest real frame that counts, seconds. Coming back to a hidden tab must not skip the fall. */
-const MAX_FRAME_S = 0.1;
 
 /** Public shape of a lab store. All methods can be passed around without `this`. */
 export interface LabStore {
@@ -51,7 +49,7 @@ function bothLandAt({ bodies, world }: LabState, nowS: number): number {
 /** Creates an independent lab, starting at time 0 with both objects on their ropes. */
 export function createLabStore(): LabStore {
   let state = initialLabState();
-  let timeS = 0;
+  const clock = createLabClock();
   /** Kept ready, so that the clock needs a single comparison per frame. */
   let landingS = Infinity;
   const listeners = new Set<() => void>();
@@ -59,9 +57,9 @@ export function createLabStore(): LabStore {
 
   /** Runs the reducer and tells listeners only when something really changed. */
   const dispatch = (action: LabAction): void => {
-    const next = labReducer(state, action, timeS);
+    const next = labReducer(state, action, clock.now());
     if (next === state) return;
-    if (next.bodies !== state.bodies) landingS = bothLandAt(next, timeS);
+    if (next.bodies !== state.bodies) landingS = bothLandAt(next, clock.now());
     state = next;
     listeners.forEach((listener) => listener());
   };
@@ -76,12 +74,11 @@ export function createLabStore(): LabStore {
       landingListeners.add(listener);
       return () => landingListeners.delete(listener);
     },
-    now: () => timeS,
+    now: clock.now,
     advance: (realDeltaS) => {
-      if (state.paused || !(realDeltaS > 0)) return;
-      const before = timeS;
-      timeS += Math.min(realDeltaS, MAX_FRAME_S) * state.speed;
-      if (before < landingS && timeS >= landingS) landingListeners.forEach((listener) => listener());
+      const before = clock.now();
+      clock.advance(realDeltaS, state.paused ? 0 : state.speed);
+      if (before < landingS && clock.now() >= landingS) landingListeners.forEach((listener) => listener());
     },
     setObject: (lane, id) => dispatch({ type: 'setObject', lane, id }),
     setRigHeight: (heightM) => dispatch({ type: 'setRigHeight', heightM }),
@@ -98,29 +95,5 @@ export function createLabStore(): LabStore {
 /** The lab shown on the Galileo page. */
 export const labStore = createLabStore();
 
-/** True when two selected values are the same, or are plain objects/arrays with the same entries. */
-function sameSelection(a: unknown, b: unknown): boolean {
-  if (Object.is(a, b)) return true;
-  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
-  const keys = Object.keys(a);
-  if (keys.length !== Object.keys(b).length) return false;
-  return keys.every((key) => Object.is(Reflect.get(a, key), Reflect.get(b, key)));
-}
-
-/** Wraps a selector so that an equal result keeps its identity: React then sees "no change". */
-function stableSelection<T>(selector: (state: LabState) => T): () => T {
-  let last: { state: LabState; value: T } | null = null;
-  return () => {
-    const state = labStore.getState();
-    if (last?.state === state) return last.value;
-    const value = selector(state);
-    last = { state, value: last && sameSelection(last.value, value) ? last.value : value };
-    return last.value;
-  };
-}
-
 /** Reads part of the lab state; the component re-renders only when that part changes. Never use it for time. */
-export function useLab<T>(selector: (state: LabState) => T): T {
-  const getSelection = useMemo(() => stableSelection(selector), [selector]);
-  return useSyncExternalStore(labStore.subscribe, getSelection, getSelection);
-}
+export const useLab = createStoreHook(labStore);

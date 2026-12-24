@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { OBJECTS } from '../../physics';
 import type { ObjectId } from '../../types';
 import { seamDistance } from './basketball';
-import { attachPoint, ghostMaterial, objectParts, tieParts } from './library';
+import { attachPoint, ghostMaterial, objectParts, releaseSharedMaterials, tieParts } from './library';
 import { scatter } from './noise';
 import { triangleCount, verticalRange } from './shapes';
 
@@ -90,5 +90,35 @@ describe('scatter', () => {
   it('returns the nearest point first', () => {
     const hit = scatter(3.2, 7.7, 1.1, { distance: 0, second: 0, id: 0 });
     expect(hit.distance).toBeLessThanOrEqual(hit.second);
+  });
+});
+
+describe('releaseSharedMaterials', () => {
+  it('disposes every cached object, tie and ghost material once while keeping them cached', () => {
+    const solid = objectParts('cannonball').solid[0]!.material;
+    const otherSolid = objectParts('musketBall').solid[0]!.material;
+    const rope = tieParts('cannonball')[0]!.material;
+    const sameRope = tieParts('musketBall')[0]!.material;
+    const ghost = ghostMaterial('cannonball', 0, 0.4);
+    expect(sameRope).toBe(rope);
+
+    const seen = new Map<unknown, number>();
+    const watch = (material: { addEventListener: (type: 'dispose', listener: () => void) => void; removeEventListener: (type: 'dispose', listener: () => void) => void }) => {
+      const listener = () => { seen.set(material, (seen.get(material) ?? 0) + 1); };
+      material.addEventListener('dispose', listener);
+      return () => material.removeEventListener('dispose', listener);
+    };
+    const cleanup = [watch(solid), watch(otherSolid), watch(rope), watch(ghost)];
+    try {
+      releaseSharedMaterials();
+      expect(seen.get(solid)).toBe(1);
+      expect(seen.get(otherSolid)).toBe(1);
+      expect(seen.get(rope)).toBe(1);
+      expect(seen.get(ghost)).toBe(1);
+      expect(objectParts('cannonball').solid[0]!.material).toBe(solid);
+      expect(tieParts('cannonball')[0]!.material).toBe(rope);
+    } finally {
+      for (const unwatch of cleanup) unwatch();
+    }
   });
 });

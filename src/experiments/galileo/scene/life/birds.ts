@@ -9,8 +9,8 @@ import {
 } from 'three';
 import { PALETTE } from '../../../../scene/look';
 import { lessonStore } from '../../lesson/lessonStore';
-import { stepSpring } from '../rig/spring';
-import type { LifePart } from './lifePart';
+import { stepSpring } from '../../../../scene/motion/dampedSpring';
+import type { LifePart } from '../../../../scene/life/lifePart';
 
 const BIRDS = 3;
 const TAU = Math.PI * 2;

@@ -5,7 +5,7 @@
 import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from 'three';
 import { PALETTE } from '../../../../scene/look';
 import { createRandom } from '../../../../scene/random';
-import { noise2 } from '../life/noise';
+import { noise2 } from '../../../../scene/noise';
 
 /** Cool grey marble that Pisan builders set between the white stones. */
 export const GREY_MARBLE = '#8b8b88';

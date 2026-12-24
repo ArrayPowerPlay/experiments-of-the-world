@@ -1,6 +1,6 @@
 /** Tests of the damped spring used for carried objects and the beam. */
 import { describe, expect, it } from 'vitest';
-import { stepSpring, type SpringState } from './spring';
+import { stepSpring, type SpringState } from './dampedSpring';
 
 /** Runs a spring from 0 towards 10 with a fixed frame length and returns every position. */
 function run(frameS: number, totalS: number, omega = 9, damping = 0.75): number[] {

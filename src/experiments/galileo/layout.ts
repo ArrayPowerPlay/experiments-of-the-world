@@ -35,6 +35,9 @@ export const HEIGHT_START_M = 40;
 /** Position of the sun light, shining towards the origin. */
 export const SUN_POSITION: readonly [number, number, number] = [9, 12, 8];
 
+/** Everything that casts a shadow lies in this upright cylinder; the extra radius leaves room for the soft edge. */
+export const SHADOW_SCENE = { radius: BASE_RADIUS + 0.2, bottom: TABLE_Y, top: TOWER.height + 1.6 } as const;
+
 /** How far sideways a held object may be carried. */
 export const CARRY_X_MIN = 1.1;
 export const CARRY_X_MAX = 4.5;

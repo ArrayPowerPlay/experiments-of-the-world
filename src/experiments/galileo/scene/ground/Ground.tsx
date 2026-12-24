@@ -1,6 +1,6 @@
 /**
  * The diorama base on its table: soil and lawn surface, cut edge with soil layers, paving with two landing places,
- * turned-wood rim with a brass plate, and the wooden table top. Seven draw calls, plus three for shadows. All shapes stand still.
+ * turned-wood rim with a brass plate, and the shared wooden table. Seven draw calls, plus three for shadows. All shapes stand still.
  */
 import { useThree } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
@@ -8,9 +8,10 @@ import { Vector2, type Texture } from 'three';
 import { MATERIALS, PALETTE } from '../../../../scene/look';
 import { bakeSurface } from '../../../../scene/textures/bakeSurface';
 import { LIMESTONE, WALNUT } from '../../../../scene/textures/surfaces';
-import { BASE_RADIUS } from '../../layout';
+import { Table } from '../../../../scene/table/Table';
+import { BASE_RADIUS, TABLE_Y } from '../../layout';
 import {
-  buildContactShade, buildPlate, buildRim, buildSoilEdge, buildSoilSurface, buildStones, buildTable,
+  buildContactShade, buildPlate, buildRim, buildSoilEdge, buildSoilSurface, buildStones,
 } from './groundGeometry';
 import { BRASS_PLATE, EARTH_BUMPS, GROUND_PAINT, SOIL_LAYERS } from './groundSurfaces';
 import { layPaving } from './pavingLayout';
@@ -59,7 +60,6 @@ function buildGround() {
     stones: buildStones(layPaving()),
     rim: buildRim(),
     plate: buildPlate(PLATE_ANGLE),
-    table: buildTable(),
     shade: buildContactShade(),
   };
 }
@@ -101,12 +101,7 @@ export function Ground() {
           roughness={1} roughnessMap={textures.plateRoughness}
         />
       </mesh>
-      <mesh geometry={shapes.table} receiveShadow>
-        <meshStandardMaterial
-          {...MATERIALS.walnut} color="#ffffff" vertexColors map={textures.wood} normalMap={textures.woodNormal}
-          normalScale={BUMPS.wood} roughness={1} roughnessMap={textures.woodRoughness}
-        />
-      </mesh>
+      <Table topY={TABLE_Y} />
       <mesh geometry={shapes.shade}>
         <meshBasicMaterial
           color={PALETTE.walnutDark} vertexColors transparent depthWrite={false} polygonOffset polygonOffsetFactor={-1}

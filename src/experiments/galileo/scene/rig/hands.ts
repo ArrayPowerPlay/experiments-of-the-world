@@ -8,7 +8,7 @@ import { CARRY_X_MAX, CARRY_X_MIN, HEIGHT_MAX_M, HEIGHT_MIN_M } from '../../layo
 import { OBJECTS } from '../../physics';
 import type { LabStore } from '../../state/labStore';
 import type { Lane, ObjectId } from '../../types';
-import { stepSpring, type SpringState } from './spring';
+import { stepSpring, type SpringState } from '../../../../scene/motion/dampedSpring';
 
 /** Quickest and slowest follow-up of the hand, rad/s, for the lightest and the heaviest object. */
 const CARRY_OMEGA = { light: 26, heavy: 8 };

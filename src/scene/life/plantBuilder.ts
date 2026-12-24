@@ -4,7 +4,7 @@
  */
 
 import { BufferGeometry, Color, Float32BufferAttribute, IcosahedronGeometry, OctahedronGeometry, Vector3 } from 'three';
-import { noise2 } from './noise';
+import { noise2 } from '../noise';
 
 /** Phase value that marks a clump's core; the material paints fine flecks of leaf on it (see windMaterial.ts). */
 export const CORE_PHASE = -1;

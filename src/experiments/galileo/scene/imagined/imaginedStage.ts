@@ -9,11 +9,11 @@ import { OBJECTS } from '../../physics';
 import type { BodyState, LabState, Lane } from '../../types';
 import { rigView } from '../rig/rigCore';
 import type { RigMaterials } from '../rig/rigMaterials';
-import { copyPose, createCopyPose, MARK_CAPACITY, MARK_STEP_S, markHeights, waitingFor } from './copyMotion';
+import { copyPose, createCopyPose, MARK_CAPACITY, MARK_STEP_S, markHeights, tieHeight, waitingFor } from './copyMotion';
 import { buildCore, buildFrame } from './frameGeometry';
 import { loadInkFonts, paintInk } from './inkDrawing';
 import { createParchment } from './parchment';
-import { COPY_X, COPY_Z, linkFade, PEG_Y, SHEET } from './places';
+import { COPY_X, COPY_Z, PEG_Y, SHEET } from './places';
 import { RED_CHALK, SepiaCopy, SepiaStrokes } from './sepia';
 import { createSign } from './sign';
 import { createUnfolding, stepUnfolding } from './unfolding';
@@ -95,7 +95,7 @@ export class ImaginedStage {
     // Without the font the words are still readable, so a failed download is no reason to hide the scroll.
     await loadInkFonts(language).catch(() => undefined);
     if (this.language !== language) return;
-    paintInk(this.ink, language);
+    paintInk(this.ink);
     this.sign.paint(language);
     const { map } = this.parchment.mesh.material;
     if (map) map.needsUpdate = true;
@@ -160,7 +160,7 @@ export class ImaginedStage {
 
     const isFree = pose.sinceS >= 0;
     const recoil = isFree ? THREAD_RECOIL * (1 - Math.exp(-RECOIL_RATE * pose.sinceS)) : 0;
-    const threadX = isFree ? COPY_X[lane] : pose.x - Math.sin(pose.roll) * OBJECTS[body.objectId].displayRadius;
+    const threadX = isFree ? COPY_X[lane] : pose.x - Math.sin(pose.roll) * tieHeight(body.objectId);
     const low = Math.min(PEG_Y - 0.1, pose.threadY + recoil);
     this.threads[lane].lay(0, COPY_X[lane], PEG_Y, COPY_Z, threadX, low, COPY_Z, STROKE.thread);
     this.threads[lane].show(1, OPACITY.thread * presence);
@@ -170,7 +170,7 @@ export class ImaginedStage {
     this.layLink(lane, body.objectId, waitingFor(lane, bodies, world, nowS), presence);
   }
 
-  /** Dashes from the real object on the ground to its copy, while the copy is still falling; they get thin and vanish at words and drawing. */
+  /** Dashes from the real object on the ground to its copy, while the copy is still falling. */
   private layLink(lane: Lane, objectId: BodyState['objectId'], waitingS: number, presence: number): void {
     const link = this.links[lane];
     if (waitingS < 0) {
@@ -187,9 +187,7 @@ export class ImaginedStage {
     for (let i = 0; i < count; i += 1) {
       const a = (start + i * DASH.step) / length;
       const b = (start + i * DASH.step + DASH.length) / length;
-      const middle = (a + b) / 2;
-      const width = STROKE.link * linkFade(real.x + dx * middle, real.y + dy * middle);
-      link.lay(i, real.x + dx * a, real.y + dy * a, real.z + dz * a, real.x + dx * b, real.y + dy * b, real.z + dz * b, width);
+      link.lay(i, real.x + dx * a, real.y + dy * a, real.z + dz * a, real.x + dx * b, real.y + dy * b, real.z + dz * b, STROKE.link);
     }
     link.show(count, OPACITY.link * presence * Math.min(1, waitingS / LINK_FADE_S));
   }
