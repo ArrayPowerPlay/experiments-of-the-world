@@ -8,10 +8,11 @@ Web: https://arraypowerplay.github.io/experiments-of-the-world/ · Repo: https:/
 **Góp ý của chủ dự án khi duyệt (2026-12-24):** "cái này có ý nghĩa gì nhỉ, chỉ là đồ vật rơi thôi mà".
 Bản hiện tại đẹp nhưng chưa cho người xem thấy điều bất ngờ. Phần làm ra ý nghĩa nằm ở mục 3: Đoán, so với Aristotle, giải thích.
 
-**Phiên sau bắt đầu từ đây:**
+**Phiên sau bắt đầu từ đây** (chủ dự án đồng ý thứ tự này ngày 2026-12-24):
 1. Đọc `docs/decisions.md` trước khi chia việc.
-2. Chủ dự án đã dặn phiên sau làm mục 5. **(đề xuất, chờ chốt)** làm phần cốt lõi của mục 3 trước, để có khuôn chung cho mọi bài.
-3. Bài nào cũng phải trả lời được: người xem tưởng gì, thấy gì bất ngờ, và điều đó đổi thế giới ra sao.
+2. Làm **mục 3A**: ba phần làm ra ý nghĩa cho bài Galileo. Xong thì đưa chủ dự án xem.
+3. Làm mục 5.0 (tách phần dùng chung), rồi năm thí nghiệm mới theo thứ tự, bắt đầu từ Eratosthenes.
+4. Mục 3B và mục 4 (trang chủ): hỏi chủ dự án muốn chen vào lúc nào.
 
 ## 0. Chốt với chủ dự án trước khi code
 - [x] Tên repo, 3D, song ngữ, tham gia trực tiếp, làm một bài trước
@@ -47,33 +48,61 @@ Còn yếu, không cản việc duyệt, sửa khi tiện:
 - [ ] Chọn vật mới ngay khi vừa mở trang có thể khựng một nhịp
 - [ ] Điện thoại xoay ngang: dòng gợi ý che đỉnh tháp cho tới thao tác đầu tiên
 
-## 3. Hoàn thiện bài Galileo (sau khi hình được duyệt)
-- [ ] Tham số, bốn nơi thả, khung cảnh đổi theo nơi
-- [ ] Bước Đoán, giải thích theo kết quả vừa làm, thử thách
-- [ ] Lời giải thích: một đoạn đủ chi tiết, kèm nút "Đào sâu" mở phần chi tiết có công thức
-- [ ] "Người xưa tưởng / Thực tế": thế giới theo Aristotle và thế giới thật
-- [ ] Quay chậm và xem lại từ nhiều góc máy
-- [ ] Âm thanh: gió, dây đứt, tiếng chạm đất. Mặc định tắt, có nút bật
-- [ ] Link chia sẻ giữ nguyên tham số. Test: mở link ra đúng tham số cũ
+## 3. Hoàn thiện bài Galileo
+
+### 3A. Ba phần làm ra ý nghĩa (phiên sau làm trước tiên)
+Mục tiêu: người xem đi từ "chỉ là đồ vật rơi thôi mà" tới "ủa, sao lại thế?" rồi "à, ra vậy".
+
+**Mạch câu chuyện**
+- **Điều bất ngờ:** đạn thần công nặng gấp khoảng 86 lần đạn súng hoả mai, thả từ 40 m chỉ chạm đất sớm hơn khoảng 0,03 giây.
+- **Vì sao:** vật nặng bị kéo mạnh hơn, nhưng cũng khó làm cho nhanh lên hơn, giống xe tải chở đầy khó đẩy hơn xe đạp. Hai điều bù nhau.
+- **Lông vũ rơi chậm** là do không khí cản nhiều so với sức nặng của nó. Không có không khí thì nó rơi cùng lúc với đạn thần công.
+- **Đổi thế giới ra sao:** điều nghe rất hợp lý vẫn có thể sai, phải thử mới biết. Về sau, việc mọi vật rơi như nhau là một điểm xuất phát
+  để Einstein nghĩ ra thuyết tương đối rộng.
+
+**Việc cần làm**
+- [ ] **Đoán trước:** mở bài là hỏi vật nào chạm đất trước, có đáp án "cùng lúc". Chọn xong mới mời cắt dây. Có thể bỏ qua.
+  Đoán sai thì nói vì sao đoán vậy là dễ hiểu, không chê
+- [ ] **"Thế giới theo Aristotle":** bật lên thì vật nặng rơi nhanh theo tỉ lệ khối lượng, đặt cạnh thế giới thật để thấy vô lý.
+  Luôn ghi rõ đây là thế giới tưởng tượng. Phép tính viết test trước
+- [ ] **Lời giải thích sau khi rơi:** một đoạn luôn hiện, không công thức, dùng đúng vật, độ cao và thời gian người xem vừa làm ra, so với điều đã đoán.
+  Trả lời thẳng câu "nặng hơn thì phải bị kéo mạnh hơn chứ?"
+- [ ] Nút "Đào sâu": công thức, ý nghĩa từng ký hiệu, ví dụ thay số, chỗ đã đơn giản hoá (vật vẽ to hơn thật, bỏ qua lực đẩy của không khí)
+- [ ] Phần "Chuyện thật" và "Đổi thế giới ra sao", kèm nguồn
+- [ ] Bảng câu chuyện bên phải, điện thoại là tấm kéo từ dưới lên, thu gọn được, không che chỗ vật rơi. Làm thành khung dùng lại cho mọi bài
 - [ ] Đọc nguồn thật rồi viết nội dung hai ngôn ngữ. Cần kiểm chứng:
   - Galileo có thả vật ở tháp Pisa không, chuyện này từ đâu ra (Viviani)
   - Simon Stevin thả bi chì ở Delft, sách in năm 1586
   - Philoponus nghi ngờ Aristotle từ thế kỷ 6
   - Apollo 15 thả búa và lông vũ năm 1971
+  - Aristotle thật ra nói gì về vật nặng và vật nhẹ, ý đó được tin bao lâu
+  - Lập luận buộc hai vật vào nhau của Galileo, nằm trong sách nào
+  - Einstein và việc mọi vật rơi như nhau
 - [ ] Nguồn đã mở được trang (2026-12-23), **chưa đọc nội dung**:
   - https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo_15_feather_drop.html
   - https://plato.stanford.edu/entries/galileo/
   - https://plato.stanford.edu/entries/philoponus/
   - https://mathshistory.st-andrews.ac.uk/Biographies/Stevin/
-- [ ] Bản nhẹ cho điện thoại, thông báo dễ hiểu khi máy không có WebGL
-- [ ] E2E: người xem mở trang, cắt dây, thấy kết quả đúng với phép tính
+- [ ] E2E: đoán, cắt dây, đọc giải thích có đúng con số vừa ra; bật thế giới Aristotle thấy kết quả khác
+- [ ] Xem bằng mắt: Anh/Việt, 1440px và 390px
+- [ ] **DỪNG: đưa chủ dự án xem.** Câu hỏi để duyệt: người chưa biết gì xem xong có thấy bất ngờ và hiểu vì sao không?
+
+### 3B. Phần còn lại
+- [ ] Thử thách: lông vũ chạm đất cùng lúc với đạn thần công; vật nhẹ thắng vật nặng; làm lại màn búa và lông vũ của Apollo 15
+- [ ] Tham số, bốn nơi thả, khung cảnh đổi theo nơi
+- [ ] Quay chậm và xem lại từ nhiều góc máy
+- [ ] Âm thanh: gió, dây đứt, tiếng chạm đất. Mặc định tắt, có nút bật
+- [ ] Link chia sẻ giữ nguyên tham số. Test: mở link ra đúng tham số cũ
+- [ ] Bản nhẹ cho điện thoại
+- [x] Thông báo dễ hiểu khi máy không có WebGL
+- [x] E2E: người xem mở trang, cắt dây, thấy kết quả đúng với phép tính
 
 ## 4. Trang chủ
 - [ ] Hàng sa bàn, camera bay vào bài, danh sách dạng chữ
 
-## 5. Các thí nghiệm tiếp theo (phiên sau làm)
+## 5. Các thí nghiệm tiếp theo (làm sau mục 3A)
 Mỗi bài: hình và thao tác trước, chủ dự án duyệt, rồi mới viết nội dung. Thao tác chính đã chốt trong `CLAUDE.md`;
-cảnh, thử thách và thứ tự làm ở dưới là **(đề xuất)**, hỏi chủ dự án trước khi làm.
+cảnh và thử thách ở dưới là **(đề xuất)**, hỏi chủ dự án trước khi làm.
 
 ### 5.0 Chuẩn bị, làm trước bài thứ hai
 - [ ] Tách phần dùng chung khỏi bài Galileo: `Lights.tsx` đang đọc vị trí mặt trời và kích thước từ `galileo/layout.ts`,
@@ -119,6 +148,8 @@ cảnh, thử thách và thứ tự làm ở dưới là **(đề xuất)**, h�
 - [ ] Ghi rõ trên trang: hạt nhân được vẽ to hơn thật rất nhiều
 
 ### Chung cho mỗi bài
+- [ ] Trước khi code, viết ra ba câu và cho chủ dự án xem: người xem tưởng gì, thấy gì bất ngờ, điều đó đổi thế giới ra sao
+- [ ] Có đủ ba phần như mục 3A: đoán trước, "Người xưa tưởng / Thực tế", giải thích bằng kết quả vừa làm
 - [ ] Phép tính viết test trước, số liệu ghi nguồn vào `docs/sources.md`, nguồn phải mở đọc thật
 - [ ] Chạy được bằng chuột, ngón tay và bàn phím
 - [ ] Chụp nhiều thời điểm, Anh/Việt, 1440px và 390px, tự mở ảnh ra xem
