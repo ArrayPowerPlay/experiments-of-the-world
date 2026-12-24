@@ -6,7 +6,13 @@ import { en } from '../i18n/en';
 import { vi as vietnamese } from '../i18n/vi';
 import { App } from './App';
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+  localStorage.clear();
+  window.location.hash = '';
+});
+
+/** The page of an experiment is loaded on demand, which takes longer than the usual second while the whole suite is running. */
+const LAZY = { timeout: 15_000 };
 
 describe('App', () => {
   it('explains missing WebGL and hides the tools that would do nothing', () => {
@@ -22,4 +28,14 @@ describe('App', () => {
     expect(document.documentElement.lang).toBe('vi');
     expect(document.title).toContain(vietnamese['galileo.title']);
   });
+
+  it('shows the second experiment at its own address, with a way back to Galileo', async () => {
+    window.location.hash = '#/eratosthenes';
+    render(<App />);
+    expect(await screen.findByRole('heading', { level: 1 }, LAZY)).toHaveTextContent('Eratosthenes measures the Earth');
+    expect(document.title).toContain('Eratosthenes measures the Earth');
+    expect(screen.getByRole('alert')).toHaveTextContent(en['site.noWebGL.title']);
+    await userEvent.click(screen.getByRole('link'));
+    expect(await screen.findByRole('heading', { level: 1 }, LAZY)).toHaveTextContent(en['galileo.title']);
+  }, 2 * LAZY.timeout);
 });

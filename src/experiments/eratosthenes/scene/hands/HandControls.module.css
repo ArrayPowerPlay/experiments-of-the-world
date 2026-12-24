@@ -1,0 +1,11 @@
+/* Keyboard and screen-reader controls: present for them, invisible on screen (the scene shows the focus). */
+.controls {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  pointer-events: none;
+}

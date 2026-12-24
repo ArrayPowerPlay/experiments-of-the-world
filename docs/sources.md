@@ -146,3 +146,19 @@ Conclusion for the page: **not certain, probably a legend or at least embellishe
 | 1907, "happiest thought" | [Lawrence Berkeley Laboratory teaching page](https://aether.lbl.gov/www/classes/p10/gr/Thehappiestthoughtofmylife.html) | In 1920 Einstein said the thought came while writing his 1907 paper: for somebody freely falling from a roof there is, close by, no gravitational field. |
 
 **Could not be opened, so not cited:** Physics World, the Liberty Fund edition of *Two New Sciences*, the Apollo Lunar Surface Journal, the AMNH page on Einstein.
+
+## Eratosthenes
+
+All pages in this part were opened and read on 2026-12-24. Secondary sources are used where the ancient text itself could not be opened.
+
+| Value or claim | Source | What the source says |
+|---|---|---|
+| 5,000 stadia between Syene and Alexandria; well lit to the bottom at midsummer noon | [Pliny the Elder, *Natural History*, book II (attalus.org)](https://www.attalus.org/translate/pliny_hn2c.html) (primary, English) | "at the town of Syene, 5000 stades South of Alexandria, at noon in midsummer no shadow is cast, and that in a well made for the sake of testing this the light reaches to the bottom" |
+| 252,000 stadia (later rounded figure) | Same Pliny page | "as 252,000 stades, a measurement that by Roman reckoning makes 31,500 miles" |
+| 250,000 stadia and 7°12′ (7.2°), lost treatise preserved via later authors | [MacTutor, Eratosthenes](https://mathshistory.st-andrews.ac.uk/Biographies/Eratosthenes/) | "some details of these calculations appear in works by other authors such as Cleomedes, Theon of Smyrna and Strabo"; "he gave the length of the circumference of the Earth as 250,000 stadia"; "obtained the value of 7° 12'". |
+| 5,000 stadia and 1/50 of a circle (summarising Cleomedes) | [Wikipedia, History of geodesy](https://en.wikipedia.org/wiki/History_of_geodesy) | "Cleomedes assumes that the distance between Syene and Alexandria was 5,000 stadia"; "about 7.2°, or 1/50th the circumference of a circle. Taking the Earth as spherical, the Earth's circumference would be fifty times the distance between Alexandria and Syene, that is 250,000 stadia." |
+| Short stadion 157.5 m (39,375 km for 250,000 stadia) | Same Wikipedia page, History of geodesy | "Since 1 Egyptian stadium is equal to 157.5 metres, the result is 39,375 km, which is 1.4% less than the real number, 39,941 km." Note: MacTutor discusses 157.2 m and 166.7 m instead. |
+| Long stadion 185 m (46,250 km for 250,000 stadia) | [Wikipedia, Stadion (unit)](https://en.wikipedia.org/wiki/Stadion_(unit)) | "a convergence around the 185 metres (607 ft) length of an Attic stade." The table lists "Ptolemaic or Attic" as 185 m (separate from Olympic, 192 m) and "Itinerary" as 157 m, plus Firsov's average of "about 157.7 metres". |
+| Earth's polar (meridional) circumference 40,007.863 km | [Wikipedia, Earth's circumference](https://en.wikipedia.org/wiki/Earth%27s_circumference) | "The polar circumference equals 40,007.863 km (24,859.734 mi) and corresponds to the perimeter of an ellipse" (equatorial circumference listed as "40,075.017 km"). |
+
+**Could not be opened, so not cited:** Cleomedes' original text (*On the Circular Motions of the Celestial Bodies*, I.7) and Engels (1985) in *American Journal of Philology*.

@@ -1,0 +1,72 @@
+/* Readable text on the paper; the link keeps the ink of the text. */
+.text {
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.hint {
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+.text a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/*
+ * Keep the folded tab wide enough and compact enough for Eratosthenes' two-line prompts in both languages.
+ * The shared StoryPanel uses 15rem and 1.125rem, which clipped promptStart to 2 of 3 lines on wide windows.
+ */
+.storyWrap section[data-layout='panel'][data-open='false'] > div:first-child {
+  --tab: 19rem;
+}
+
+.storyWrap section[data-layout='panel'][data-open='false'] button[aria-expanded='false'] {
+  width: 17.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.18;
+}
+
+/* Hovering the folded tab lifts the whole chamfered paper instead of showing a sharp inner rectangle. */
+.storyWrap section[data-layout='panel'][data-open='false'] button[aria-expanded='false']:hover {
+  background: transparent;
+}
+
+.storyWrap section[data-layout='panel'][data-open='false'] > div:first-child:has(button[aria-expanded='false']:hover) {
+  filter: brightness(1.05);
+}
+
+.storyWrap section[data-layout='sheet'][data-open='false'] button[aria-expanded='false'] {
+  font-size: 0.9375rem;
+  line-height: 1.15;
+}
+
+/*
+ * Prevent StoryPanel's key={prompt} remount animation from leaving the strip blank when only numbers change during a drag.
+ * Play a single arrival animation only when data-animate-prompt is set (the sentence kind changed).
+ */
+.storyWrap button[aria-expanded='false'] > span:first-child {
+  animation: none;
+  overflow-wrap: break-word;
+}
+
+.storyWrap[data-animate-prompt] button[aria-expanded='false'] > span:first-child {
+  animation: eraPromptArrive 0.45s cubic-bezier(0.22, 0.9, 0.25, 1);
+}
+
+@keyframes eraPromptArrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.45rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .storyWrap[data-animate-prompt] button[aria-expanded='false'] > span:first-child {
+    animation: none;
+  }
+}

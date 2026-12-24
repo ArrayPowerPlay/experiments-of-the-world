@@ -1,0 +1,503 @@
+/*
+ * Tool bar of the Eratosthenes diorama, built as a sibling of Galileo's Hud:
+ * walnut rail with bevelled top, manila paper luggage tags hanging on twine,
+ * brass ruler sliders with copper-and-brass thumbs, and brass buttons.
+ *   wide: tag | controls | tag      narrow: tag tag / sliders / buttons      low (<=500px): compact single row <= 83 px
+ */
+.tools {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: 15.5rem minmax(0, 44rem) 15.5rem;
+  justify-content: center;
+  align-items: end;
+  column-gap: 1rem;
+  padding: 0 1rem max(calc(0.5rem + var(--story-strip, 0px)), env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+.tools > * {
+  pointer-events: auto;
+}
+
+/* The wooden walnut edge itself, with a bevel that catches the light. */
+.tools::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(6.75rem + var(--story-strip, 0px));
+  background: var(--wood-grain), linear-gradient(var(--walnut-light), var(--walnut) 55%);
+  border-top: 2px solid #9a6a40;
+  box-shadow: 0 -1px 0 var(--ink), 0 -8px 22px rgb(43 27 16 / 30%);
+  pointer-events: auto;
+}
+
+/* ---- Manila luggage tags on twine ---- */
+.tag {
+  --hole: 50%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  align-self: stretch;
+  filter: drop-shadow(0 1px 1px rgb(43 27 16 / 45%)) drop-shadow(0 5px 9px rgb(43 27 16 / 32%));
+}
+
+.twine {
+  position: absolute;
+  bottom: calc(100% - 0.875rem);
+  left: calc(var(--hole) - 1.125rem);
+  z-index: 1;
+  width: 2.25rem;
+  fill: none;
+  stroke: var(--twine);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  transition: opacity 0.2s;
+}
+
+.tools[inert] .twine {
+  opacity: 0;
+}
+
+.paper {
+  --corner: 1.125rem;
+  flex: 1;
+  padding: 0.3125rem 0.875rem 0.375rem;
+  clip-path: polygon(var(--corner) 0, calc(100% - var(--corner)) 0, 100% var(--corner), 100% 100%, 0 100%, 0 var(--corner));
+  background:
+    radial-gradient(circle at var(--hole) 0.75rem, var(--walnut) 0 3.5px, var(--brass) 4px 6.5px, var(--brass-dark) 7px, transparent 7.5px),
+    var(--paper-grain),
+    linear-gradient(var(--paper-light), var(--paper));
+}
+
+.tagTop {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 0.75rem;
+  font: 700 1rem/1.15 var(--font-engraved);
+  color: var(--ink-soft);
+}
+
+.tagAngle {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.375rem;
+  margin: 0.125rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.2;
+}
+
+.tagAngleLabel {
+  color: var(--ink-soft);
+}
+
+.tag output {
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+
+.detail {
+  margin: 0.0625rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  color: var(--ink-soft);
+}
+
+/* ---- Controls row: brass sliders and buttons ---- */
+.controls {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr auto auto;
+  align-items: center;
+  gap: 0.375rem 0.625rem;
+  padding-bottom: 0.125rem;
+}
+
+.controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-width: 44px;
+  height: 46px;
+  padding: 0 0.875rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink);
+  white-space: nowrap;
+  background: linear-gradient(170deg, var(--brass-light), var(--brass));
+  border: 0;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 rgb(255 244 214 / 70%), 0 2px 5px rgb(20 10 4 / 50%);
+}
+
+.controls button:hover {
+  background: var(--brass-light);
+}
+
+.controls button:active {
+  transform: translateY(1px);
+}
+
+.thirdBtn[aria-pressed='true'] {
+  color: var(--on-copper);
+  background: linear-gradient(var(--copper-light), var(--copper));
+  box-shadow: inset 0 0 0 2px var(--brass-light), 0 2px 5px rgb(20 10 4 / 55%);
+}
+
+.thirdBtn[aria-pressed='true']:hover {
+  background: var(--copper-light);
+}
+
+.slider {
+  min-width: 0;
+  color: #fbe9c6;
+}
+
+.sliderTitle {
+  display: block;
+  overflow: hidden;
+  font: 700 0.9375rem/1.15 var(--font-engraved);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sunTrackWrap {
+  position: relative;
+}
+
+/* Brass ruler track with engraved tick marks; matches Galileo's HeightRuler. */
+.rulerInput {
+  display: block;
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  appearance: none;
+  background:
+    repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px calc(100% / 20)) 0.625rem 0.9375rem / calc(100% - 1.25rem) 5px no-repeat,
+    linear-gradient(var(--brass-light), var(--brass)) center / 100% 14px no-repeat;
+  border-radius: 4px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+/* On the sun slider, 0°..+10° is muted sepia to echo the "never gets this far here" arc segment. */
+.sunSlider .rulerInput {
+  background:
+    repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px calc(100% / 20)) 0.625rem 0.9375rem / calc(100% - 1.25rem) 5px no-repeat,
+    linear-gradient(90deg, var(--brass-light) 0 var(--zero), #a99374 var(--zero) 100%) center / 100% 14px no-repeat;
+}
+
+/* Prominent brass/ink mark straight across the ruler at 0° (midsummer). */
+.zeroMark {
+  position: absolute;
+  top: 50%;
+  left: calc(0.625rem + (100% - 1.25rem) * var(--zero) / 100);
+  width: 3px;
+  height: 20px;
+  pointer-events: none;
+  background: var(--ink);
+  border: 1px solid var(--brass-light);
+  border-radius: 2px;
+  transform: translate(-50%, -50%);
+}
+
+.rulerInput::-webkit-slider-thumb {
+  position: relative;
+  z-index: 1;
+  width: 22px;
+  height: 28px;
+  appearance: none;
+  background: linear-gradient(90deg, var(--copper) 45%, var(--on-copper) 45% 55%, var(--copper) 55%);
+  border: 2px solid var(--brass-light);
+  border-radius: 5px;
+  box-shadow: 0 2px 5px rgb(20 10 4 / 60%);
+}
+
+.rulerInput::-moz-range-thumb {
+  position: relative;
+  z-index: 1;
+  width: 18px;
+  height: 24px;
+  background: linear-gradient(90deg, var(--copper) 45%, var(--on-copper) 45% 55%, var(--copper) 55%);
+  border: 2px solid var(--brass-light);
+  border-radius: 5px;
+  box-shadow: 0 2px 5px rgb(20 10 4 / 60%);
+}
+
+.sunEnds {
+  position: relative;
+  display: block;
+  height: 1.05em;
+  font-size: 0.75rem;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.winterEnd {
+  position: absolute;
+  left: 0;
+}
+
+.midsummerMark {
+  position: absolute;
+  left: clamp(2.5rem, var(--zero), calc(100% - 2.75rem));
+  transform: translateX(-50%);
+}
+
+.sunSlider:not([data-crowded]) .midsummerMark {
+  left: clamp(5.25rem, var(--zero), calc(100% - 2.75rem));
+}
+
+.distanceValue {
+  display: block;
+  height: 1.05em;
+  font-size: 0.75rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.1;
+}
+
+.controls button:focus-visible,
+.rulerInput:focus-visible {
+  outline: 3px solid #fff8e4;
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.rulerInput:focus-visible {
+  outline-offset: -3px;
+}
+
+/* ---- Angle label beside the wedge in the scene; moved in every frame ---- */
+.label {
+  position: absolute;
+  inset: 0 auto auto 0;
+  padding: 0.0625rem 0.375rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.25;
+  color: var(--ink);
+  white-space: nowrap;
+  pointer-events: none;
+  background: linear-gradient(var(--paper-light), var(--paper));
+  border: 1px solid rgb(43 27 16 / 35%);
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgb(43 27 16 / 28%);
+  will-change: transform;
+}
+
+/* ---- Medium wide (tablets) ---- */
+@media (width < 1180px) {
+  .tools {
+    grid-template-columns: minmax(0, 12.5rem) minmax(0, 1fr) minmax(0, 12.5rem);
+    column-gap: 0.625rem;
+    padding-inline: 0.75rem;
+  }
+
+  .reset {
+    width: 46px;
+    padding: 0;
+  }
+
+  .reset span {
+    display: none;
+  }
+}
+
+/* ---- Narrow phones (< 700 px) ---- */
+@media (width < 700px) {
+  .tools {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.3125rem 0.5rem;
+    padding: 0 0.5rem max(calc(0.375rem + var(--story-strip, 0px)), env(safe-area-inset-bottom));
+  }
+
+  .tools::before {
+    height: calc(100% - 3rem);
+  }
+
+  .tools > :nth-child(2) {
+    grid-area: 2 / 1 / 3 / 3;
+  }
+
+  .paper {
+    --corner: 0.875rem;
+    padding: 0.25rem 0.5rem 0.3125rem;
+  }
+
+  .tagTop {
+    padding-top: 0.6875rem;
+    font-size: 0.875rem;
+  }
+
+  .tagAngle {
+    font-size: 0.8125rem;
+  }
+
+  .tag output {
+    font-size: 1rem;
+  }
+
+  .detail {
+    font-size: 0.75rem;
+  }
+
+  .controls {
+    grid-template-columns: 1fr auto;
+    gap: 0.1875rem 0.5rem;
+    padding-bottom: 0;
+  }
+
+  .slider {
+    display: grid;
+    grid-column: 1 / 3;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 0.5rem;
+  }
+
+  .sliderTitle {
+    grid-column: 1 / 2;
+    font-size: 0.8125rem;
+    line-height: 1.15;
+  }
+
+  .distanceValue {
+    grid-column: 2 / 3;
+    grid-row: 1;
+    height: auto;
+    font-size: 0.75rem;
+    line-height: 1.15;
+    text-align: right;
+  }
+
+  .sunTrackWrap,
+  .slider > .rulerInput {
+    grid-column: 1 / 3;
+    grid-row: 2;
+  }
+
+  .sunEnds {
+    grid-column: 1 / 3;
+    grid-row: 3;
+    font-size: 0.6875rem;
+  }
+
+  .rulerInput {
+    height: 30px;
+  }
+
+  .controls button {
+    height: 44px;
+    padding: 0 0.75rem;
+    font-size: 0.9375rem;
+  }
+
+  .label {
+    padding: 0 0.3125rem;
+    font-size: 0.9375rem;
+  }
+}
+
+/* ---- Short wide windows (phones held sideways, e.g. 844x390): rail <= 83 px ---- */
+@media (width >= 700px) and (max-height: 500px) {
+  .tools {
+    grid-template-columns: minmax(0, 10.5rem) minmax(0, 1fr) minmax(0, 10.5rem);
+    column-gap: 0.5rem;
+    padding: 0 0.5rem max(calc(0.1875rem + var(--story-strip, 0px)), env(safe-area-inset-bottom));
+  }
+
+  .tools::before {
+    height: calc(4.75rem + var(--story-strip, 0px));
+  }
+
+  .twine {
+    bottom: calc(100% - 0.625rem);
+    left: calc(var(--hole) - 0.875rem);
+    width: 1.75rem;
+  }
+
+  .paper {
+    --corner: 0.75rem;
+    padding: 0.125rem 0.4375rem 0.1875rem;
+    background:
+      radial-gradient(circle at var(--hole) 0.5625rem, var(--walnut) 0 3px, var(--brass) 3.5px 5.5px, var(--brass-dark) 6px, transparent 6.5px),
+      var(--paper-grain),
+      linear-gradient(var(--paper-light), var(--paper));
+  }
+
+  .tagTop {
+    padding-top: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.1;
+  }
+
+  .tagAngle {
+    margin-top: 0.0625rem;
+    font-size: 0.75rem;
+    line-height: 1.1;
+  }
+
+  .tag output {
+    font-size: 0.875rem;
+  }
+
+  .detail {
+    font-size: 0.6875rem;
+    line-height: 1.08;
+  }
+
+  .controls {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 0.25rem;
+    padding-bottom: 0;
+  }
+
+  .controls button {
+    height: 44px;
+    padding: 0 0.5rem;
+    font-size: 0.8125rem;
+  }
+
+  .controls .reset {
+    width: 44px;
+    padding: 0;
+  }
+
+  .sliderTitle {
+    font-size: 0.75rem;
+    line-height: 1.1;
+  }
+
+  .rulerInput {
+    height: 32px;
+  }
+
+  .rulerInput::-webkit-slider-thumb {
+    width: 18px;
+    height: 24px;
+  }
+
+  .rulerInput::-moz-range-thumb {
+    width: 14px;
+    height: 20px;
+  }
+
+  .sunEnds,
+  .distanceValue {
+    height: 0.95em;
+    font-size: 0.625rem;
+    line-height: 1;
+  }
+
+  .label {
+    padding: 0 0.3125rem;
+    font-size: 0.9375rem;
+  }
+}
