@@ -8,14 +8,14 @@ Web: https://arraypowerplay.github.io/experiments-of-the-world/ · Repo: https:/
 **Góp ý của chủ dự án khi duyệt (2026-12-24):** "cái này có ý nghĩa gì nhỉ, chỉ là đồ vật rơi thôi mà".
 Bản hiện tại đẹp nhưng chưa cho người xem thấy điều bất ngờ. Phần làm ra ý nghĩa nằm ở mục 3: Đoán, so với Aristotle, giải thích.
 
-**Cập nhật 2026-12-24:** mục 3A xong, chủ dự án thấy ổn và cho đăng web.
+**Cập nhật 2026-12-24:** mục 3A và 5.0 xong. Bài Eratosthenes (5.1): **chủ dự án đã duyệt hình và thao tác**, đã lên web ở `#/eratosthenes`
+(chưa có nút dẫn tới từ bài Galileo).
 
-**Việc kế tiếp, theo thứ tự** (chủ dự án đồng ý ngày 2026-12-24):
-1. Mở skill `diorama-animation` (có trên máy này, ở `.claude/skills/`) và đọc `docs/decisions.md` trước khi chia việc.
-2. Tự soát và sửa nếu cần các điểm còn yếu ở cuối mục 3A.
-3. Mục 5.0: tách phần dùng chung.
-4. Mục 5.1 Eratosthenes: ba câu và ba lựa chọn đã duyệt, làm được luôn. Xong hình và thao tác thì dừng cho chủ dự án duyệt.
-5. Mục 3B và mục 4 (trang chủ): hỏi chủ dự án muốn chen vào lúc nào.
+**Phiên sau làm, theo thứ tự:**
+1. Đọc `.work/handoff/START.md` (trên máy này, phần Progress ở cuối), mở skill `diorama-animation` và `frontend-design`, đọc `docs/decisions.md`.
+2. Mục 5.1, phần chữ của bài Eratosthenes: danh sách việc nằm ngay ở mục đó. Xong thì dừng cho chủ dự án đọc.
+3. Hỏi chủ dự án các câu ở cuối mục 5.1, rồi mục 3B và mục 4 (trang chủ) chen vào lúc nào.
+4. Commit, push: hỏi lại mỗi lần. Lần cho phép ngày 2026-12-24 chỉ gồm bản có hình và thao tác của bài Eratosthenes.
 
 ## 0. Chốt với chủ dự án trước khi code
 - [x] Tên repo, 3D, song ngữ, tham gia trực tiếp, làm một bài trước
@@ -91,9 +91,9 @@ Mục tiêu: người xem đi từ "chỉ là đồ vật rơi thôi mà" tới 
 - [x] **DỪNG: đưa chủ dự án xem.** Chủ dự án xem ngày 2026-12-24: "anh thấy có vẻ ok rồi"
 
 Còn yếu, chủ dự án giao em tự soát và sửa nếu cần (2026-12-24):
-- [ ] Thế giới tưởng tượng, lông vũ thả từ 10 m: bóng mờ đè lên hình vẽ nhỏ trên giấy, một sợi dây cắt qua chữ
-- [ ] Điện thoại hẹp 360 px: chữ "Right rope" sát khoen trên thẻ giấy
-- [ ] Điện thoại xoay ngang (844x390): thấy đủ cảnh nhưng tháp nhỏ, vì thanh dụng cụ chiếm nhiều chỗ
+- [x] Thế giới tưởng tượng, lông vũ thả từ 10 m: bóng mờ đè lên hình vẽ nhỏ trên giấy, một sợi dây cắt qua chữ
+- [x] Điện thoại hẹp 360 px: chữ "Right rope" sát khoen trên thẻ giấy
+- [x] Điện thoại xoay ngang (844x390): thấy đủ cảnh nhưng tháp nhỏ, vì thanh dụng cụ chiếm nhiều chỗ
 - [ ] Chưa đo độ mượt của cuộn giấy và camera trên máy có card đồ hoạ thật
 
 ### 3B. Phần còn lại
@@ -114,10 +114,10 @@ Mỗi bài: hình và thao tác trước, chủ dự án duyệt, rồi mới vi
 cảnh và thử thách ở dưới là **(đề xuất)**, hỏi chủ dự án trước khi làm.
 
 ### 5.0 Chuẩn bị, làm trước bài thứ hai
-- [ ] Tách phần dùng chung khỏi bài Galileo: `Lights.tsx` đang đọc vị trí mặt trời và kích thước từ `galileo/layout.ts`,
+- [x] Tách phần dùng chung khỏi bài Galileo: `Lights.tsx` đang đọc vị trí mặt trời và kích thước từ `galileo/layout.ts`,
   `noise.ts` đang nằm trong `galileo/scene/life`, camera và thanh dụng cụ đang gắn với Galileo
-- [ ] Khung trang thí nghiệm dùng chung: thêm bài mới là thêm một thư mục và một đường dẫn, không sửa khung
-- [ ] Chuyển đi lại được giữa các bài, chỉ tải cảnh đang xem
+- [x] Khung trang thí nghiệm dùng chung: thêm bài mới là thêm một thư mục và một đường dẫn, không sửa khung
+- [x] Chuyển đi lại được giữa các bài, chỉ tải cảnh đang xem
 
 ### 5.1 Eratosthenes đo Trái Đất
 **Đã duyệt 2026-12-24**
@@ -129,11 +129,32 @@ cảnh và thử thách ở dưới là **(đề xuất)**, hỏi chủ dự án
 - Có nút "Trái Đất phẳng" và thành phố thứ ba, vì chỉ hai cái bóng thì chưa loại được Trái Đất phẳng.
 - Vẽ mặt đất cong hơn thật cho dễ thấy, và ghi rõ điều đó trên trang.
 
-- [ ] Phép tính: góc bóng cọc từ độ cao mặt trời; chu vi = khoảng cách × 360 / góc. Test cả góc gần 0
-- [ ] Cảnh (đề xuất): Alexandria và Syene trên cùng một mặt đất cong, một bên cọc có bóng, một bên giếng sáng tới đáy
-- [ ] Tay làm: kéo mặt trời, bóng cọc đổi theo ngay. Chỉnh thêm: khoảng cách hai thành phố
+- [x] Phép tính: góc bóng cọc từ độ cao mặt trời; chu vi = khoảng cách × 360 / góc. Test cả góc gần 0
+- [x] (chủ dự án duyệt hình 2026-12-24) Cảnh: Alexandria và Syene trên cùng một mặt đất cong, một bên cọc có bóng, một bên giếng sáng tới đáy
+- [x] (chủ dự án duyệt thao tác 2026-12-24) Tay làm: kéo mặt trời, bóng cọc đổi theo ngay. Chỉnh thêm: khoảng cách hai thành phố
+- [x] Kiểm chứng (docs/sources.md): số đo gốc, đơn vị stadion dài bao nhiêu, chuyện cái giếng lấy từ nguồn nào
+- [x] Kiểm tra: test nhỏ, E2E cả hai bài trên máy tính và điện thoại, xem ảnh Anh/Việt ở 1440px và 390px
+
+**Phiên sau: phần chữ** (hình và thao tác giữ nguyên)
+- [ ] Câu chữ hai ngôn ngữ đã soạn ở `.work/PLAN-5.1-STORY.md` (trên máy này), chủ dự án chưa đọc. Việc dở của agy lưu ở `.work/backup/era-story/`,
+  gồm các nguồn đã tìm thêm; mở đọc lại từng nguồn rồi mới ghi vào `docs/sources.md`
+- [ ] Chuyển phần dùng chung (`SourcedText`, `DigDeeper`, `Formula`, kiểu dữ liệu nội dung) từ `galileo/` sang `src/story/`. Bài Galileo không đổi gì
+- [ ] **Đoán:** muốn biết một vòng quanh Trái Đất dài bao nhiêu, phải đi đo bao nhiêu phần của vòng đó?
+  Cả vòng / một nửa rồi nhân đôi / một đoạn ngắn trong một nước là đủ. Có thể bỏ qua
+- [ ] **Giải thích:** dùng đúng khoảng cách và góc người xem vừa làm ra, ví dụ chiếc bánh tròn; trả lời thẳng "nhỡ Trái Đất phẳng, mặt trời ở gần thì sao?"
+- [ ] **Đào sâu:** C = D × 360° / α, vì sao hai góc bằng nhau, đổi ra kilômét là 39.000–46.000, chỗ đã đơn giản hoá.
+  Phải nói rõ: cọc thứ hai ở Syene là mình thêm; Trái Đất mô hình được cho sẵn 250.000 stadion nên cảnh cho thấy cách tính chứ không chứng minh
+- [ ] **Chuyện thật và Đổi thế giới ra sao**, mỗi đoạn kèm nguồn đã mở đọc. Không nói ông là người đầu tiên: Aristotle đã chép con số 400.000 stadion
+- [ ] E2E: đoán, kéo mặt trời, đọc giải thích có đúng số vừa làm ra với khoảng cách khác 5.000, hai ngôn ngữ, làm lại
+- [ ] Xem bằng mắt cả 5 bước, Anh/Việt, 1440px và 390px. **DỪNG** cho chủ dự án đọc
+
+**Hỏi chủ dự án**
 - [ ] Thử thách (đề xuất): tìm lúc giếng không có bóng; đo ra chu vi gần đúng; thử với mặt đất phẳng xem vô lý ở đâu
-- [ ] Kiểm chứng: số đo gốc, đơn vị stadion dài bao nhiêu, chuyện cái giếng lấy từ nguồn nào
+- [ ] Bài Galileo có cần nút dẫn sang bài này không, hay đợi trang chủ (mục 4)
+
+**Còn yếu, biết trước**
+- [ ] Điện thoại xoay ngang (844x390): cảnh nhỏ. Điện thoại dọc: bóng lúc trưa rất ngắn, phải nhìn miếng vàng và con số
+- [ ] Đoàn lạc đà đứng yên. Mặt đĩa ghi "≈ 62,5" ở 4.000 stadion dù số này đúng hẳn, nên bỏ dấu "≈"
 
 ### 5.2 Newton và lăng kính
 - [ ] Phép tính: khúc xạ theo định luật Snell, chiết suất đổi theo màu, phản xạ toàn phần. Test góc lệch nhỏ nhất
