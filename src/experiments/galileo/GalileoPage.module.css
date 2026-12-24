@@ -2,7 +2,7 @@
 .page {
   position: relative;
   height: 100dvh;
-  overflow: hidden;
+  overflow: clip;
 }
 
 .scene {

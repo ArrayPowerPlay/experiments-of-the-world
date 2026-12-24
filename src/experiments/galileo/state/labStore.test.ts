@@ -229,3 +229,28 @@ describe('useLab', () => {
     expect(result.current).toEqual({ rig: 20 });
   });
 });
+
+describe('onBothLanded', () => {
+  it('calls once per drop, in the frame of the last landing', () => {
+    const store = createLabStore();
+    const landed = vi.fn();
+    const stop = store.onBothLanded(landed);
+    store.cutRopes([0]);
+    run(store, 5);
+    expect(landed).not.toHaveBeenCalled();
+    store.cutRopes([1]);
+    run(store, 2);
+    expect(landed).not.toHaveBeenCalled();
+    run(store, 5);
+    expect(landed).toHaveBeenCalledTimes(1);
+    store.reset();
+    store.cutRopes([0, 1]);
+    run(store, 5);
+    expect(landed).toHaveBeenCalledTimes(2);
+    stop();
+    store.reset();
+    store.cutRopes([0, 1]);
+    run(store, 5);
+    expect(landed).toHaveBeenCalledTimes(2);
+  });
+});

@@ -1,7 +1,7 @@
 # Sources
 
-Every number used by the simulation, where it comes from, and what the page really says.
-All pages were opened and read on 2026-12-23. **Estimate** = chosen by us; there is no direct source for that exact number.
+Every number used by the simulation and every historical claim in the texts, where it comes from, and what the page really says.
+Pages about numbers were opened and read on 2026-12-23, pages about history on 2026-12-24. **Estimate** = chosen by us; there is no direct source for that exact number.
 
 ## Galileo: the world
 
@@ -79,3 +79,70 @@ At landing from 45 m our cannonball reaches a Reynolds number of about 1.7 × 10
 - The buoyancy of air (matters most for the table tennis ball).
 - The change of the drag coefficient with speed: one constant per object.
 - Wind, spin and tumbling. Air drag during the small bounces after landing.
+
+## Galileo: the history
+
+All pages in this part were opened and read on 2026-12-24. "Primary" = the words of the person themselves, sometimes in translation.
+
+### What Aristotle said
+| Claim | Source | What the source says |
+|---|---|---|
+| "Time in inverse proportion to weight" really is in the text | [Aristotle, On the Heavens, book I, part 6](https://classics.mit.edu/Aristotle/heavens.1.i.html) (primary, English) | "a weight which is as great and more moves the same distance in a less time, the times being in inverse proportion to the weights. For instance, if one weight is twice another, it will take half as long over a given movement." It is a step in an argument that no body can be infinitely heavy, not a report of a test. |
+| He repeats it for lead and gold | [On the Heavens, book IV, part 2](https://classics.mit.edu/Aristotle/heavens.4.iv.html) (primary) | "the downward movement of a mass of gold or lead, or of any other body endowed with weight, is quicker in proportion to its size." |
+| He appeals to what one sees, and knows that the medium matters | [Physics, book IV, part 8](https://classics.mit.edu/Aristotle/physics.4.iv.html) (primary) | "We see that bodies which have a greater impulse either of weight or of lightness, if they are alike in other respects, move faster over an equal space, and in the ratio which their magnitudes bear to each other." Things also move faster through a thinner medium. He argues that in a void all would move equally fast, and takes that as a reason why there is no void. |
+| Aristotle lived 384–322 BCE | [Stanford Encyclopedia of Philosophy, Aristotle](https://plato.stanford.edu/entries/aristotle/) | Dates in the first line; his works "shaped centuries of philosophy from Late Antiquity through the Renaissance". |
+
+He never gave our numbers. The imagined world on the page (steady speed, exactly proportional to weight) is our simple reading.
+
+### How long it was believed
+Not without doubt: do not write "nobody questioned it for 2,000 years".
+| Claim | Source | What the source says |
+|---|---|---|
+| Philoponus, 6th century, rejected it from observation | [Philoponus, Commentary on Aristotle's Physics, in a reader](https://erenow.org/common/history-philosophy-science-reader/22.php) (primary, English; dated there 517) | "this is completely erroneous … if you let fall from the same height two weights of which one is many times as heavy as the other, you will see that the ratio of the times required for the motion does not depend on the ratio of the weights, but that the difference in time is a very small one." |
+| Second source, his dates | [Stanford Encyclopedia, John Philoponus](https://plato.stanford.edu/entries/philoponus/) | Lived about 490 to 570, Alexandria. Repudiates the view "by appealing to the same kind of experiment that Galileo was to carry out centuries later (In Phys. 682–84)". |
+| Medieval scholars worked inside the Aristotelian frame and changed parts of it | [Encyclopedia.com, Aristotelian Physics, Impetus Theory, and the Mean Speed Theorem](https://www.encyclopedia.com/science/encyclopedias-almanacs-transcripts-and-maps/aristotelian-physics-impetus-theory-and-mean-speed-theorem) | Medieval accounts "were developed within an Aristotelian framework"; these efforts "progressively undermined" some of his tenets. States that Aristotle held speeds "directly proportional to their weight". |
+| Italians doubted it before Galileo | [Wikipedia, Leaning Tower experiment](https://en.wikipedia.org/wiki/Galileo%27s_Leaning_Tower_of_Pisa_experiment) | By 1544, according to Benedetto Varchi, at least two Italians had disproved it by test. Secondary; not checked further, not used on the page. |
+
+No page gives an exact end or length for the belief. "Around two thousand years" is only the distance from Aristotle to Galileo.
+
+### Stevin at Delft
+| Claim | Source | What the source says |
+|---|---|---|
+| Two lead balls, one ten times heavier, 30 feet, onto a board, one sound; with Jan Cornets de Groot | [The Principal Works of Simon Stevin, vol. I (PDF, 16 MB)](https://dwc.knaw.nl/pub/bronnen/Simon_Stevin-%5bI%5d_The_Principal_Works_of_Simon_Stevin,_Mechanics.pdf) (primary, Dutch with English) | "two spheres of lead, the one ten times larger and heavier than the other, and drop them together from a height of 30 feet on to a board … they fall together on to the board so simultaneously that their two sounds seem to be one and the same rap". In the 1586 volume. A tuft of cotton hair, however, took at least 25 times longer than a packet of it. |
+| Place Delft, year 1586 | [MacTutor, Simon Stevin](https://mathshistory.st-andrews.ac.uk/Biographies/Stevin/) | "in 1586 (3 years before Galileo) he reported that different weights fell a given distance in the same time"; dropped "thirty feet from the church tower in Delft". |
+
+**Disagreement:** 1586 is the year of the book; the day of the test is not known. Pages name different parts of the volume (Weeghconst, Weeghdaet, Waterwicht); the
+volume holds several treatises and an appendix, so we only say "a book printed in 1586". The passage itself does not name the tower.
+
+### Galileo and the tower of Pisa
+| Claim | Source | What the source says |
+|---|---|---|
+| The story comes from Viviani | [Viviani, Racconto istorico della vita di Galileo, Liber Liber](https://liberliber.it/autori/autori-v/vincenzo-viviani/racconto-istorico-della-vita-di-galileo/) (primary, Italian; text file read) | Bodies "dell'istessa materia, disegualmente gravi" all move with equal speed, "dimostrando ciò con replicate esperienze, fatte dall'altezza del Campanile di Pisa con l'intervento delli altri lettori e filosofi e di tutta la scolaresca" (repeated trials, before the other teachers, philosophers and all the students). |
+| Written 1654, printed 1717; Viviani helped Galileo from October 1639 | [Museo Galileo, Vincenzo Viviani](https://catalogue.museogalileo.it/biography/VincenzoViviani.html) and [its page on the Racconto](https://catalogue.museogalileo.it/indepth/RaccontoIstoricoVitaGalileoByViviani.html) | As stated; a letter to Prince Leopold de' Medici dated 29 April 1654. |
+| Historians doubt it; Galileo never tells it | [Nature news, 17 June 2005](https://www.nature.com/news/2005/050613/full/news050613-10.html) | "historians have long doubted that Galileo ever really performed the experiment"; "there is no account by Galileo himself"; "Probably not." |
+| Not everybody doubts it | Wikipedia page above | Stillman Drake argues it took place more or less as Viviani said, as a demonstration for students. [Vergara Caffarelli, Galileo e Pisa (PDF, Italian)](https://www.vergaracaffarelli.it/styled-14/files/1992-galileo-e-pisa-0028lezione-galileiana0029.pdf) holds that he did test "ex alta turri" (from a high tower). |
+| Somebody else did drop balls at Pisa | Vergara Caffarelli, as above, quoting a letter from Vincenzo Renieri to Galileo, 13 March 1641 | From the cathedral bell tower a lead cannonball beat a lead musket ball by "un buon palmo" (a good hand's breadth). One source only, not used on the page. |
+
+Conclusion for the page: **not certain, probably a legend or at least embellished**. Never "Galileo dropped balls from the tower".
+
+### Galileo's own argument
+| Claim | Source | What the source says |
+|---|---|---|
+| Tying two stones together; First Day of *Two New Sciences* (1638) | [Two New Sciences, First Day, Crew and de Salvio](https://galileoandeinstein.phys.virginia.edu/tns_draft/tns_061to108.html) (primary, English) | The quick stone is held back by the slow one, so the pair is slower than the big stone; but the pair is heavier, so it should be faster. "from your assumption that the heavier body moves more rapidly than the lighter one, I infer that the heavier body moves more slowly." |
+| His character has tested it | Same page | Sagredo: a cannonball of 100 or 200 pounds "will not reach the ground by as much as a span ahead of a musket ball weighing only half a pound" from 200 cubits. |
+| All fall alike without resistance | Same page | "in a medium totally devoid of resistance all bodies would fall with the same speed." |
+| Second source for the argument | [Stanford Encyclopedia, Galileo](https://plato.stanford.edu/entries/galileo/) | Describes it as a thought experiment against speed proportional to weight. **It says "First Day of the Dialogue"; the text itself is in *Two New Sciences***. We follow the primary text. The Nature page gives 1638. |
+
+### Apollo 15
+| Claim | Source | What the source says |
+|---|---|---|
+| David Scott, hammer and feather, same time | [NASA, Apollo 15 Hammer-Feather Drop](https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo_15_feather_drop.html) | End of the last moon walk; 1.32 kg hammer, falcon feather, about 1.6 m; they "strike the lunar surface simultaneously". The report's 0.03 kg for the feather is called too high by the page. |
+| 1971 | [NASA, Apollo 15](https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo15info.html) | Landed on the Moon 30 July 1971, back on Earth 7 August 1971. The day of the drop was not confirmed, so we give only the year. |
+
+### Einstein
+| Claim | Source | What the source says |
+|---|---|---|
+| Equal falling is a starting point of general relativity | [Einstein, Relativity: The Special and General Theory, parts 19 and 20](https://www.gutenberg.org/ebooks/30155) (primary, English) | "a piece of lead and a piece of wood fall in exactly the same manner in a gravitational field (in vacuo)". The thought of the man in the pulled chest "rests on the fundamental property of the gravitational field of giving all bodies the same acceleration". |
+| 1907, "happiest thought" | [Lawrence Berkeley Laboratory teaching page](https://aether.lbl.gov/www/classes/p10/gr/Thehappiestthoughtofmylife.html) | In 1920 Einstein said the thought came while writing his 1907 paper: for somebody freely falling from a roof there is, close by, no gravitational field. |
+
+**Could not be opened, so not cited:** Physics World, the Liberty Fund edition of *Two New Sciences*, the Apollo Lunar Surface Journal, the AMNH page on Einstein.

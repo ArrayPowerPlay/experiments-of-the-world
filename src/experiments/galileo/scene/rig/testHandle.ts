@@ -3,6 +3,7 @@
  * published build only when the address contains `?e2e`. It drives the same store as the visitor.
  */
 import type { RootState } from '@react-three/fiber';
+import { lessonStore, type LessonStore } from '../../lesson/lessonStore';
 import { labStore, type LabStore } from '../../state/labStore';
 import type { Lane } from '../../types';
 import { objectOnScreen, ropeOnScreen, toScreen, type Viewport } from './picking';
@@ -13,6 +14,8 @@ import type { ScreenPoint } from './swipe';
 /** What tests may use. All places are pixels in the page. */
 export interface LabTestHandle {
   store: LabStore;
+  /** The story: step, guess, outcome, imagined world. */
+  lesson: LessonStore;
   hands: typeof hands;
   view: typeof rigView;
   /** Stops or restarts the lab clock without the visitor-visible pause. */
@@ -56,6 +59,7 @@ export function installTestHandle(get: () => RootState): () => void {
   };
   window.__lab = {
     store: labStore,
+    lesson: lessonStore,
     hands,
     view: rigView,
     freeze: (value) => { frozen = value; },

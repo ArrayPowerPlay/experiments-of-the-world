@@ -78,19 +78,37 @@ export class CameraDirector {
     this.weight = 0;
   }
 
-  /** Glides to a view, for example the start view after the window changed its shape. */
-  goTo(view: View, current: View): void {
+  /**
+   * Changes the view a directed movement ends at, for example because the story opened during a fall. May be called
+   * every frame with a gliding view; it never starts a movement.
+   */
+  setRest(view: View): void {
     Object.assign(this.rest, view);
-    if (this.phase !== 'directed') this.begin(current, 0);
   }
 
-  /** `anyReleased` tells whether an object is falling or lying on the ground. */
-  noteObjects(anyReleased: boolean, current: View): void {
-    if (anyReleased) return;
+  /** Glides to `rest` on request, from the visitor's own view or out of any movement, without losing its speed. */
+  glideToRest(current: View): void {
+    this.returnLater = false;
+    if (this.phase === 'visitor') this.begin(current, 0);
+    else this.aimAgain(current, 0);
+  }
+
+  /** True after a takeover during a fall: the view will go back to `rest` when the objects hang again. */
+  get willReturn(): boolean {
+    return this.returnLater;
+  }
+
+  /**
+   * `anyReleased` tells whether an object is falling or lying on the ground. Returns true in the one frame in which
+   * the way back to the old view begins.
+   */
+  noteObjects(anyReleased: boolean, current: View): boolean {
+    if (anyReleased) return false;
     this.declined = false;
-    if (!this.returnLater) return;
+    if (!this.returnLater) return false;
     this.returnLater = false;
     this.begin(current, 0);
+    return true;
   }
 
   /** One frame. Returns the view to show, or null when the visitor's own view stays as it is. */
@@ -136,10 +154,13 @@ export class CameraDirector {
 
   /** Starts a directed movement from the present view, at rest. `glide` 0 = first glide to `rest`, 1 = already there. */
   private begin(current: View, glide: 0 | 1): void {
-    for (const key of KEYS) {
-      resetSpring(this.springs[key], current[key]);
-      this.from[key] = current[key];
-    }
+    for (const key of KEYS) resetSpring(this.springs[key], current[key]);
+    this.aimAgain(current, glide);
+  }
+
+  /** Makes the present view the start of a new glide; the springs keep their speed. */
+  private aimAgain(current: View, glide: 0 | 1): void {
+    Object.assign(this.from, current);
     this.glide = glide;
     this.phase = 'directed';
   }

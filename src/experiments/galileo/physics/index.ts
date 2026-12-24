@@ -2,3 +2,4 @@
 export { EARTH, OBJECTS } from './objects';
 export { fallDistance, fallSpeed, fallTime, terminalSpeed } from './fall';
 export { momentAt } from './momentAt';
+export { imaginedFallTime, imaginedMomentAt } from './imagined';

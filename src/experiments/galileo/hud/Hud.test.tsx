@@ -6,7 +6,6 @@ import { en } from '../../../i18n/en';
 import { EARTH, OBJECTS, fallTime } from '../physics';
 import { hands } from '../scene/rig/rigCore';
 import { labStore } from '../state/labStore';
-import { Hint } from './Hint';
 import { Hud } from './Hud';
 
 /** Brings the shared lab back to a known start. */
@@ -29,27 +28,6 @@ function glide(seconds: number) {
 
 /** Returns the button with the given English name. */
 const button = (name: string) => screen.getByRole('button', { name });
-
-describe('Hint', () => {
-  it('leaves for good once the visitor has cut a rope', () => {
-    render(<Hint />);
-    const hint = screen.getByText(en['galileo.hint']);
-    expect(hint).not.toHaveAttribute('data-done');
-    act(() => labStore.cutRopes([0]));
-    expect(hint).toHaveAttribute('data-done');
-    act(() => labStore.reset());
-    expect(hint).toHaveAttribute('data-done');
-  });
-
-  it.each([
-    ['picked an object up', () => labStore.grab(1)],
-    ['moved the beam', () => labStore.setRigHeight(20)],
-  ])('leaves once the visitor has %s', (_, action) => {
-    render(<Hint />);
-    act(action);
-    expect(screen.getByText(en['galileo.hint'])).toHaveAttribute('data-done');
-  });
-});
 
 describe('Hud', () => {
   it('hangs the chosen object on the chosen rope only', async () => {

@@ -3,16 +3,18 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Suspense, useEffect, useSyncExternalStore } from 'react';
 import { Lights } from '../../../scene/Lights';
 import { TONE } from '../../../scene/look';
+import { lessonStore } from '../lesson/lessonStore';
 import { labStore } from '../state/labStore';
 import { CameraRig } from './camera/CameraRig';
 import { FallEffects } from './fall/FallEffects';
 import { Backdrop } from './ground/Backdrop';
 import { Ground } from './ground/Ground';
+import { ImaginedWorld } from './imagined/ImaginedWorld';
 import { Life } from './life/Life';
 import { Bodies } from './rig/Bodies';
 import { Rig } from './rig/Rig';
 import { RigControls } from './rig/RigControls';
-import { updateRig } from './rig/rigCore';
+import { hands, updateRig } from './rig/rigCore';
 import { installTestHandle, isClockFrozen } from './rig/testHandle';
 import { WarmUp } from './rig/WarmUp';
 import { Tower } from './tower/Tower';
@@ -26,6 +28,7 @@ const DPR: [number, number] = [1, 1.75];
 function LabClock() {
   const get = useThree((state) => state.get);
   useEffect(() => installTestHandle(get), [get]);
+  useEffect(() => lessonStore.setRigMover((heightM) => hands.moveBeamTo(heightM)), []);
   useFrame((_, delta) => {
     if (!isClockFrozen()) labStore.advance(delta);
     updateRig(delta);
@@ -62,6 +65,7 @@ export function GalileoScene() {
           <Rig />
           <Bodies />
           <FallEffects />
+          <ImaginedWorld />
           <CameraRig />
           <WarmUp />
         </Suspense>

@@ -1,5 +1,6 @@
 /**
  * Three small birds that come now and then, circle the tower a few times, alternate wing beats with long glides, and leave again.
+ * While the imagined world stands beside the tower they rise over it instead of flying through the parchment.
  * The path is a pure function of time; the wings bend in the shader at the shoulder and again at the wrist.
  */
 import {
@@ -7,6 +8,8 @@ import {
   MeshStandardMaterial, Vector3,
 } from 'three';
 import { PALETTE } from '../../../../scene/look';
+import { lessonStore } from '../../lesson/lessonStore';
+import { stepSpring } from '../rig/spring';
 import type { LifePart } from './lifePart';
 
 const BIRDS = 3;
@@ -17,6 +20,11 @@ const VISIT_LENGTH = 47;
 const COMING = 7;
 /** Middle of the circles: between tower and lanes, so the birds go round everything. */
 const CENTRE = { x: -0.4, z: -0.6 };
+
+/** Way over the imagined world: how much higher, and between which x the birds climb (they are up before the frame at 3.6 begins). */
+const DETOUR = { rise: 4.9, fromX: -4.6, toX: 3.1 };
+/** How quickly the birds take up the detour and give it up again, 1/s. The scroll needs a moment to leave, so they wait for it. */
+const DETOUR_RATE = { on: 2.4, off: 1 };
 
 /** Where a bird is and how its wings move. */
 export interface BirdPose {
@@ -39,8 +47,8 @@ function smooth(x: number): number {
   return c * c * (3 - 2 * c);
 }
 
-/** Fills `out` with the pose of bird `index` at `t` seconds. Allocates nothing. */
-export function birdPoseAt(index: number, t: number, out: BirdPose): BirdPose {
+/** Fills `out` with the pose of bird `index` at `t` seconds; `detour` 0 to 1 lifts the path over the imagined world. Allocates nothing. */
+export function birdPoseAt(index: number, t: number, out: BirdPose, detour = 0): BirdPose {
   // The first visit begins a few seconds after the page opens; birds follow each other.
   const s = (((t - 4 - index * 0.9) % VISIT_EVERY) + VISIT_EVERY) % VISIT_EVERY;
   out.presence = smooth(s / COMING) * smooth((VISIT_LENGTH - s) / COMING);
@@ -51,6 +59,7 @@ export function birdPoseAt(index: number, t: number, out: BirdPose): BirdPose {
     10.6 + index * 0.55 + 0.7 * Math.sin(t * 0.37 + index * 1.9) + 2.5 * (1 - out.presence),
     CENTRE.z + Math.sin(angle) * radius,
   );
+  out.position.y += detour * DETOUR.rise * smooth((out.position.x - DETOUR.fromX) / (DETOUR.toX - DETOUR.fromX));
   const effort = smooth(0.5 + 1.4 * Math.sin(t * 0.8 + index * 2.6));
   out.flapPhase = (t * TAU * 2.3 + index * 1.7) % TAU;
   out.flapSize = 0.06 + 0.62 * effort;
@@ -140,14 +149,19 @@ export function createBirds(): LifePart {
   object.instanceMatrix.setUsage(DynamicDrawUsage);
 
   const [now, next] = [createBirdPose(), createBirdPose()];
+  const detour = { value: 0, velocity: 0 };
+  let before: number | null = null;
   const [forward, right, up, matrix] = [new Vector3(), new Vector3(), new Vector3(), new Matrix4()];
   return {
     object,
     update({ time }) {
+      const isOn = lessonStore.getState().imagined;
+      stepSpring(detour, isOn ? 1 : 0, isOn ? DETOUR_RATE.on : DETOUR_RATE.off, 1, time - (before ?? time));
+      before = time;
       let seen = false;
       for (let i = 0; i < BIRDS; i++) {
-        birdPoseAt(i, time, now);
-        birdPoseAt(i, time + 0.05, next);
+        birdPoseAt(i, time, now, detour.value);
+        birdPoseAt(i, time + 0.05, next, detour.value);
         seen ||= now.presence > 0;
         forward.subVectors(next.position, now.position).normalize();
         // Lean into the turn: tip the bird's "up" towards the middle of the circle.

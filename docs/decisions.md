@@ -38,3 +38,24 @@ Mỗi mục ghi quyết định và lý do. Mục mới thêm xuống cuối.
 ### Cách chia việc đã chạy tốt
 - Viết trước một bản kế hoạch chung: đơn vị, tên hàm, chỗ đặt từng thứ, ai làm file nào. Mỗi agent chỉ sửa file của mình.
 - Lệnh nặng xếp hàng 2 chỗ, lệnh nhanh (lint, test, kiểu) có hàng riêng.
+
+## Bài Galileo, mục 3A: ba phần làm ra ý nghĩa (2026-12-24)
+
+### Thế giới theo Aristotle
+- Vật đặc luôn là thật, vật tưởng tượng là bản mờ màu nâu trước một cuộn giấy da cạnh giàn thả. Nhờ vậy cú rơi thật không đổi gì,
+  hai thế giới so được với nhau trong cùng một lần cắt dây, và không ai nhầm bên nào là thật.
+- Luật của thế giới này: tốc độ đều, tỉ lệ với khối lượng. Vật nặng hơn rơi mất đúng thời gian thật của nó, vật kia lâu hơn theo tỉ lệ
+  khối lượng. Đây là cách hiểu đơn giản của trang; Aristotle có viết ý tỉ lệ nghịch nhưng chưa từng tính ra như vậy, và trang nói rõ điều đó.
+- Khi bật thế giới này, camera không bám theo vật rơi, vì phải thấy cùng lúc bản mờ còn ở trên cao và vật thật đã chạm đất.
+
+### Bài học
+- "Cùng lúc" nghĩa là chênh không quá 0,1 giây. Thả lệch nhau hoặc khác độ cao thì không chấm điều đã đoán.
+- Lời đoán chỉ đúng cho cặp vật đã hỏi: đổi vật thì hỏi lại.
+- Khoảng chênh ghi trên trang là hiệu của hai thời gian đang hiện, để người xem tự trừ thấy khớp.
+- Máy không có WebGL vẫn đọc được câu chuyện, và đoán xong thì có ngay kết quả tính sẵn.
+
+### Bảng câu chuyện
+- `src/story/` là khung dùng lại, không biết gì về Galileo. Từ 1000 px trở lên là bảng bên phải, nhỏ hơn là tấm kéo từ dưới.
+- Kích thước bảng khai báo một chỗ ở `src/story/metrics.ts`, dùng chung cho CSS và camera, để hình luôn nằm trong phần trống.
+- Trên điện thoại, chạm đất xong tấm kéo không tự mở mà chỉ đổi dòng nhắc, để không che mất cảnh vừa xảy ra.
+- Mở, gấp bảng chỉ dời hình, không đổi góc nhìn người xem đã chọn. Riêng lúc bật thế giới tưởng tượng thì camera đưa về chỗ thấy đủ cả hai bên.

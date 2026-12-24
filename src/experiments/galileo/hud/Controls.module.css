@@ -174,7 +174,7 @@
   }
 }
 
-@media (700px <= width < 800px) {
+@media (width < 380px), (700px <= width < 800px) {
   .cut svg {
     display: none;
   }

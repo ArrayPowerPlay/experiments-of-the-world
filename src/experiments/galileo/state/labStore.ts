@@ -3,6 +3,7 @@
  * GalileoScene calls `advance` once per frame; everybody else reads `now()` inside their own frame loop.
  */
 import { useMemo, useSyncExternalStore } from 'react';
+import { momentAt } from '../physics';
 import type { LabState, Lane, ObjectId } from '../types';
 import { initialLabState, labReducer, type LabAction } from './labReducer';
 
@@ -14,6 +15,11 @@ export interface LabStore {
   getState: () => LabState;
   /** Calls `listener` after every state change (never for clock ticks); returns the unsubscribe function. */
   subscribe: (listener: () => void) => () => void;
+  /**
+   * Calls `listener` once per drop, in the clock tick in which the second object touches the ground.
+   * An object let go on the ground needs no tick: then only `subscribe` is called.
+   */
+  onBothLanded: (listener: () => void) => () => void;
   /** Current lab time in seconds. */
   now: () => number;
   /** Moves the clock by one real frame, scaled by `speed`; does nothing while paused. */
@@ -37,16 +43,25 @@ export interface LabStore {
   togglePause: () => void;
 }
 
+/** Lab time at which the second object touches the ground, or Infinity while one hangs or is held. */
+function bothLandAt({ bodies, world }: LabState, nowS: number): number {
+  return Math.max(...bodies.map((body) => momentAt(body, world, nowS).landsAtS ?? Infinity));
+}
+
 /** Creates an independent lab, starting at time 0 with both objects on their ropes. */
 export function createLabStore(): LabStore {
   let state = initialLabState();
   let timeS = 0;
+  /** Kept ready, so that the clock needs a single comparison per frame. */
+  let landingS = Infinity;
   const listeners = new Set<() => void>();
+  const landingListeners = new Set<() => void>();
 
   /** Runs the reducer and tells listeners only when something really changed. */
   const dispatch = (action: LabAction): void => {
     const next = labReducer(state, action, timeS);
     if (next === state) return;
+    if (next.bodies !== state.bodies) landingS = bothLandAt(next, timeS);
     state = next;
     listeners.forEach((listener) => listener());
   };
@@ -57,10 +72,16 @@ export function createLabStore(): LabStore {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
+    onBothLanded: (listener) => {
+      landingListeners.add(listener);
+      return () => landingListeners.delete(listener);
+    },
     now: () => timeS,
     advance: (realDeltaS) => {
       if (state.paused || !(realDeltaS > 0)) return;
+      const before = timeS;
       timeS += Math.min(realDeltaS, MAX_FRAME_S) * state.speed;
+      if (before < landingS && timeS >= landingS) landingListeners.forEach((listener) => listener());
     },
     setObject: (lane, id) => dispatch({ type: 'setObject', lane, id }),
     setRigHeight: (heightM) => dispatch({ type: 'setRigHeight', heightM }),

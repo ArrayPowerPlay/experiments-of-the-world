@@ -1,0 +1,65 @@
+/* A brass plate with two positions, like the speeds of the tool bar. On phones it has the second row of the header. */
+.switch {
+  display: flex;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 0;
+  background: linear-gradient(170deg, var(--brass-light), var(--brass));
+  border: 0;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 rgb(255 244 214 / 70%), var(--shadow-resting);
+  pointer-events: auto;
+}
+
+.switch label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 0.875rem;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  border-radius: 6px;
+}
+
+.switch label:hover {
+  background: rgb(255 246 220 / 40%);
+}
+
+.switch label:has(:checked) {
+  color: var(--on-copper);
+  background: var(--ink);
+}
+
+.switch label:has(:focus-visible) {
+  outline: 3px solid #fff8e4;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 8px var(--ink);
+}
+
+.switch em {
+  padding: 0 0.375rem 0.0625rem;
+  font: 700 0.9375rem/1.2 var(--font-engraved);
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+}
+
+/* While the imagined world is shown, the word is stamped on paper in red-brown ink. */
+.switch :checked ~ em {
+  color: #8a2f1b;
+  background: var(--paper-light);
+  transform: rotate(-3deg);
+}
+
+@media (width < 700px) {
+  .switch {
+    order: 1;
+  }
+
+  .switch label {
+    gap: 0.375rem;
+    padding: 0 0.625rem;
+  }
+}

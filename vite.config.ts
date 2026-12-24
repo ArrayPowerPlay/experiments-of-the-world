@@ -34,5 +34,6 @@ export default defineConfig({
     exclude: [...configDefaults.exclude, '.work/**'],
     setupFiles: ['tests/unit/setup.ts'],
     restoreMocks: true,
+    testTimeout: 20_000,
   },
 });

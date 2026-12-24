@@ -9,7 +9,9 @@ import { Notice } from '../../components/Notice';
 import { useI18n } from '../../i18n';
 import { supportsWebGL } from '../../lib/webgl';
 import styles from './GalileoPage.module.css';
-import { Hint } from './hud/Hint';
+import { lessonStore } from './lesson/lessonStore';
+import { GalileoStory } from './lesson/ui/GalileoStory';
+import { WorldSwitch } from './lesson/ui/WorldSwitch';
 
 const GalileoScene = lazy(() => import('./scene/GalileoScene').then((module) => ({ default: module.GalileoScene })));
 /** The tools share code with the scene's rig, so they are downloaded with it. */
@@ -28,6 +30,8 @@ export function GalileoPage() {
     document.title = t('site.pageTitle', { page: title });
   }, [t, title]);
 
+  useEffect(() => lessonStore.setHasScene(hasTools), [hasTools]);
+
   return (
     <main className={styles.page}>
       {canDraw ? (
@@ -43,7 +47,7 @@ export function GalileoPage() {
       )}
       <header className={styles.header}>
         <h1 className={styles.plaque}>{title}</h1>
-        {hasTools && <Hint />}
+        {hasTools && <WorldSwitch />}
         <LanguageButton />
       </header>
       {hasTools && (
@@ -53,6 +57,8 @@ export function GalileoPage() {
           </Suspense>
         </ErrorBoundary>
       )}
+      {/* Also without WebGL: the story can be read on its own. */}
+      <GalileoStory />
     </main>
   );
 }

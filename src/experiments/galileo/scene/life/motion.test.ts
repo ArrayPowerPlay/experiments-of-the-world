@@ -5,6 +5,7 @@ import { BEAM_END_X, TOWER } from '../../layout';
 import { birdPoseAt, createBirdPose, type BirdPose } from './birds';
 import { CLOUDS, cloudMomentAt, cloudVeil, createCloudMoment, type CloudMoment } from './clouds';
 import { grassDensity, isDropArea } from './grass';
+import { IMAGINED_BOX } from '../imagined/places';
 
 describe('clouds', () => {
   it('never jump while they can be seen', () => {
@@ -52,6 +53,24 @@ describe('birds', () => {
         before = now;
       }
       expect(away).toBeGreaterThan(200);
+    }
+  });
+});
+
+describe('birds beside the imagined world', () => {
+  it('pass above the scroll and its sign, without a jump', () => {
+    for (const bird of [0, 1, 2]) {
+      const before = birdPoseAt(bird, 0, createBirdPose(), 1);
+      let passed = 0;
+      for (let t = 0.05; t < 300; t += 0.05) {
+        const { position, presence } = birdPoseAt(bird, t, createBirdPose(), 1);
+        expect(position.distanceTo(before.position)).toBeLessThan(0.35);
+        before.position.copy(position);
+        if (presence === 0 || position.x < 3.4 || position.x > 6.6) continue;
+        passed++;
+        expect(position.y).toBeGreaterThan(IMAGINED_BOX.max[1] + 0.3);
+      }
+      expect(passed).toBeGreaterThan(20);
     }
   });
 });

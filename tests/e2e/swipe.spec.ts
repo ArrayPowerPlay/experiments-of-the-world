@@ -4,7 +4,7 @@
  * the ropes are cut by the pointer alone.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { expectedTime, hasHandle, openLab, openLabWithHandle, readBodies, skipToLanding, tools, type HandleWindow, type Point } from './support/lab';
+import { expectedTime, hasHandle, openLab, openLabWithHandle, readBodies, skipStory, skipToLanding, tools, type HandleWindow, type Point } from './support/lab';
 
 /** Middle of both ropes, in pixels of the page. */
 async function ropeMiddles(page: Page): Promise<[Point, Point]> {
@@ -56,6 +56,7 @@ test('the test handle exists only when the address asks for it', async ({ page }
   await openLabWithHandle(page);
   expect(await hasHandle(page)).toBe(true);
   await openLab(page, './');
+  await skipStory(page);
   // Proof that the scene is running, so the handle would be there by now: the clock moves a falling object.
   await tools(page).cut.click();
   await expect(tools(page).heightOf(0)).not.toHaveText('40.0 m');

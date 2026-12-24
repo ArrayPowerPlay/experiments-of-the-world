@@ -95,4 +95,70 @@ describe('camera director', () => {
     run(4, 1);
     expect(run(6, 0)).toBeLessThan(9);
   });
+
+  it('returns to a rest view that has moved during the fall, without touching the shot', () => {
+    const { director, view, run } = setup();
+    run(4, 1);
+    const during = { ...view };
+    const moved: View = { x: 1, y: 6, z: 0.5, distance: 40 };
+    director.setRest(moved);
+    run(0.5, 1);
+    expect(Math.abs(view.y - during.y)).toBeLessThan(0.05);
+    expect(Math.abs(view.distance - during.distance)).toBeLessThan(0.05);
+    run(8, 0);
+    expect(view.distance).toBeCloseTo(40, 1);
+    expect(view.x).toBeCloseTo(1, 1);
+  });
+
+  it('follows a rest view that is itself gliding, without a kick', () => {
+    const { director, view, run } = setup();
+    run(4, 1);
+    let last = view.distance;
+    let lastStep = 0;
+    for (let i = 0; i < 600; i += 1) {
+      const t = Math.min(1, i / 60);
+      director.setRest({ ...HOME, distance: 28 + 20 * t * t * (3 - 2 * t) });
+      run(FRAME, 0);
+      const step = view.distance - last;
+      expect(Math.abs(step - lastStep)).toBeLessThan(0.05);
+      last = view.distance;
+      lastStep = step;
+    }
+    expect(view.distance).toBeCloseTo(48, 1);
+  });
+
+  it('glides from a view of the visitor to the rest view on request', () => {
+    const { director, view, run } = setup();
+    Object.assign(view, { x: 3, y: 2, z: 1, distance: 9 });
+    director.setRest(HOME);
+    director.glideToRest(view);
+    expect(run(1 / 60, 0)).toBeLessThan(0.1);
+    run(8, 0);
+    expect(view.y).toBeCloseTo(HOME.y, 1);
+    expect(view.distance).toBeCloseTo(HOME.distance, 1);
+    expect(director.phase).toBe('visitor');
+  });
+
+  it('keeps its speed when that request comes in the middle of a movement', () => {
+    const { director, view, run } = setup();
+    run(0.5, 1);
+    const from = view.y;
+    run(FRAME, 1);
+    const speed = (view.y - from) / FRAME;
+    const before = view.y;
+    director.glideToRest(view);
+    run(FRAME, 0);
+    expect(Math.abs((view.y - before) / FRAME - speed)).toBeLessThan(Math.abs(speed) * 0.25);
+  });
+
+  it('tells once that the way back begins', () => {
+    const { director, view, run } = setup();
+    run(1, 1);
+    director.takeOver();
+    expect(director.willReturn).toBe(true);
+    expect(director.noteObjects(true, view)).toBe(false);
+    expect(director.noteObjects(false, view)).toBe(true);
+    expect(director.noteObjects(false, view)).toBe(false);
+    expect(director.willReturn).toBe(false);
+  });
 });

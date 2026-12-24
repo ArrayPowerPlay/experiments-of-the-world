@@ -1,0 +1,80 @@
+/** Step 1 of the story: which of the two hanging objects lands first? */
+import type { ReactNode } from 'react';
+import { useI18n } from '../../../../i18n';
+import { useFormat } from '../../hud/useFormat';
+import { OBJECTS } from '../../physics';
+import { useLab } from '../../state/labStore';
+import type { Lane } from '../../types';
+import { lessonStore, useLesson } from '../lessonStore';
+import type { Guess } from '../outcome';
+import { capitalise, selectBodies, useNames } from './names';
+import { ObjectDrawing } from './ObjectDrawing';
+import styles from './Lesson.module.css';
+
+/** One answer. An answer given before stays pressed; choosing again hangs the objects up again. */
+function Answer({ guess, picture, name, note }: { guess: Guess; picture: ReactNode; name: string; note: string }) {
+  const chosen = useLesson((state) => state.guess);
+  return (
+    <button type="button" className={styles.answer} data-guess={guess} aria-pressed={chosen === guess} onClick={() => lessonStore.makeGuess(guess)}>
+      <span className={styles.pictures}>{picture}</span>
+      <span>
+        <strong>{name}</strong> <small>{note}</small>
+      </span>
+    </button>
+  );
+}
+
+/** Asks the question with the facts that matter for it: how much heavier, and how high. */
+export function GuessStep() {
+  const { t } = useI18n();
+  const format = useFormat();
+  const names = useNames();
+  const bodies = useLab(selectBodies);
+  const height = format.metres(useLab((state) => state.rigHeightM));
+  const [a, b] = [OBJECTS[bodies[0].objectId], OBJECTS[bodies[1].objectId]];
+  const [heavy, light] = a.massKg >= b.massKg ? [a, b] : [b, a];
+
+  /** The answer for one lane. */
+  const lane = (index: Lane) => {
+    const { objectId } = bodies[index];
+    return (
+      <Answer
+        guess={index}
+        picture={<ObjectDrawing id={objectId} />}
+        name={names.title(objectId)}
+        note={t('lesson.guess.place', { rope: t(`lab.rope.${index}`), mass: format.mass(OBJECTS[objectId].massKg) })}
+      />
+    );
+  };
+
+  return (
+    <>
+      <p className={styles.question}>{t('lesson.guess.question')}</p>
+      <p>
+        {heavy.massKg === light.massKg
+          ? t('lesson.guess.sameWeight', { height })
+          : capitalise(
+              t('lesson.guess.heavier', {
+                heavy: names.inSentence(heavy.id),
+                light: names.inSentence(light.id),
+                times: format.ratio(heavy.massKg / light.massKg),
+                height,
+              }),
+            )}
+      </p>
+      <div role="group" aria-label={t('lesson.guess.question')} className={styles.answers}>
+        {lane(0)}
+        {lane(1)}
+        <Answer
+          guess="same"
+          picture={<><ObjectDrawing id={a.id} /><ObjectDrawing id={b.id} /></>}
+          name={t('lesson.guess.together')}
+          note={t('lesson.guess.togetherNote')}
+        />
+      </div>
+      <button type="button" className={styles.quiet} onClick={lessonStore.skipGuess}>
+        {t('lesson.guess.skip')}
+      </button>
+    </>
+  );
+}

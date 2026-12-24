@@ -1,0 +1,294 @@
+/*
+ * A sheet of manila paper, related to the luggage tags of the tool bar: cut corners, brass eyelets, twine.
+ *   panel: hangs at the right and rolls up to its top edge      sheet: comes up from below, its top edge always stays
+ * The sizes --width, --strip and --share come from metrics.ts.
+ */
+.frame {
+  --settle: 0.42s cubic-bezier(0.22, 0.9, 0.25, 1);
+  --corner: 1rem;
+  position: absolute;
+  z-index: 1;
+  filter: drop-shadow(0 1px 1px rgb(43 27 16 / 45%)) drop-shadow(0 6px 14px rgb(43 27 16 / 34%));
+}
+
+.paper {
+  display: flex;
+  flex-direction: column;
+  background: var(--paper-grain), linear-gradient(var(--paper-light), #ecd2a3);
+}
+
+/* ---- Panel ---- */
+
+.frame[data-layout='panel'] {
+  top: calc(max(0.875rem, env(safe-area-inset-top)) + 44px + 0.625rem);
+  right: max(1rem, env(safe-area-inset-right));
+  width: var(--width);
+  /* The clipped part of the folded paper must let pointers through to the scene. */
+  pointer-events: none;
+}
+
+/* Ends just above the tag of the right rope, whose twine then seems to hang from the paper. */
+.frame[data-layout='panel'] .paper {
+  max-height: calc(100dvh - 44px - 1.5rem - 8.375rem);
+  pointer-events: auto;
+  clip-path: polygon(var(--corner) 0, calc(100% - var(--corner)) 0, 100% var(--corner), 100% 100%, 0 100%, 0 var(--corner));
+  transition: clip-path var(--settle);
+}
+
+.frame[data-layout='panel'][data-open='false'] .paper {
+  --tab: 15rem;
+  clip-path: polygon(calc(100% - var(--tab) + var(--corner)) 0, calc(100% - var(--corner)) 0, 100% var(--corner), 100% var(--strip), calc(100% - var(--tab)) var(--strip), calc(100% - var(--tab)) var(--corner));
+}
+
+.frame[data-layout='panel'][data-open='false'] .toggle {
+  flex: none;
+  width: 13.75rem;
+  margin-left: auto;
+}
+
+/* ---- Sheet ---- */
+
+.frame[data-layout='sheet'] {
+  inset: auto 0 0;
+  height: calc(var(--share) * 100dvh);
+  transition: transform var(--settle);
+}
+
+.frame[data-layout='sheet'][data-open='false'] {
+  transform: translateY(calc(100% - var(--strip) - env(safe-area-inset-bottom, 0px)));
+}
+
+.frame[data-dragging] {
+  transition: none;
+}
+
+.frame[data-layout='sheet'] .paper {
+  height: 100%;
+  clip-path: polygon(var(--corner) 0, calc(100% - var(--corner)) 0, 100% var(--corner), 100% 100%, 0 100%, 0 var(--corner));
+}
+
+.frame[data-layout='sheet'] .edge {
+  touch-action: none;
+  cursor: grab;
+}
+
+.frame[data-dragging] .edge {
+  cursor: grabbing;
+}
+
+/* ---- Top edge: the thread of the story, or the prompt ---- */
+
+.edge {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--strip);
+  padding: 0 0.5rem 0 0.75rem;
+  user-select: none;
+}
+
+.thread[hidden] {
+  display: none;
+}
+
+.thread ol {
+  position: relative;
+  display: flex;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Two-ply twine behind the eyelets. */
+.thread ol::before {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 2px) 22px auto;
+  height: 4px;
+  background: repeating-linear-gradient(115deg, #7c5a2d 0 2px, var(--twine) 2px 5px, #c29b63 5px 6px);
+  border-radius: 2px;
+}
+
+.thread button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+}
+
+/* A brass eyelet; the number stands in its hole. */
+.thread span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  font: 700 1.0625rem/1 var(--font-text);
+  word-spacing: 0;
+  color: var(--ink);
+  background: #f6e4bf;
+  border: 4px solid var(--brass);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px var(--brass-dark),
+    inset 0 1px 2px rgb(43 27 16 / 55%),
+    0 2px 3px rgb(43 27 16 / 35%);
+}
+
+.thread button:hover span {
+  background: #fff3d3;
+  border-color: var(--brass-light);
+}
+
+.thread [aria-current] span {
+  color: var(--on-copper);
+  background: var(--copper);
+}
+
+.thread [aria-current]:hover span {
+  background: var(--copper-light);
+}
+
+.toggle {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  text-align: left;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: 4px;
+}
+
+.toggle[aria-expanded='false'] {
+  flex: 1;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.toggle:hover {
+  background: rgb(255 246 220 / 55%);
+}
+
+.chevron {
+  flex: none;
+  margin: 0 0.5rem;
+  transition: transform var(--settle);
+}
+
+.frame[data-layout='panel'][data-open='true'] .chevron,
+.frame[data-layout='sheet'][data-open='false'] .chevron {
+  transform: rotate(180deg);
+}
+
+/* A new prompt rises into place once, so it is noticed without moving anything else. */
+.prompt {
+  padding-left: 0.5rem;
+  text-wrap: balance;
+  animation: arrive 0.5s cubic-bezier(0.22, 0.9, 0.25, 1);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+}
+
+/* ---- The step ---- */
+
+.scroller {
+  min-height: 0;
+  padding: 0.25rem 1.375rem 1.75rem;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--twine) transparent;
+  /* Text fades out at the lower edge: there is more to read. The padding keeps the last line clear of it. */
+  mask-image: linear-gradient(#000 calc(100% - 1.75rem), transparent);
+  transition: visibility 0s;
+}
+
+.frame[data-layout='sheet'] .scroller {
+  height: 100%;
+  padding-bottom: calc(1.75rem + env(safe-area-inset-bottom, 0px));
+}
+
+.frame[data-open='false']:not([data-dragging]) .scroller {
+  visibility: hidden;
+  transition-delay: 0.42s;
+}
+
+.step {
+  max-width: 38rem;
+  margin: 0 auto;
+  animation: read 0.3s ease-out;
+}
+
+@keyframes read {
+  from {
+    opacity: 0;
+  }
+}
+
+.step h2 {
+  margin: 0.25rem 0 0.625rem;
+  font: 700 1.625rem/1.15 var(--font-engraved);
+  text-wrap: balance;
+}
+
+/* Phones held sideways: every line counts. */
+@media (height < 560px) {
+  .scroller {
+    padding-top: 0;
+  }
+
+  .step h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.375rem;
+  }
+}
+
+/* Inside the paper, focus is drawn in ink: the light ring of the page would vanish here. */
+.frame :focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -1px;
+  box-shadow: none;
+}
+
+.step h2:focus-visible {
+  outline-offset: 3px;
+  outline-width: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame,
+  .frame .paper,
+  .chevron {
+    transition: none;
+  }
+
+  .frame[data-open='false'] .scroller {
+    transition-delay: 0s;
+  }
+
+  .prompt,
+  .step {
+    animation: none;
+  }
+}
