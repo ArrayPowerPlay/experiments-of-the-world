@@ -8,11 +8,14 @@ Web: https://arraypowerplay.github.io/experiments-of-the-world/ · Repo: https:/
 **Góp ý của chủ dự án khi duyệt (2026-12-24):** "cái này có ý nghĩa gì nhỉ, chỉ là đồ vật rơi thôi mà".
 Bản hiện tại đẹp nhưng chưa cho người xem thấy điều bất ngờ. Phần làm ra ý nghĩa nằm ở mục 3: Đoán, so với Aristotle, giải thích.
 
-**Phiên sau bắt đầu từ đây** (chủ dự án đồng ý thứ tự này ngày 2026-12-24):
+**Cập nhật 2026-12-24:** mục 3A xong, chủ dự án thấy ổn và cho đăng web.
+
+**Việc kế tiếp, theo thứ tự** (chủ dự án đồng ý ngày 2026-12-24):
 1. Mở skill `diorama-animation` (có trên máy này, ở `.claude/skills/`) và đọc `docs/decisions.md` trước khi chia việc.
-2. Làm **mục 3A**: ba phần làm ra ý nghĩa cho bài Galileo. Xong thì đưa chủ dự án xem.
-3. Làm mục 5.0 (tách phần dùng chung), rồi năm thí nghiệm mới theo thứ tự, bắt đầu từ Eratosthenes.
-4. Mục 3B và mục 4 (trang chủ): hỏi chủ dự án muốn chen vào lúc nào.
+2. Tự soát và sửa nếu cần các điểm còn yếu ở cuối mục 3A.
+3. Mục 5.0: tách phần dùng chung.
+4. Mục 5.1 Eratosthenes: ba câu và ba lựa chọn đã duyệt, làm được luôn. Xong hình và thao tác thì dừng cho chủ dự án duyệt.
+5. Mục 3B và mục 4 (trang chủ): hỏi chủ dự án muốn chen vào lúc nào.
 
 ## 0. Chốt với chủ dự án trước khi code
 - [x] Tên repo, 3D, song ngữ, tham gia trực tiếp, làm một bài trước
@@ -61,16 +64,16 @@ Mục tiêu: người xem đi từ "chỉ là đồ vật rơi thôi mà" tới 
   để Einstein nghĩ ra thuyết tương đối rộng.
 
 **Việc cần làm**
-- [ ] **Đoán trước:** mở bài là hỏi vật nào chạm đất trước, có đáp án "cùng lúc". Chọn xong mới mời cắt dây. Có thể bỏ qua.
+- [x] **Đoán trước:** mở bài là hỏi vật nào chạm đất trước, có đáp án "cùng lúc". Chọn xong mới mời cắt dây. Có thể bỏ qua.
   Đoán sai thì nói vì sao đoán vậy là dễ hiểu, không chê
-- [ ] **"Thế giới theo Aristotle":** bật lên thì vật nặng rơi nhanh theo tỉ lệ khối lượng, đặt cạnh thế giới thật để thấy vô lý.
+- [x] **"Thế giới theo Aristotle":** bật lên thì vật nặng rơi nhanh theo tỉ lệ khối lượng, đặt cạnh thế giới thật để thấy vô lý.
   Luôn ghi rõ đây là thế giới tưởng tượng. Phép tính viết test trước
-- [ ] **Lời giải thích sau khi rơi:** một đoạn luôn hiện, không công thức, dùng đúng vật, độ cao và thời gian người xem vừa làm ra, so với điều đã đoán.
+- [x] **Lời giải thích sau khi rơi:** một đoạn luôn hiện, không công thức, dùng đúng vật, độ cao và thời gian người xem vừa làm ra, so với điều đã đoán.
   Trả lời thẳng câu "nặng hơn thì phải bị kéo mạnh hơn chứ?"
-- [ ] Nút "Đào sâu": công thức, ý nghĩa từng ký hiệu, ví dụ thay số, chỗ đã đơn giản hoá (vật vẽ to hơn thật, bỏ qua lực đẩy của không khí)
-- [ ] Phần "Chuyện thật" và "Đổi thế giới ra sao", kèm nguồn
-- [ ] Bảng câu chuyện bên phải, điện thoại là tấm kéo từ dưới lên, thu gọn được, không che chỗ vật rơi. Làm thành khung dùng lại cho mọi bài
-- [ ] Đọc nguồn thật rồi viết nội dung hai ngôn ngữ. Cần kiểm chứng:
+- [x] Nút "Đào sâu": công thức, ý nghĩa từng ký hiệu, ví dụ thay số, chỗ đã đơn giản hoá (vật vẽ to hơn thật, bỏ qua lực đẩy của không khí)
+- [x] Phần "Chuyện thật" và "Đổi thế giới ra sao", kèm nguồn
+- [x] Bảng câu chuyện bên phải, điện thoại là tấm kéo từ dưới lên, thu gọn được, không che chỗ vật rơi. Làm thành khung dùng lại cho mọi bài
+- [x] Đọc nguồn thật rồi viết nội dung hai ngôn ngữ. Cần kiểm chứng:
   - Galileo có thả vật ở tháp Pisa không, chuyện này từ đâu ra (Viviani)
   - Simon Stevin thả bi chì ở Delft, sách in năm 1586
   - Philoponus nghi ngờ Aristotle từ thế kỷ 6
@@ -78,14 +81,20 @@ Mục tiêu: người xem đi từ "chỉ là đồ vật rơi thôi mà" tới 
   - Aristotle thật ra nói gì về vật nặng và vật nhẹ, ý đó được tin bao lâu
   - Lập luận buộc hai vật vào nhau của Galileo, nằm trong sách nào
   - Einstein và việc mọi vật rơi như nhau
-- [ ] Nguồn đã mở được trang (2026-12-23), **chưa đọc nội dung**:
+- [x] Bốn nguồn ban đầu, đã đọc nội dung cùng các nguồn khác (ghi ở `docs/sources.md`):
   - https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo_15_feather_drop.html
   - https://plato.stanford.edu/entries/galileo/
   - https://plato.stanford.edu/entries/philoponus/
   - https://mathshistory.st-andrews.ac.uk/Biographies/Stevin/
-- [ ] E2E: đoán, cắt dây, đọc giải thích có đúng con số vừa ra; bật thế giới Aristotle thấy kết quả khác
-- [ ] Xem bằng mắt: Anh/Việt, 1440px và 390px
-- [ ] **DỪNG: đưa chủ dự án xem.** Câu hỏi để duyệt: người chưa biết gì xem xong có thấy bất ngờ và hiểu vì sao không?
+- [x] E2E: đoán, cắt dây, đọc giải thích có đúng con số vừa ra; bật thế giới Aristotle thấy kết quả khác
+- [x] Xem bằng mắt: Anh/Việt, 1440px và 390px
+- [x] **DỪNG: đưa chủ dự án xem.** Chủ dự án xem ngày 2026-12-24: "anh thấy có vẻ ok rồi"
+
+Còn yếu, chủ dự án giao em tự soát và sửa nếu cần (2026-12-24):
+- [ ] Thế giới tưởng tượng, lông vũ thả từ 10 m: bóng mờ đè lên hình vẽ nhỏ trên giấy, một sợi dây cắt qua chữ
+- [ ] Điện thoại hẹp 360 px: chữ "Right rope" sát khoen trên thẻ giấy
+- [ ] Điện thoại xoay ngang (844x390): thấy đủ cảnh nhưng tháp nhỏ, vì thanh dụng cụ chiếm nhiều chỗ
+- [ ] Chưa đo độ mượt của cuộn giấy và camera trên máy có card đồ hoạ thật
 
 ### 3B. Phần còn lại
 - [ ] Thử thách: lông vũ chạm đất cùng lúc với đạn thần công; vật nhẹ thắng vật nặng; làm lại màn búa và lông vũ của Apollo 15
@@ -111,6 +120,15 @@ cảnh và thử thách ở dưới là **(đề xuất)**, hỏi chủ dự án
 - [ ] Chuyển đi lại được giữa các bài, chỉ tải cảnh đang xem
 
 ### 5.1 Eratosthenes đo Trái Đất
+**Đã duyệt 2026-12-24**
+- Người xem tưởng: muốn đo cả Trái Đất thì phải đi vòng quanh nó.
+- Bất ngờ: chỉ cần bóng một cây cọc. Cùng buổi trưa, nắng chiếu thẳng xuống đáy giếng ở Syene, còn ở Alexandria bóng nghiêng 7,2°,
+  tức 1/50 vòng tròn. Lấy 5.000 stadion nhân 50 là ra chu vi 250.000 stadion.
+- Đổi thế giới: con người biết được cỡ của cả hành tinh bằng hình học, không cần rời Ai Cập.
+- Không ai chắc 1 stadion dài bao nhiêu: ghi kết quả là khoảng 39.000–46.000 km (thật là khoảng 40.000 km), không chọn riêng con số đẹp nhất.
+- Có nút "Trái Đất phẳng" và thành phố thứ ba, vì chỉ hai cái bóng thì chưa loại được Trái Đất phẳng.
+- Vẽ mặt đất cong hơn thật cho dễ thấy, và ghi rõ điều đó trên trang.
+
 - [ ] Phép tính: góc bóng cọc từ độ cao mặt trời; chu vi = khoảng cách × 360 / góc. Test cả góc gần 0
 - [ ] Cảnh (đề xuất): Alexandria và Syene trên cùng một mặt đất cong, một bên cọc có bóng, một bên giếng sáng tới đáy
 - [ ] Tay làm: kéo mặt trời, bóng cọc đổi theo ngay. Chỉnh thêm: khoảng cách hai thành phố
