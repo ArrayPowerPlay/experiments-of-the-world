@@ -9,7 +9,7 @@ Web: https://arraypowerplay.github.io/experiments-of-the-world/ · Repo: https:/
 Bản hiện tại đẹp nhưng chưa cho người xem thấy điều bất ngờ. Phần làm ra ý nghĩa nằm ở mục 3: Đoán, so với Aristotle, giải thích.
 
 **Phiên sau bắt đầu từ đây** (chủ dự án đồng ý thứ tự này ngày 2026-12-24):
-1. Đọc `docs/decisions.md` trước khi chia việc.
+1. Mở skill `diorama-animation` (có trên máy này, ở `.claude/skills/`) và đọc `docs/decisions.md` trước khi chia việc.
 2. Làm **mục 3A**: ba phần làm ra ý nghĩa cho bài Galileo. Xong thì đưa chủ dự án xem.
 3. Làm mục 5.0 (tách phần dùng chung), rồi năm thí nghiệm mới theo thứ tự, bắt đầu từ Eratosthenes.
 4. Mục 3B và mục 4 (trang chủ): hỏi chủ dự án muốn chen vào lúc nào.
