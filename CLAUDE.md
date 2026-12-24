@@ -18,7 +18,7 @@ Chỉ bắt đầu viết code khi chủ dự án nói rõ là làm. Góp ý hay
 - Bản đầu có bốn nâng cấp: "Người xưa tưởng / Thực tế", quay chậm và xem lại nhiều góc, âm thanh, link chia sẻ giữ tham số.
 - Lời giải thích phải **chi tiết và dễ hiểu** (xem mục "Lời giải thích").
 
-- Phong cách hình **tạm chọn**: sa bàn thủ công ấm áp. Chủ dự án xem xong bản đầu của bài Galileo rồi mới chốt hẳn.
+- Phong cách hình: sa bàn thủ công ấm áp. Chốt hẳn ngày 2026-12-24, sau khi chủ dự án xem bản đầu của bài Galileo.
 
 ## Bố cục
 
@@ -111,7 +111,7 @@ Viết cho người chưa biết gì về vật lý. Mỗi phần giải thích 
 ## Nội dung
 - Mọi mốc năm và ý khoa học phải có nguồn, và nguồn phải được mở đọc thật. Không viết theo trí nhớ. Phân biệt rõ sự thật và giai thoại.
 - Tiếng Việt viết tự nhiên, không dịch từng chữ. Hai ngôn ngữ phải cùng ý. Câu ngắn, ít thuật ngữ.
-- Lần đầu vào: theo ngôn ngữ trình duyệt, không phải tiếng Việt thì hiện tiếng Anh. Có nút đổi, có ghi nhớ. (đề xuất)
+- Lần đầu vào: theo ngôn ngữ trình duyệt, không phải tiếng Việt thì hiện tiếng Anh. Có nút đổi, có ghi nhớ. (chốt 2026-12-24)
 
 ## Giấy phép
 - Chỉ dùng mô hình, ảnh, âm thanh, font được phép đăng lại công khai. Kiểm tra tại trang gốc, ghi vào `CREDITS.md`.

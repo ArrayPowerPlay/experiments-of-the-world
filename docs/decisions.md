@@ -7,7 +7,7 @@ Mỗi mục ghi quyết định và lý do. Mục mới thêm xuống cuối.
 ### Khung dự án
 - Cùng bộ công cụ và phiên bản với `open-brain-atlas`. E2E chạy trên bản build, cổng 4329, vẽ WebGL bằng phần mềm nên không cần card đồ hoạ.
 - Song ngữ tự viết: thiếu khoá là TypeScript báo lỗi. Lần đầu vào: trình duyệt tiếng Việt thì hiện tiếng Việt, còn lại tiếng Anh.
-  Chỗ này vẫn là **đề xuất**, nằm gọn trong hàm `firstVisitLanguage`.
+  Chủ dự án chốt ngày 2026-12-24. Nằm gọn trong hàm `firstVisitLanguage`.
 - Thanh dụng cụ tải cùng cảnh 3D, để lần tải đầu không kéo theo Three.js.
 - `window.__lab` chỉ có khi phát triển, hoặc khi địa chỉ có `?e2e`, để chụp đúng thời điểm và chạy E2E.
 

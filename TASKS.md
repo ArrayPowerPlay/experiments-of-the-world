@@ -2,19 +2,22 @@
 
 Quy ước: `[ ]` chưa làm, `[~]` đang làm, `[x]` xong **và đã kiểm chứng**, `[!]` bị chặn (ghi lý do).
 
-**Trạng thái (2026-12-23):** mục 1 xong. Mục 2 làm xong, **đang chờ chủ dự án duyệt hình và chuyển động**.
+**Trạng thái (2026-12-24):** mục 1 và 2 xong. **Chủ dự án đã duyệt hình và chuyển động của bài Galileo.**
 Web: https://arraypowerplay.github.io/experiments-of-the-world/ · Repo: https://github.com/ArrayPowerPlay/experiments-of-the-world
 
+**Góp ý của chủ dự án khi duyệt (2026-12-24):** "cái này có ý nghĩa gì nhỉ, chỉ là đồ vật rơi thôi mà".
+Bản hiện tại đẹp nhưng chưa cho người xem thấy điều bất ngờ. Phần làm ra ý nghĩa nằm ở mục 3: Đoán, so với Aristotle, giải thích.
+
 **Phiên sau bắt đầu từ đây:**
-1. Hỏi chủ dự án đã xem bản Galileo chưa, sửa theo góp ý, chốt hẳn phong cách hình.
-2. Làm mục 5 (các thí nghiệm tiếp theo). Mục 3 và 4 làm lúc nào thì hỏi chủ dự án.
-3. Đọc `docs/decisions.md` trước khi chia việc.
+1. Đọc `docs/decisions.md` trước khi chia việc.
+2. Chủ dự án đã dặn phiên sau làm mục 5. **(đề xuất, chờ chốt)** làm phần cốt lõi của mục 3 trước, để có khuôn chung cho mọi bài.
+3. Bài nào cũng phải trả lời được: người xem tưởng gì, thấy gì bất ngờ, và điều đó đổi thế giới ra sao.
 
 ## 0. Chốt với chủ dự án trước khi code
 - [x] Tên repo, 3D, song ngữ, tham gia trực tiếp, làm một bài trước
 - [x] Trang chủ: hàng sa bàn 3D theo dòng thời gian
 - [x] Trang thí nghiệm: cảnh 3D toàn màn hình, câu chuyện ở bảng bên
-- [x] Phong cách hình: tạm chọn sa bàn thủ công ấm áp, chốt hẳn ở cuối mục 2
+- [x] Phong cách hình: sa bàn thủ công ấm áp, chốt hẳn 2026-12-24
 - [x] Bài đầu tiên: Galileo và vật rơi
 - [x] Công nghệ: React + Vite + React Three Fiber
 - [x] Bốn nâng cấp cho bản đầu (mục 3)
@@ -35,9 +38,9 @@ Mục tiêu là có thứ để chủ dự án xem sớm. Chưa làm trang chủ
 - [x] Vuốt cắt dây, cầm vật lên rồi thả, kéo giàn đổi độ cao. Chạy được bằng chuột, ngón tay và bàn phím
 - [x] Rơi: bóng mờ theo thời gian, bụi, rung nhẹ, camera bám theo, tốc độ chậm
 - [x] Chụp nhiều thời điểm, tự xem và sửa
-- [~] **DỪNG: đưa chủ dự án xem, duyệt animation và chốt hẳn phong cách hình**
+- [x] **DỪNG: đưa chủ dự án xem, duyệt animation và chốt hẳn phong cách hình** (duyệt 2026-12-24)
 
-Còn yếu, chờ chủ dự án xem rồi quyết có sửa không:
+Còn yếu, không cản việc duyệt, sửa khi tiện:
 - [ ] Chưa đo độ mượt trên máy có card đồ hoạ thật và trên điện thoại thật
 - [ ] Mây chưa đổ bóng xuống cỏ. Nhìn thật gần thì cỏ mỏng, chim giống giấy gấp
 - [ ] Bóng mờ của lông vũ và bóng bàn hơi nhạt trên nền đá sáng
