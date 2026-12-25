@@ -56,6 +56,7 @@ interface LabHandle {
   ropeScreen: (lane: 0 | 1) => { top: Point; bottom: Point } | null;
   lesson: { getState: () => LessonState };
   store: {
+    now: () => number;
     getState: () => {
       rigHeightM: number;
       bodies: { objectId: ObjectId; mode: string; heightM: number; releasedAtS: number | null }[];
@@ -111,6 +112,17 @@ export async function waitForBeam(page: Page, heightM: number) {
 
 /** Both objects as the lab knows them. */
 export const readBodies = (page: Page) => page.evaluate(() => (window as unknown as HandleWindow).__lab.store.getState().bodies);
+
+/**
+ * Lets the experiment go on by this many lab seconds at once. In slow motion a frame adds at most 0.01 s of fall, so a machine
+ * that draws one frame in three seconds needs half a minute before the first digit of a height changes.
+ */
+export async function letTimePass(page: Page, seconds: number) {
+  await page.evaluate((s) => {
+    const { setLabTime, store } = (window as unknown as HandleWindow).__lab;
+    setLabTime(store.now() + s);
+  }, seconds);
+}
 
 /**
  * Moves the lab clock past the landing of both objects. A busy machine without a graphics card may draw one frame in

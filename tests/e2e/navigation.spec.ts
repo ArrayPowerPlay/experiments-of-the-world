@@ -5,7 +5,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ERA_TEXTS } from '../../src/experiments/eratosthenes/texts';
 import { en } from '../../src/i18n/en';
-import { collectProblems, openLabWithHandle, readBodies, skipStory, skipToLanding, tools, expectedTime } from './support/lab';
+import { collectProblems, expectedTime, letTimePass, openLabWithHandle, readBodies, skipStory, skipToLanding, tools } from './support/lab';
 import { looksDrawn, photographScene, readPixelStats } from './support/pixels';
 import { swipe } from './support/pointer';
 
@@ -73,6 +73,8 @@ test('there, back, there again and back: every visit shows a working scene', asy
   await expectWorkingPage(page, 'galileo', hasTouch);
   await goTo(page, 'eratosthenes', address(page, 'eratosthenes'));
   await expectWorkingPage(page, 'eratosthenes', hasTouch);
+  // The link to the other lesson stands in the second step of the story.
+  await page.getByRole('button', { name: `2. ${en['lesson.do.title']}` }).click();
   await goTo(page, 'galileo', () => page.getByRole('link', { name: /Galileo/ }).click());
   await expectWorkingPage(page, 'galileo', hasTouch);
 
@@ -107,6 +109,9 @@ test('a fall waits while the visitor is away and then goes on', async ({ page })
   const lab = tools(page);
   await lab.speed('0.1×').check({ force: true });
   await lab.cut.click();
+  await expect.poll(async () => (await readBodies(page)).map((body) => body.mode)).toEqual(['released', 'released']);
+  // Well under way, and still far from the ground.
+  await letTimePass(page, 0.5);
   await expect(lab.heightOf(0)).not.toHaveText('40.0 m');
   await goTo(page, 'eratosthenes', address(page, 'eratosthenes'));
 
