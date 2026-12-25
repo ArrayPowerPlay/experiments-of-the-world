@@ -100,6 +100,7 @@ export const vi: Record<MessageKey, string> = {
   'lesson.change.title': 'Đổi thế giới ra sao',
 
   'lesson.next': 'Đọc tiếp: {title}',
+  'lesson.toEratosthenes': 'Sang bài Eratosthenes đo Trái Đất',
   'lesson.sources': 'Nguồn',
   'lesson.source': 'Nguồn {number}: {label}',
 

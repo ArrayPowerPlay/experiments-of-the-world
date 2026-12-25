@@ -102,6 +102,15 @@
   text-decoration-color: var(--ink);
 }
 
+/* The way to another lesson is easy to press and keeps the ink of the text; source links stay copper. */
+.text .lessonLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
 /* ---- Do ---- */
 
 .text .yourGuess {

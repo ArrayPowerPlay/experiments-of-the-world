@@ -61,18 +61,52 @@
   text-wrap: balance;
 }
 
-.hint {
-  font-style: italic;
-  color: var(--ink-soft);
+/* ---- Challenges: an ink circle that gets its copper stamp ---- */
+
+.challenges {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
 }
 
-/* The way to another lesson is easy to press and keeps the ink of the text; source links look as in every lesson. */
-.storyWrap .toGalileo {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-weight: 700;
-  color: var(--ink);
+.challenges li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 0.625rem;
+  margin-bottom: 0.75rem;
+  line-height: 1.35;
+}
+
+.challenges strong {
+  display: block;
+  color: var(--copper);
+}
+
+.stampRing {
+  fill: rgb(255 246 220 / 60%);
+  stroke: var(--ink-soft);
+  stroke-width: 1.6;
+}
+
+.challenges li[data-done='true'] .stampRing {
+  stroke: var(--copper);
+  stroke-width: 2.4;
+}
+
+.stampSun {
+  fill: var(--copper);
+  stroke: var(--copper);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  transform-origin: 14px 14px;
+  animation: stampDown 0.35s cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+@keyframes stampDown {
+  from {
+    opacity: 0;
+    transform: scale(1.9) rotate(-14deg);
+  }
 }
 
 /* ---- The folded paper ---- */
@@ -126,6 +160,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .stampSun {
+    animation: none;
+  }
+
   .storyWrap[data-animate-prompt] button[aria-expanded='false'] > span:first-child {
     animation: none;
   }
@@ -143,9 +181,21 @@
   }
 }
 
-/* Phones held sideways: the answers stand side by side. */
+/* Phones held sideways: the answers stand side by side, all in view without scrolling. */
 @media (width >= 700px) and (height < 560px) {
   .storyWrap .answers {
     grid-template-columns: repeat(3, 1fr);
+  }
+
+  .storyWrap .answer {
+    gap: 0.375rem;
+    padding: 0.125rem 0.375rem;
+    font-size: 1rem;
+    line-height: 1.15;
+  }
+
+  .globe {
+    width: 36px;
+    height: 36px;
   }
 }

@@ -11,6 +11,7 @@ import { useEra } from '../state/labStore';
 import { readingsOf } from '../state/readings';
 import { storyState, useStoryState } from '../state/storyState';
 import { ERA_TEXTS } from '../texts';
+import { Challenges } from './Challenges';
 import { EraFormula } from './EraFormula';
 import styles from './EraStory.module.css';
 import { STORY_TEXTS } from './texts';
@@ -59,6 +60,7 @@ export function ExplainStep() {
       <h3>{glueUnits(question)}</h3>
       <p>{glueUnits(answer)}</p>
       <DigDeeper deepDive={deepDiveFor(distance)} sources={SOURCES} renderFormula={(id) => <EraFormula id={id} />} />
+      {hasScene && <Challenges />}
     </>
   );
 }

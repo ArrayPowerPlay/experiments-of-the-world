@@ -1,6 +1,6 @@
 /** Tests of the Eratosthenes story: every way a visitor can go through its five steps. */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createStoryState, type StoryStore } from './storyState';
+import { createStoryState, OTHER_DISTANCE, type StoryStore } from './storyState';
 
 let story: StoryStore;
 let isSheet: boolean;
@@ -12,7 +12,7 @@ beforeEach(() => {
   story = createStoryState(resetLab, () => isSheet);
 });
 
-const BEGINNING = { step: 'guess', open: true, guess: null, skipped: false, measured: false, hasScene: true };
+const BEGINNING = { step: 'guess', open: true, guess: null, skipped: false, measured: false, firstDistance: null, done: [], hasScene: true };
 
 describe('the usual way', () => {
   it('starts with the question, open', () => {
@@ -22,7 +22,7 @@ describe('the usual way', () => {
   it('goes from the guess to the scene to the explanation', () => {
     story.makeGuess('half');
     expect(story.getState()).toMatchObject({ step: 'do', guess: 'half', open: true, measured: false });
-    story.noteMeasured();
+    story.noteMeasured(5000);
     expect(story.getState()).toMatchObject({ step: 'explain', guess: 'half', measured: true });
   });
 
@@ -34,13 +34,13 @@ describe('the usual way', () => {
   });
 
   it('accepts a measurement before any answer', () => {
-    story.noteMeasured();
+    story.noteMeasured(5000);
     expect(story.getState()).toMatchObject({ step: 'explain', guess: null, skipped: false, measured: true });
   });
 
   it('lets the guess be changed later without touching the scene', () => {
     story.makeGuess('whole');
-    story.noteMeasured();
+    story.noteMeasured(5000);
     story.goTo('guess');
     story.makeGuess('piece');
     expect(story.getState()).toMatchObject({ step: 'do', guess: 'piece', measured: true });
@@ -51,23 +51,23 @@ describe('the usual way', () => {
 describe('a measurement', () => {
   it.each(['story', 'change'] as const)('does not call a reader away from "%s"', (step) => {
     story.goTo(step);
-    story.noteMeasured();
+    story.noteMeasured(5000);
     expect(story.getState()).toMatchObject({ step, measured: true });
   });
 
   it('leads on only the first time: a new distance leaves the visitor where they are', () => {
-    story.noteMeasured();
+    story.noteMeasured(5000);
     story.goTo('do');
     const listener = vi.fn();
     story.subscribe(listener);
-    story.noteMeasured();
+    story.noteMeasured(5000);
     expect(story.getState().step).toBe('do');
     expect(listener).not.toHaveBeenCalled();
   });
 
   it.each([true, false])('leaves the paper as it is (open: %s)', (open) => {
     story.setOpen(open);
-    story.noteMeasured();
+    story.noteMeasured(5000);
     expect(story.getState().open).toBe(open);
   });
 });
@@ -75,7 +75,7 @@ describe('a measurement', () => {
 describe('starting over', () => {
   it('resets the scene, forgets guess and measurement and asks again', () => {
     story.makeGuess('half');
-    story.noteMeasured();
+    story.noteMeasured(5000);
     story.setOpen(false);
     story.startOver();
     expect(resetLab).toHaveBeenCalledTimes(1);
@@ -84,10 +84,10 @@ describe('starting over', () => {
 
   it('forgets a skipped question, and the next measurement explains again', () => {
     story.skipGuess();
-    story.noteMeasured();
+    story.noteMeasured(5000);
     story.startOver();
     expect(story.getState().skipped).toBe(false);
-    story.noteMeasured();
+    story.noteMeasured(5000);
     expect(story.getState().step).toBe('explain');
   });
 
@@ -144,5 +144,36 @@ describe('without a scene', () => {
     story.makeGuess('half');
     story.setHasScene(false);
     expect(story.getState()).toMatchObject({ step: 'explain', guess: 'half' });
+  });
+});
+
+describe('the challenges', () => {
+  it('ticks the first one with the first measurement', () => {
+    story.noteMeasured(5000);
+    expect(story.getState().done).toEqual(['noon']);
+  });
+
+  it('ticks the second one only for a clearly different distance', () => {
+    story.noteMeasured(5000);
+    story.noteMeasured(5000);
+    story.noteMeasured(5000 + OTHER_DISTANCE - 1);
+    expect(story.getState().done).toEqual(['noon']);
+    story.noteMeasured(5000 - OTHER_DISTANCE);
+    expect(story.getState().done).toEqual(['noon', 'again']);
+  });
+
+  it('ticks the third one when the flat Earth has failed, in any order and only once', () => {
+    story.noteFlatFailed();
+    story.noteFlatFailed();
+    expect(story.getState()).toMatchObject({ done: ['flat'], step: 'guess', measured: false });
+    story.noteMeasured(4000);
+    expect(story.getState().done).toEqual(['flat', 'noon']);
+  });
+
+  it('forgets them after starting over', () => {
+    story.noteMeasured(5000);
+    story.noteFlatFailed();
+    story.startOver();
+    expect(story.getState()).toMatchObject({ done: [], firstDistance: null });
   });
 });

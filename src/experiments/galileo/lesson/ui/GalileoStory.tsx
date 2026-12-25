@@ -1,6 +1,7 @@
 /** The five steps of the Galileo lesson inside the story frame, and the prompt on the folded paper. */
 import type { ReactNode } from 'react';
 import { useI18n, type MessageKey } from '../../../../i18n';
+import { LessonLink } from '../../../../story/LessonLink';
 import { StoryPanel } from '../../../../story/StoryPanel';
 import { CHANGED_WORLD, TRUE_STORY } from '../../content/story';
 import { useLab } from '../../state/labStore';
@@ -57,7 +58,7 @@ export function GalileoStory() {
     do: <DoStep />,
     explain: <><ExplainStep /><ReadOn to="story" /></>,
     story: <><SourcedText paragraphs={TRUE_STORY} /><ReadOn to="change" /></>,
-    change: <SourcedText paragraphs={CHANGED_WORLD} />,
+    change: <><SourcedText paragraphs={CHANGED_WORLD} /><LessonLink to="eratosthenes">{t('lesson.toEratosthenes')}</LessonLink></>,
   };
   return (
     <StoryPanel

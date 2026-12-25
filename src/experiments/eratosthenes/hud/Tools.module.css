@@ -496,6 +496,11 @@
     line-height: 1;
   }
 
+  /* No room for both words under so short a ruler: the one at the mark says more. */
+  .winterEnd {
+    display: none;
+  }
+
   .label {
     padding: 0 0.3125rem;
     font-size: 0.9375rem;

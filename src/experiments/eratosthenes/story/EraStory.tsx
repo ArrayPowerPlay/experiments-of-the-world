@@ -12,6 +12,7 @@ import { StoryPanel } from '../../../story/StoryPanel';
 import { SOURCES } from '../content/sources';
 import { CHANGED_WORLD, TRUE_STORY } from '../content/story';
 import { useShown } from '../hud/useShown';
+import { NOON_DEG } from '../state/labStore';
 import { storyState, useStoryState, type StepId } from '../state/storyState';
 import { DoStep } from './DoStep';
 import styles from './EraStory.module.css';
@@ -19,6 +20,7 @@ import { ExplainStep } from './ExplainStep';
 import { GuessStep } from './GuessStep';
 import { ReadOn } from './ReadOn';
 import { STORY_TEXTS } from './texts';
+import { ToGalileo } from './ToGalileo';
 import { usePrompt } from './usePrompt';
 
 /** Duration in ms matching StoryPanel's prompt arrive animation. */
@@ -37,12 +39,17 @@ function useStripPrompt(): { kind: string; text: string } {
   return live;
 }
 
-/** Tells the story when the count around the Earth has ended. */
-function useNoteMeasured(): void {
-  const counted = useShown((view) => view.count.done);
+/** Tells the story when a count around the Earth has ended, and when the third shadow has caught out the flat Earth. */
+function useNoteResults(): void {
+  // One value, read in one look: the distance that has just been counted, or 0 while nothing is counted.
+  const countedDistance = useShown((view) => (view.count.done ? Math.round(view.distanceStadia) : 0));
   useEffect(() => {
-    if (counted) storyState.noteMeasured();
-  }, [counted]);
+    if (countedDistance > 0) storyState.noteMeasured(countedDistance);
+  }, [countedDistance]);
+  const flatFailed = useShown(({ flat, third, readings }) => flat === 1 && third === 1 && Math.abs(readings.syeneDeg) <= NOON_DEG);
+  useEffect(() => {
+    if (flatFailed) storyState.noteFlatFailed();
+  }, [flatFailed]);
 }
 
 /** Shows the story. All five steps can be opened at any time. */
@@ -53,7 +60,7 @@ export function EraStory() {
   const { kind, text } = useStripPrompt();
   const lastKind = useRef(kind);
   const [animatePrompt, setAnimatePrompt] = useState(false);
-  useNoteMeasured();
+  useNoteResults();
 
   // Trigger the arrival animation only when the sentence kind changes, not when numbers tick in place.
   useEffect(() => {
@@ -69,7 +76,7 @@ export function EraStory() {
     do: <DoStep />,
     explain: <><ExplainStep /><ReadOn to="story" /></>,
     story: <><SourcedText paragraphs={TRUE_STORY} sources={SOURCES} /><ReadOn to="change" /></>,
-    change: <SourcedText paragraphs={CHANGED_WORLD} sources={SOURCES} />,
+    change: <><SourcedText paragraphs={CHANGED_WORLD} sources={SOURCES} /><ToGalileo /></>,
   };
   return (
     <div className={styles.storyWrap} data-animate-prompt={animatePrompt ? kind : undefined}>

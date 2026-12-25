@@ -11,7 +11,7 @@ import { eraStore } from '../state/labStore';
 import { storyState } from '../state/storyState';
 import { ERA_TEXTS } from '../texts';
 import { EraStory } from './EraStory';
-import { STORY_TEXTS } from './texts';
+import { CHALLENGES, STORY_TEXTS } from './texts';
 
 /** Longer than the count around the Earth, in frames of 0.1 s. */
 const COUNT_FRAMES = 70;
@@ -146,6 +146,40 @@ describe('at any time', () => {
     render(<EraStory />);
     act(() => storyState.goTo('do'));
     expect(screen.getByRole('link', { name: STORY_TEXTS.toGalileo.en })).toHaveAttribute('href', formatRoute({ page: 'galileo' }));
+    act(() => storyState.goTo('change'));
+    expect(screen.getByRole('link', { name: STORY_TEXTS.toGalileo.en })).toBeInTheDocument();
+  });
+});
+
+describe('the challenges', () => {
+  /** The challenges on the page that carry the stamp. */
+  const stamped = () => screen.getAllByRole('listitem').filter((item) => item.dataset['done'] === 'true').map((item) => item.dataset['challenge']);
+
+  it('recognises each one when it is done in the scene', () => {
+    render(<EraStory />);
+    act(() => storyState.goTo('do'));
+    expect(stamped()).toEqual([]);
+    findNoon();
+    run(COUNT_FRAMES);
+    expect(stamped()).toEqual(['noon']);
+    expect(pageText()).toContain(CHALLENGES.noon.found.en);
+    act(() => hands.put('city', 3000));
+    run(3);
+    expect(stamped()).toEqual(['noon']);
+    run(COUNT_FRAMES);
+    expect(stamped()).toEqual(['noon', 'again']);
+    act(() => { eraStore.setFlat(true); eraStore.setThird(true); });
+    run(COUNT_FRAMES);
+    expect(stamped()).toEqual(['noon', 'again', 'flat']);
+    expect(pageText()).toContain(CHALLENGES.flat.found.en);
+  });
+
+  it('does not count a flat Earth without the third city', () => {
+    render(<EraStory />);
+    act(() => { storyState.goTo('do'); eraStore.setFlat(true); });
+    findNoon();
+    run(COUNT_FRAMES);
+    expect(stamped()).toEqual(['noon']);
   });
 });
 

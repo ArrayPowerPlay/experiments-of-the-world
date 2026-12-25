@@ -10,6 +10,12 @@ import { eraStore } from './labStore';
 /** The five steps of the story. */
 export type StepId = 'guess' | 'do' | 'explain' | 'story' | 'change';
 
+/** The small tasks: noon above the well, the same Earth from another distance, and the flat Earth caught out. */
+export type ChallengeId = 'noon' | 'again' | 'flat';
+
+/** A second measurement counts as "another distance" from this difference on, stadia. */
+export const OTHER_DISTANCE = 1000;
+
 /** Everything the story needs to draw itself. */
 export interface StoryState {
   step: StepId;
@@ -20,6 +26,10 @@ export interface StoryState {
   skipped: boolean;
   /** True once the sun stood above the well and the count around the Earth has ended. */
   measured: boolean;
+  /** Distance of the first measurement, stadia. */
+  firstDistance: number | null;
+  /** Challenges done so far, in the order in which they were done. */
+  done: readonly ChallengeId[];
   /** False when the 3D scene cannot be shown. Then a guess is answered at once, because nobody can drag the sun. */
   hasScene: boolean;
 }
@@ -35,15 +45,17 @@ export interface StoryStore {
   /** Answers the question, or changes the answer. Nothing in the scene is reset: the answer does not depend on it. */
   makeGuess: (guess: Guess) => void;
   skipGuess: () => void;
-  /** To be called when the count has ended. Only the first time leads on to the explanation; it never folds or unfolds. */
-  noteMeasured: () => void;
+  /** To be called when a count has ended, with its distance. Only the first time leads on to the explanation; it never folds or unfolds. */
+  noteMeasured: (distanceStadia: number) => void;
+  /** To be called when the third shadow contradicts the flat Earth. */
+  noteFlatFailed: () => void;
   /** Everything as at the first visit, in the scene too. Somebody reading the later steps stays there. */
   startOver: () => void;
   setHasScene: (hasScene: boolean) => void;
 }
 
 /** What a visitor has not done yet. */
-const NOTHING_DONE = { guess: null, skipped: false, measured: false } as const satisfies Partial<StoryState>;
+const NOTHING_DONE = { guess: null, skipped: false, measured: false, firstDistance: null, done: [] } as const satisfies Partial<StoryState>;
 
 /** True when the story is a sheet that covers the tools at the present size of the window. */
 function isSheetNow(): boolean {
@@ -66,6 +78,9 @@ export function createStoryState(resetLab: () => void, isSheet: () => boolean = 
   /** The step to show next. Somebody reading the later steps is not called away. */
   const unlessReading = (step: StepId): StepId => (state.step === 'story' || state.step === 'change' ? state.step : step);
 
+  /** The challenges done, with one more; the same list when it was done before. */
+  const withDone = (id: ChallengeId): readonly ChallengeId[] => (state.done.includes(id) ? state.done : [...state.done, id]);
+
   /** After the question: on to the scene, with a free view of it, or straight to the explanation when there is none. */
   const leaveQuestion = (change: Pick<StoryState, 'guess' | 'skipped'>): void => {
     set({ ...change, ...(state.hasScene ? { step: 'do', open: !isSheet() } : { step: 'explain', open: true }) });
@@ -81,9 +96,14 @@ export function createStoryState(resetLab: () => void, isSheet: () => boolean = 
     setOpen: (open) => set({ open }),
     makeGuess: (guess) => leaveQuestion({ guess, skipped: false }),
     skipGuess: () => leaveQuestion({ guess: null, skipped: true }),
-    noteMeasured: () => {
-      if (!state.measured) set({ measured: true, step: unlessReading('explain') });
+    noteMeasured: (distanceStadia) => {
+      if (state.firstDistance === null) {
+        set({ measured: true, firstDistance: distanceStadia, done: withDone('noon'), step: unlessReading('explain') });
+      } else if (Math.abs(distanceStadia - state.firstDistance) >= OTHER_DISTANCE) {
+        set({ done: withDone('again') });
+      }
     },
+    noteFlatFailed: () => set({ done: withDone('flat') }),
     startOver: () => {
       resetLab();
       set({ ...NOTHING_DONE, step: unlessReading('guess') });

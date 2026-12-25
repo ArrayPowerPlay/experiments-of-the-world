@@ -99,6 +99,7 @@ export const en = {
   'lesson.change.title': 'How it changed the world',
 
   'lesson.next': 'Read on: {title}',
+  'lesson.toEratosthenes': 'To Eratosthenes, who measured the Earth',
   'lesson.sources': 'Sources',
   'lesson.source': 'Source {number}: {label}',
 
