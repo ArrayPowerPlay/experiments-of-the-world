@@ -2,7 +2,6 @@
  * Tests for the Eratosthenes story prompt helper and the angle label clamping helper.
  */
 import { describe, expect, it } from 'vitest';
-import { ERA_TEXTS } from '../texts';
 import { clampLabelPosition, sunZeroShare } from '../hud/placement';
 import { promptKindOf } from '../story/usePrompt';
 
@@ -34,12 +33,5 @@ describe('clampLabelPosition', () => {
     const bottomRight = clampLabelPosition({ x: 385, y: 800 }, { width: 64, height: 28 }, size, insets);
     expect(bottomRight.x + 64 / 2).toBeLessThanOrEqual(size.width - insets.right);
     expect(bottomRight.y + 28 / 2).toBeLessThanOrEqual(size.height - insets.bottom);
-  });
-});
-
-describe('ERA_TEXTS cityHint', () => {
-  it('keeps the Alexandria hint in both languages', () => {
-    expect(ERA_TEXTS.cityHint.en).toBe('What if Alexandria were farther away?');
-    expect(ERA_TEXTS.cityHint.vi).toBe('Nếu Alexandria ở xa hơn thì sao?');
   });
 });

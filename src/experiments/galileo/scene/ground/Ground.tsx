@@ -64,8 +64,8 @@ function buildGround() {
   };
 }
 
-/** Diorama base, table, paving and soil. */
-export function Ground() {
+/** Diorama base, optional table, paving and soil. */
+export function Ground({ table = true }: { table?: boolean }) {
   const gl = useThree((state) => state.gl);
   const textures = useMemo(() => bakeGround(gl), [gl]);
   const shapes = useMemo(() => buildGround(), []);
@@ -101,7 +101,7 @@ export function Ground() {
           roughness={1} roughnessMap={textures.plateRoughness}
         />
       </mesh>
-      <Table topY={TABLE_Y} />
+      {table && <Table topY={TABLE_Y} />}
       <mesh geometry={shapes.shade}>
         <meshBasicMaterial
           color={PALETTE.walnutDark} vertexColors transparent depthWrite={false} polygonOffset polygonOffsetFactor={-1}

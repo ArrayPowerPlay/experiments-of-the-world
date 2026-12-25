@@ -147,7 +147,7 @@ void main() {
   vWool = mat2(c, s, -s, c) * position.xy * 0.33 + aLook.w * vec2(0.37, 0.71);
   vOut = aLook.xyz;
   vSolid = aSolid;
-  vec4 view = viewMatrix * vec4(aPlace.xyz, 1.0);
+  vec4 view = modelViewMatrix * vec4(aPlace.xyz, 1.0);
   view.xy += position.xy * aPlace.w;
   gl_Position = projectionMatrix * view;
 }`;

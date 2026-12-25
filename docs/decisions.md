@@ -101,3 +101,14 @@ Mỗi mục ghi quyết định và lý do. Mục mới thêm xuống cuối.
 - Đồng hồ của trang chỉ thêm tối đa 0,1 giây mỗi khung hình. Ở tốc độ 0,1×, máy GitHub vẽ 2,8 giây một khung thì trong 30 giây vật mới rơi 4,9 cm,
   thẻ độ cao vẫn ghi 40,0 m. Trang không sai, bài thử đòi hỏi quá nhanh.
 - Vì vậy bài thử tự đẩy đồng hồ của trang tới trước (`letTimePass`) thay vì chờ lâu hơn. Đã dựng lại máy 3,5 giây một khung: bài cũ hỏng đúng như vậy, bài mới đạt.
+
+## Trang chủ (2026-12-25)
+
+- Một bàn gỗ dài, mỗi sa bàn giữ đúng cỡ thật của nó. Nhờ vậy camera bay vào dừng đúng khung hình đầu của bài: hai bên gọi cùng một hàm tính khung hình,
+  có test so vị trí, hướng và độ dời ảnh ở ba cỡ màn hình.
+- Lúc đổi trang, ảnh cuối của cảnh cũ che lên cảnh mới cho tới khi cảnh mới vẽ được ba khung, rồi mờ đi. Khung hình của chính cảnh cũ không được đếm.
+- Sa bàn thu nhỏ dùng lại các phần của bài, luôn ở trạng thái đầu, không đọc và không đổi trạng thái bài học.
+- Mây và bụi phải vẽ theo toạ độ của sa bàn (`modelViewMatrix`), vì giờ sa bàn không còn luôn nằm ở gốc.
+- Bài chưa làm thì phủ khăn và ghi rõ, không giả vờ là đã có.
+- Chỉ sa bàn ở giữa cử động. Sa bàn được dựng dần khi người xem đứng yên, để lúc đi không bị khựng.
+- Galileo không còn nằm trong lần tải đầu tiên.

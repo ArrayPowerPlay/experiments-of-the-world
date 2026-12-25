@@ -213,7 +213,7 @@ test('without WebGL the story can be read and the guess is answered', async ({ p
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null;
   });
-  await page.goto('./');
+  await page.goto('./#/galileo');
   await expect(page.getByRole('alert')).toContainText(en['site.noWebGL.title']);
   await expect(page.locator('canvas')).toHaveCount(0);
 

@@ -30,7 +30,7 @@ void main() {
   float twinkle = 0.65 + 0.35 * sin(uTime * (0.7 + aSeed.w) + aSeed.x * 60.0);
   vGlow = wall.x * wall.y * wall.z * beam * twinkle;
   vCorner = position.xy;
-  vec4 view = viewMatrix * vec4(place, 1.0);
+  vec4 view = modelViewMatrix * vec4(place, 1.0);
   // A speck right in front of the lens would be a big blob.
   vGlow *= smoothstep(3.0, 8.0, -view.z);
   view.xy += position.xy * (0.018 + 0.022 * aSeed.w * aSeed.w);

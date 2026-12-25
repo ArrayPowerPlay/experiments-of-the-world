@@ -4,11 +4,10 @@ import { en } from '../../src/i18n/en';
 import { vi } from '../../src/i18n/vi';
 import { openLab, skipStory, tools } from './support/lab';
 
-test('opens on the Galileo experiment, also from its own and from an unknown address', async ({ page }) => {
-  for (const path of ['./', './#/galileo', './#/no-such-page']) {
-    await openLab(page, path);
-    await expect(page.getByRole('heading', { level: 1, name: en['galileo.title'] })).toBeVisible();
-  }
+test('opens the Galileo experiment at its own address', async ({ page }) => {
+  await openLab(page, './#/galileo');
+  await expect(page.getByRole('heading', { level: 1, name: en['galileo.title'] })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '#/');
 });
 
 test('switches language and remembers it', async ({ page }) => {
@@ -36,7 +35,7 @@ test('explains what to do when the browser has no WebGL', async ({ page }) => {
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null;
   });
-  await page.goto('./');
+  await page.goto('./#/galileo');
   await expect(page.getByRole('alert')).toContainText(en['site.noWebGL.title']);
   await expect(page.locator('canvas')).toHaveCount(0);
   await expect(tools(page).cut).toHaveCount(0);

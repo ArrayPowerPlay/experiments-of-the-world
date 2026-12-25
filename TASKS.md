@@ -8,14 +8,12 @@ Web: https://arraypowerplay.github.io/experiments-of-the-world/ · Repo: https:/
 **Góp ý của chủ dự án khi duyệt (2026-12-24):** "cái này có ý nghĩa gì nhỉ, chỉ là đồ vật rơi thôi mà".
 Bản hiện tại đẹp nhưng chưa cho người xem thấy điều bất ngờ. Phần làm ra ý nghĩa nằm ở mục 3: Đoán, so với Aristotle, giải thích.
 
-**Cập nhật 2026-12-25:** mục 3A và 5.0 xong. Bài Eratosthenes (5.1): hình và thao tác đã duyệt, **phần chữ đã làm xong, chờ chủ dự án đọc**.
-Phần làm ngày 2026-12-25 chưa commit. Bản push ngày 2026-12-24 chưa lên web vì một bài thử hỏng trên máy GitHub. Đã tìm ra nguyên nhân và sửa:
-máy GitHub vẽ 2,8 giây một khung hình nên vật chưa kịp rơi đủ để thẻ độ cao đổi số (xem cuối `docs/decisions.md`). Trang không có lỗi.
+**Cập nhật 2026-12-25:** phần chữ bài Eratosthenes đã lên web. Chủ dự án giao cho chọn: đã làm ba thử thách, đường nối hai bài, và **trang chủ (mục 4)**.
+Chủ dự án đã duyệt hình trang chủ và cho đưa các phần này lên web.
 
 **Làm tiếp, theo thứ tự:**
-1. Chủ dự án đọc phần chữ của bài Eratosthenes, sửa theo góp ý.
-2. Xin phép commit và push (hỏi lại mỗi lần), rồi xem máy GitHub chạy đạt và web đã có `#/eratosthenes`.
-3. Hỏi chủ dự án các câu ở cuối mục 5.1, rồi mục 3B và mục 4 (trang chủ) chen vào lúc nào.
+1. Mục 3B (đang làm), rồi bài tiếp theo (5.2 Newton): hỏi chủ dự án các chỗ (đề xuất).
+2. Commit và push: hỏi lại mỗi lần.
 
 ## 0. Chốt với chủ dự án trước khi code
 - [x] Tên repo, 3D, song ngữ, tham gia trực tiếp, làm một bài trước
@@ -107,7 +105,14 @@ Còn yếu, chủ dự án giao em tự soát và sửa nếu cần (2026-12-24)
 - [x] E2E: người xem mở trang, cắt dây, thấy kết quả đúng với phép tính
 
 ## 4. Trang chủ
-- [ ] Hàng sa bàn, camera bay vào bài, danh sách dạng chữ
+- [x] Hàng sa bàn trên một bàn gỗ dài: hai bài đã có là sa bàn thật, bốn bài chưa làm phủ khăn và ghi "Đang làm"
+- [x] Đi dọc bàn bằng chuột, bánh xe, ngón tay, bàn phím, nút và thanh thời gian. Ánh sáng và nền trời đổi dần theo từng nơi
+- [x] Camera bay vào sa bàn và dừng đúng khung hình đầu của bài; quay về thì đứng trước sa bàn vừa xem
+- [x] Danh sách dạng chữ, là cả trang khi máy không có WebGL
+- [x] Kiểm chứng năm của sáu bài (`docs/sources.md`). Eratosthenes chỉ ghi "thế kỷ 3 TCN" vì không ai biết năm đo
+- [x] E2E trang chủ và toàn bộ bài thử cũ, máy tính và điện thoại (2026-12-25)
+- [x] Chủ dự án duyệt hình và chuyển động (2026-12-25)
+- [ ] Còn yếu: chưa có cảnh bay ra khi quay về trang chủ; chưa đo được độ mượt trên máy thật; điện thoại xoay ngang bay vào hầu như không gần hơn
 
 ## 5. Các thí nghiệm tiếp theo (làm sau mục 3A)
 Mỗi bài: hình và thao tác trước, chủ dự án duyệt, rồi mới viết nội dung. Thao tác chính đã chốt trong `CLAUDE.md`;
@@ -148,13 +153,14 @@ cảnh và thử thách ở dưới là **(đề xuất)**, hỏi chủ dự án
 - [ ] **DỪNG**: chủ dự án đọc và duyệt phần chữ
 
 **Hỏi chủ dự án**
-- [ ] Thử thách (đề xuất): tìm lúc giếng không có bóng; đo ra chu vi gần đúng; thử với mặt đất phẳng xem vô lý ở đâu
-- [ ] Bài Galileo có cần nút dẫn sang bài này không, hay đợi trang chủ (mục 4)
+- [x] Ba thử thách, trang tự nhận ra: tìm lúc giếng không còn bóng; kéo Alexandria gần hoặc xa xem Trái Đất có đổi cỡ không; bắt lỗi Trái Đất phẳng.
+  (Thay "đo ra chu vi gần đúng" vì trùng với cái đầu: tìm được trưa là ra 250.000)
+- [x] Đường nối hai bài ở bước cuối, và nút về trang chủ trên mọi bài
 
 **Còn yếu, biết trước**
 - [ ] Điện thoại xoay ngang (844x390): cảnh nhỏ. Điện thoại dọc: bóng lúc trưa rất ngắn, phải nhìn miếng vàng và con số
 - [x] Đoàn lạc đà đứng yên (giờ cử động nhẹ đầu, đuôi). Mặt đĩa ghi "≈ 62,5" ở 4.000 stadion (đã bỏ dấu "≈")
-- [ ] Điện thoại xoay ngang: phải cuộn mới thấy đủ ba câu trả lời; hai nhãn dưới thanh "Mặt trời giữa trưa" dính vào nhau (tiếng Việt)
+- [x] Điện thoại xoay ngang: phải cuộn mới thấy đủ ba câu trả lời; hai nhãn dưới thanh "Mặt trời giữa trưa" dính vào nhau
 
 ### 5.2 Newton và lăng kính
 - [ ] Phép tính: khúc xạ theo định luật Snell, chiết suất đổi theo màu, phản xạ toàn phần. Test góc lệch nhỏ nhất

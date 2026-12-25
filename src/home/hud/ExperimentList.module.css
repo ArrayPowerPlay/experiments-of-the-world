@@ -1,0 +1,173 @@
+/* Chronological paper list of all experiments: either an overlay sheet or the full page without WebGL. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: flex-end;
+  padding: max(0.875rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+    max(0.875rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  background: rgb(43 27 16 / 45%);
+  pointer-events: auto;
+}
+
+.drawer {
+  display: flex;
+  flex-direction: column;
+  width: min(28rem, 100%);
+  max-height: 100%;
+  padding: 1.25rem 1.25rem 1.5rem;
+  overflow-y: auto;
+  color: var(--ink);
+  background: var(--paper-grain), linear-gradient(var(--paper-light), var(--paper));
+  border-radius: 6px;
+  box-shadow: var(--shadow-lifted);
+}
+
+.drawerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.heading {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.close {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 0.875rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: rgb(87 60 38 / 12%);
+  border: 1.5px solid rgb(87 60 38 / 38%);
+  border-radius: 5px;
+}
+
+.close:hover {
+  background: rgb(87 60 38 / 20%);
+}
+
+.intro {
+  margin: 0.5rem 0 1rem;
+  color: var(--ink-soft);
+  font-size: 0.975rem;
+}
+
+.standalone {
+  position: relative;
+  height: 100dvh;
+  padding: 5.5rem max(1rem, env(safe-area-inset-right)) 2rem max(1rem, env(safe-area-inset-left));
+  overflow-y: auto;
+  background: var(--paper-grain), var(--haze);
+}
+
+.standaloneCard {
+  width: min(46rem, 100%);
+  margin: 0 auto;
+  padding: 1.5rem;
+  color: var(--ink);
+  background: var(--paper-grain), linear-gradient(var(--paper-light), var(--paper));
+  border-radius: 6px;
+  box-shadow: var(--shadow-lifted);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  margin: 0;
+}
+
+.link,
+.covered {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 5px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.link {
+  background: rgb(255 248 228 / 65%);
+  border: 1.5px solid rgb(31 95 85 / 35%);
+  box-shadow: 0 1px 2px rgb(43 27 16 / 12%);
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.link:hover {
+  background: rgb(255 250 235 / 95%);
+  border-color: var(--copper);
+  transform: translateX(2px);
+}
+
+.covered {
+  background: rgb(87 60 38 / 8%);
+  border: 1.5px dashed rgb(87 60 38 / 38%);
+  color: var(--ink-soft);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.when {
+  font: 700 0.875rem/1.2 var(--font-engraved);
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0.03em;
+  color: var(--ink-soft);
+}
+
+.badgeReady {
+  padding: 0.1rem 0.5rem;
+  font: 700 0.75rem/1.3 var(--font-engraved);
+  color: var(--on-copper);
+  background: var(--copper);
+  border-radius: 999px;
+}
+
+.badgeWaiting {
+  padding: 0.1rem 0.5rem;
+  font: 700 0.75rem/1.3 var(--font-engraved);
+  color: var(--ink-soft);
+  border: 1px solid rgb(87 60 38 / 45%);
+  border-radius: 999px;
+}
+
+.title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.question {
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  color: var(--ink-soft);
+}
+
+@media (width < 700px) {
+  .standalone {
+    padding-top: 7.5rem;
+  }
+
+  .standaloneCard {
+    padding: 1.125rem;
+  }
+}

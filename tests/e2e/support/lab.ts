@@ -21,8 +21,8 @@ export function collectProblems(page: Page): string[] {
   return problems;
 }
 
-/** Opens the experiment in English and waits for the canvas. */
-export async function openLab(page: Page, path = './') {
+/** Opens the Galileo experiment and waits for the canvas. */
+export async function openLab(page: Page, path = './#/galileo') {
   await page.goto(path);
   await expect(page.locator('canvas')).toBeVisible({ timeout: 60_000 });
 }

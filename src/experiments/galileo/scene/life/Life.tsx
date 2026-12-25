@@ -3,8 +3,8 @@
  * It runs on real time, not lab time, so it also moves while the experiment is paused or in slow motion.
  * Visitors who prefer reduced motion get a gentle sway and no birds.
  */
-import { useFrame } from '@react-three/fiber';
-import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useLayoutEffect, useMemo, useSyncExternalStore } from 'react';
 import { Group } from 'three';
 import { createBirds } from './birds';
 import { createClouds } from './clouds';
@@ -58,11 +58,27 @@ class LivingDiorama {
   }
 }
 
-/** Clouds, grass, trees, sun dust and birds. `atSeconds` freezes one moment, for repeatable pictures. */
-export function Life({ atSeconds }: { atSeconds?: number }) {
-  const living = useMemo(() => new LivingDiorama(), []);
-  const reducedMotion = useSyncExternalStore(subscribeReducedMotion, () => window.matchMedia(REDUCED_MOTION).matches);
-  useEffect(() => () => living.dispose(), [living]);
+/** Per-frame driver mounted only while the diorama is live. */
+function LifeRunner({
+  living, reducedMotion, atSeconds,
+}: { living: LivingDiorama; reducedMotion: boolean; atSeconds?: number }) {
   useFrame(({ camera }, delta) => living.update(delta, camera, reducedMotion, atSeconds));
-  return <primitive object={living.group} />;
+  return null;
+}
+
+/** Clouds, grass, trees, sun dust and birds. `atSeconds` freezes one moment; `live=false` stops per-frame work. */
+export function Life({ atSeconds, live = true }: { atSeconds?: number; live?: boolean }) {
+  const living = useMemo(() => new LivingDiorama(), []);
+  const camera = useThree((state) => state.camera);
+  const reducedMotion = useSyncExternalStore(subscribeReducedMotion, () => window.matchMedia(REDUCED_MOTION).matches);
+  useLayoutEffect(() => {
+    living.update(0, camera, reducedMotion, atSeconds);
+  }, [living, camera, reducedMotion, atSeconds]);
+  useEffect(() => () => living.dispose(), [living]);
+  return (
+    <>
+      <primitive object={living.group} />
+      {live && <LifeRunner living={living} reducedMotion={reducedMotion} atSeconds={atSeconds} />}
+    </>
+  );
 }

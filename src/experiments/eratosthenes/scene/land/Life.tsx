@@ -2,8 +2,8 @@
  * Everything that is just alive: Nile, boat, palms, reeds, dust and kites, all in one wind. Real time, so it goes on while nothing is
  * moved; never in the lane of the shadows. Visitors who prefer reduced motion get a quarter of the sway, slow water and no birds.
  */
-import { useFrame } from '@react-three/fiber';
-import { useEffect, useMemo } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useLayoutEffect, useMemo } from 'react';
 import { Group } from 'three';
 import type { LifeFrame, LifePart } from '../../../../scene/life/lifePart';
 import { applyWind, createWindPhases, windPhasesAt } from '../../../../scene/life/wind';
@@ -55,10 +55,24 @@ class LivingLand {
   }
 }
 
-/** Nile, boat, plants, dust and kites. `atSeconds` freezes one moment, for repeatable pictures. */
-export function Life({ atSeconds }: { atSeconds?: number }) {
-  const living = useMemo(() => new LivingLand(), []);
-  useEffect(() => () => living.dispose(), [living]);
+/** Per-frame driver mounted only while the land is live. */
+function LifeRunner({ living, atSeconds }: { living: LivingLand; atSeconds?: number }) {
   useFrame(({ camera }, delta) => living.update(delta, camera, prefersCalm(), atSeconds));
-  return <primitive object={living.group} dispose={null} />;
+  return null;
+}
+
+/** Nile, boat, plants, dust and kites. `atSeconds` freezes one moment; `live=false` stops per-frame work. */
+export function Life({ atSeconds, live = true }: { atSeconds?: number; live?: boolean }) {
+  const living = useMemo(() => new LivingLand(), []);
+  const camera = useThree((state) => state.camera);
+  useLayoutEffect(() => {
+    living.update(0, camera, prefersCalm(), atSeconds);
+  }, [living, camera, atSeconds]);
+  useEffect(() => () => living.dispose(), [living]);
+  return (
+    <>
+      <primitive object={living.group} dispose={null} />
+      {live && <LifeRunner living={living} atSeconds={atSeconds} />}
+    </>
+  );
 }

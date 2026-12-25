@@ -1,0 +1,152 @@
+/* Home page layout: 3D table fills the screen, brass plaque and buttons float at top, tag and timeline sit at bottom. */
+.page {
+  position: relative;
+  height: 100dvh;
+  overflow: clip;
+  background: var(--haze);
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+
+.header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: max(0.875rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 0
+    max(1rem, env(safe-area-inset-left));
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.header :is(button, a) {
+  pointer-events: auto;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+/* Engraved brass site plaque, matching ExperimentPage. */
+.plaque {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0.25rem 1.75rem 0.375rem;
+  font: 700 1.25rem/1.1 var(--font-engraved);
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 0 rgb(255 240 200 / 55%);
+  background:
+    radial-gradient(circle at 0.8rem 50%, var(--brass-dark) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at calc(100% - 0.8rem) 50%, var(--brass-dark) 0 2.5px, transparent 3.5px),
+    linear-gradient(170deg, var(--brass-light), var(--brass));
+  border-radius: 4px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 244 214 / 70%),
+    inset 0 -1px 0 rgb(80 52 14 / 50%),
+    var(--shadow-resting);
+}
+
+/* Paper button to open the keyboard-accessible chronological list. */
+.listButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--paper-grain), var(--paper);
+  border: 0;
+  border-radius: 3px;
+  box-shadow: var(--shadow-resting);
+}
+
+.listButton:hover {
+  background: var(--paper-grain), var(--paper-light);
+}
+
+.bottom {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0 max(1.5rem, env(safe-area-inset-right)) max(0.875rem, env(safe-area-inset-bottom))
+    max(1.5rem, env(safe-area-inset-left));
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+/* While the camera flies into a diorama, the HUD fades out and stops intercepting clicks. */
+.fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fading :is(button, a) {
+  pointer-events: none;
+}
+
+@media (width < 700px) {
+  .header {
+    flex-direction: column;
+    align-items: stretch;
+    row-gap: 0.5rem;
+  }
+
+  .headerActions {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .plaque {
+    justify-content: center;
+    flex-shrink: 1;
+    max-width: 100%;
+    padding-inline: 1.5rem;
+    font-size: 1.0625rem;
+    text-wrap: balance;
+  }
+
+  .bottom {
+    gap: 0.5rem;
+    padding-inline: max(0.75rem, env(safe-area-inset-left));
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+}
+
+@media (width >= 700px) and (height <= 500px) {
+  .header {
+    padding-top: max(0.625rem, env(safe-area-inset-top));
+  }
+
+  .bottom {
+    gap: 0.375rem;
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header,
+  .bottom {
+    transition-duration: 0.12s;
+  }
+}

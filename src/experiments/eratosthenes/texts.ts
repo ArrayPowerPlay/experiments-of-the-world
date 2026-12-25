@@ -14,7 +14,6 @@ export const ERA_TEXTS = {
   sun: { en: 'Midday sun', vi: 'Mặt trời giữa trưa' },
   sunWinter: { en: 'towards winter', vi: 'về phía mùa đông' },
   sunMidsummer: { en: 'midsummer', vi: 'giữa mùa hè' },
-  cityHint: { en: 'What if Alexandria were farther away?', vi: 'Nếu Alexandria ở xa hơn thì sao?' },
   spokenShadow: { en: 'shadow in Alexandria {angle}', vi: 'bóng ở Alexandria {angle}' },
   handsGroup: { en: 'Move things in the scene', vi: 'Di chuyển đồ vật trong cảnh' },
   distance: { en: 'Distance between the cities', vi: 'Khoảng cách hai thành phố' },

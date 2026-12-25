@@ -24,7 +24,7 @@ const HOIST_ROPE_RADIUS = 0.024;
 const HOIST_EYE_Y = 0.46;
 
 /** Mast, carriage with beam, hoist and counterweight as Three.js objects with one update per frame. */
-class RigMachine {
+export class RigMachine {
   readonly group = new Group();
   private readonly carriage = new Group();
   private readonly weight = new Group();
@@ -104,12 +104,14 @@ class RigMachine {
     }
   }
 
-  /** Moves everything to the beam height of this frame. */
-  update(): void {
-    const { beamY, beamTilt, glow } = rigView;
+  /** Moves everything to the beam height of this frame (defaults to `rigView`). */
+  update(pose?: { beamY: number; beamTilt: number; glowBeam: number }): void {
+    const beamY = pose?.beamY ?? rigView.beamY;
+    const beamTilt = pose?.beamTilt ?? rigView.beamTilt;
+    const glowBeam = pose?.glowBeam ?? rigView.glow.beam;
     this.carriage.position.set(MAST.x, beamY, MAST.z);
     this.carriage.rotation.z = beamTilt;
-    this.materials.movingWood.emissiveIntensity = 0.42 * glow.beam;
+    this.materials.movingWood.emissiveIntensity = 0.42 * glowBeam;
     const weightY = WEIGHT_SUM_Y - beamY;
     this.weight.position.set(HOIST.weight.x, weightY, HOIST.weight.z);
     const eyeY = beamY + HOIST_EYE_Y;

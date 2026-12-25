@@ -4,6 +4,7 @@
  */
 import { Canvas, useFrame, useThree, type RootState } from '@react-three/fiber';
 import { Suspense, useEffect, useSyncExternalStore, type ReactNode } from 'react';
+import { reportSceneFrame } from '../page/handover';
 import { TONE } from '../scene/look';
 import { countFrame } from './testHandle';
 
@@ -29,9 +30,10 @@ export interface LabCanvasProps extends LabClockProps {
 function LabClock({ advance, afterTick, installHandle }: LabClockProps) {
   const get = useThree((state) => state.get);
   useEffect(() => installHandle(get), [get, installHandle]);
-  useFrame((_, delta) => {
+  useFrame(({ gl }, delta) => {
     if (!countFrame()) advance(delta);
     afterTick?.(delta);
+    reportSceneFrame(gl.domElement);
   }, CLOCK_PRIORITY);
   return null;
 }

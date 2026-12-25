@@ -283,6 +283,9 @@ test('guess, drag to noon, explain, change distance to 3,000, Dig deeper, Vietna
   await expect(article).toContainText('3,000');
   await expect(article).toContainText('4.3°');
   await expect(article).toContainText('83.3');
+  // A new distance is counted from the beginning. Then two of the three challenges carry the stamp.
+  await skipLabTime(page, 5.2);
+  await expect(article.locator('li[data-done="true"]')).toHaveCount(2);
 
   // 5. Open "Dig deeper".
   const deep = article.locator('details');
@@ -404,6 +407,7 @@ test('full visitor journey: noon, 250,000, flat Earth, third city, Vietnamese, a
   await bar(page).getByRole('button', { name: ERA_TEXTS.addThird.en }).click();
   await expect.poll(async () => readEra(page)).toMatchObject({ third: 1, sunAngleDeg: 0 });
   await expect(story(page)).toContainText('Flat Earth says 32.3°. The real shadow is 36.0°.');
+  await expect(story(page).locator('li[data-challenge="flat"]')).toHaveAttribute('data-done', 'true');
 
   // 5. Switch to Vietnamese and check localized decimals and prompt.
   await page.getByRole('button', { name: 'Tiếng Việt' }).click();

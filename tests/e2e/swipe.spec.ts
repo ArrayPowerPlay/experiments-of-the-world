@@ -40,7 +40,7 @@ test('one swipe across both ropes drops both objects at once, and they land when
 test('the test handle exists only when the address asks for it', async ({ page }) => {
   await openLabWithHandle(page);
   expect(await hasHandle(page)).toBe(true);
-  await openLab(page, './');
+  await openLab(page, './#/galileo');
   await skipStory(page);
   // Proof that the scene is running, so the handle would be there by now: the clock moves a falling object.
   await tools(page).cut.click();

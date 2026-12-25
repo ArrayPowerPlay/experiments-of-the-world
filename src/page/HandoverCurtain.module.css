@@ -1,0 +1,15 @@
+/* Holds the previous scene picture over the incoming canvas and fades it out smoothly. Never catches clicks. */
+.curtain {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.45s ease-out;
+}
+
+.fading {
+  opacity: 0;
+}

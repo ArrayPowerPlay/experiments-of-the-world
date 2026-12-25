@@ -27,7 +27,7 @@ void main() {
   float beam = smoothstep(-0.25, 0.9, sin(across.x * 1.7 + 0.5) + 0.4 * sin(across.z * 2.1 + uTime * 0.07));
   vGlow = wall.x * wall.y * wall.z * beam * (0.65 + 0.35 * sin(uTime * (0.7 + aSeed.w) + aSeed.x * 60.0));
   vCorner = position.xy;
-  vec4 eye = viewMatrix * vec4(place, 1.0);
+  vec4 eye = modelViewMatrix * vec4(place, 1.0);
   vGlow *= smoothstep(3.0, 8.0, -eye.z);
   eye.xy += position.xy * (0.014 + 0.020 * aSeed.w * aSeed.w);
   gl_Position = projectionMatrix * eye;
