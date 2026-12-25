@@ -3,6 +3,7 @@ import { lazy } from 'react';
 import { useI18n } from '../../i18n';
 import { ExperimentPage } from '../../page/ExperimentPage';
 import { EarthSwitch } from './hud/EarthSwitch';
+import { storyState } from './state/storyState';
 import { EraStory } from './story/EraStory';
 import { ERA_TEXTS } from './texts';
 
@@ -14,6 +15,13 @@ const Tools = lazy(() => import('./hud/Tools').then((module) => ({ default: modu
 export function EratosthenesPage() {
   const { pick } = useI18n();
   return (
-    <ExperimentPage title={pick(ERA_TEXTS.title)} scene={<EratosthenesScene />} tools={<Tools />} headerExtra={<EarthSwitch />} story={<EraStory />} />
+    <ExperimentPage
+      title={pick(ERA_TEXTS.title)}
+      scene={<EratosthenesScene />}
+      tools={<Tools />}
+      headerExtra={<EarthSwitch />}
+      story={<EraStory />}
+      onHasScene={storyState.setHasScene}
+    />
   );
 }

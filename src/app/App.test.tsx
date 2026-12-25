@@ -35,7 +35,8 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { level: 1 }, LAZY)).toHaveTextContent('Eratosthenes measures the Earth');
     expect(document.title).toContain('Eratosthenes measures the Earth');
     expect(screen.getByRole('alert')).toHaveTextContent(en['site.noWebGL.title']);
-    await userEvent.click(screen.getByRole('link'));
+    await userEvent.click(screen.getByRole('button', { name: `2. ${en['lesson.do.title']}` }));
+    await userEvent.click(screen.getByRole('link', { name: 'To Galileo and the falling objects' }));
     expect(await screen.findByRole('heading', { level: 1 }, LAZY)).toHaveTextContent(en['galileo.title']);
   }, 2 * LAZY.timeout);
 });

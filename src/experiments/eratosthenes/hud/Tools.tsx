@@ -10,7 +10,7 @@ import { useI18n } from '../../../i18n';
 import { useStoryLayout } from '../../../story/useStoryLayout';
 import { SUN_RANGE } from '../layout';
 import { eraStore, useEra } from '../state/labStore';
-import { useStoryState } from '../state/storyState';
+import { storyState, useStoryState } from '../state/storyState';
 import { ERA_TEXTS } from '../texts';
 import { AngleLabels } from './AngleLabels';
 import { CityTag } from './CityTag';
@@ -75,7 +75,7 @@ export function Tools() {
           <button type="button" className={styles.thirdBtn} aria-pressed={third} onClick={() => eraStore.setThird(!third)}>
             {pick(third ? ERA_TEXTS.removeThird : ERA_TEXTS.addThird)}
           </button>
-          <button type="button" className={styles.reset} onClick={eraStore.reset} aria-label={pick(ERA_TEXTS.reset)}>
+          <button type="button" className={styles.reset} onClick={storyState.startOver} aria-label={pick(ERA_TEXTS.reset)}>
             <StartOverIcon /><span>{pick(ERA_TEXTS.reset)}</span>
           </button>
         </div>

@@ -4,9 +4,11 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { DISTANCE_RANGE, SUN_RANGE, placeOnEarth, sunPlace } from '../../src/experiments/eratosthenes/layout';
+import { STORY_TEXTS } from '../../src/experiments/eratosthenes/story/texts';
 import { ERA_TEXTS } from '../../src/experiments/eratosthenes/texts';
 import { en } from '../../src/i18n/en';
-import { cityOnPage, onPage, openEra, Pointer, readEra, skipLabTime, sunOnPage, waitForStillCamera, type EraWindow } from './support/era';
+import { vi } from '../../src/i18n/vi';
+import { cityOnPage, ensureStoryOpen, foldSheet, onPage, openEra, Pointer, readEra, skipLabTime, storyFrame, sunOnPage, waitForStillCamera, type EraWindow } from './support/era';
 import { collectProblems, type Point } from './support/lab';
 
 // Software drawing: a visit costs up to a minute, and the longest of these tests need two minutes even when nothing goes wrong.
@@ -214,8 +216,165 @@ test('without WebGL the story can still be read', async ({ page }) => {
   await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
   await page.goto('./#/eratosthenes');
   await expect(page.getByRole('alert')).toContainText(en['site.noWebGL.title']);
-  await expect(story(page)).toContainText(ERA_TEXTS.scale.en);
   await expect(bar(page)).toHaveCount(0);
+
+  // Step 2 ("Do it yourself") says why the sun cannot be dragged, and still leads to the other lesson.
+  await ensureStoryOpen(page);
+  await page.getByRole('button', { name: new RegExp(`^2\\. ${en['lesson.do.title']}`) }).click();
+  await expect(story(page)).toContainText(STORY_TEXTS.noScene.en);
+  await expect(page.getByRole('link', { name: STORY_TEXTS.toGalileo.en })).toBeVisible();
+
+  // Returning to step 1 and making a guess opens the explanation using 5,000 stadia.
+  await page.getByRole('button', { name: new RegExp(`^1\\. ${en['lesson.guess.title']}`) }).click();
+  await page.getByRole('button', { name: /^The whole way round/ }).click();
+  await expect(page.getByRole('heading', { name: en['lesson.explain.title'] })).toBeVisible();
+  const article = story(page).getByRole('article');
+  await expect(article).toContainText('5,000');
+  await expect(article).toContainText('7.2°');
+  await expect(article).toContainText('50');
+  await expect(article).toContainText('250,000');
+});
+
+test('guess, drag to noon, explain, change distance to 3,000, Dig deeper, Vietnamese, and start over', async ({ page, hasTouch }) => {
+  const problems = collectProblems(page);
+  await openEra(page, { skip: false });
+  const { region, toggle } = storyFrame(page);
+  const isSheet = (await region.getAttribute('data-layout')) === 'sheet';
+
+  // 1. Visitor starts on step 1 and guesses "The whole way round".
+  await expect(region).toContainText('To find the distance all the way round the Earth');
+  await page.getByRole('button', { name: /^The whole way round/ }).click();
+  if (isSheet) {
+    await expect(region).toHaveAttribute('data-open', 'false');
+    await waitForStillCamera(page);
+  }
+
+  // 2. Drag the sun to noon and finish the 5 s count.
+  const hand = new Pointer(page, hasTouch);
+  await hand.down(await sunOnPage(page));
+  await hand.move(await sunAt(page, 0));
+  await expect.poll(async () => (await readEra(page)).drawnSun).toBeCloseTo(0, 0);
+  await hand.up();
+  await expect.poll(async () => (await readEra(page)).sunAngleDeg).toBe(0);
+  await skipLabTime(page, 5.2);
+
+  // On phones the sheet must stay folded after success until the visitor opens it.
+  if (isSheet) {
+    await expect(region).toHaveAttribute('data-open', 'false');
+    await expect(toggle).toContainText('5,000 × 50 = 250,000 stadia around the Earth');
+    await toggle.click();
+    await expect(region).toHaveAttribute('data-open', 'true');
+  }
+
+  // 3. Explanation shows the visitor's own distance (5,000) and angle (7.2°).
+  await expect(page.getByRole('heading', { name: en['lesson.explain.title'] })).toBeVisible();
+  const article = region.getByRole('article');
+  await expect(article).toContainText('You guessed the whole way round');
+  await expect(article).toContainText('5,000');
+  await expect(article).toContainText('7.2°');
+  await expect(article).toContainText('50');
+  await expect(article).toContainText('250,000');
+
+  // 4. Change the distance to 3,000 stadia with the slider and check live numbers (4.3°, 83.3).
+  if (isSheet) await foldSheet(page);
+  await bar(page).getByRole('slider', { name: ERA_TEXTS.distance.en }).fill('3000');
+  await expect.poll(async () => (await readEra(page)).distanceStadia).toBe(3000);
+  await ensureStoryOpen(page);
+  await expect(article).toContainText('3,000');
+  await expect(article).toContainText('4.3°');
+  await expect(article).toContainText('83.3');
+
+  // 5. Open "Dig deeper".
+  const deep = article.locator('details');
+  await expect(deep).not.toHaveAttribute('open', '');
+  await deep.locator('summary', { hasText: en['lesson.deep.title'] }).click();
+  await expect(deep).toHaveAttribute('open', '');
+  await expect(deep).toContainText(en['lesson.deep.example']);
+  await expect(deep).toContainText(en['lesson.deep.simplified']);
+
+  // 6. Switch to Vietnamese and verify localized explanation numbers for 3,000 stadia.
+  await page.getByRole('button', { name: 'Tiếng Việt' }).click();
+  await expect(page.getByRole('heading', { name: vi['lesson.explain.title'] })).toBeVisible();
+  await expect(article).toContainText('3.000');
+  await expect(article).toContainText('4,3°');
+  await expect(article).toContainText('83,3');
+  await expect(article).toContainText('250.000');
+
+  // 7. Start over clears the guess and resets the experiment.
+  if (isSheet) await foldSheet(page);
+  await page.getByRole('button', { name: ERA_TEXTS.reset.vi }).click();
+  await expect.poll(async () => readEra(page)).toMatchObject({
+    sunAngleDeg: SUN_RANGE.start,
+    drawnSun: SUN_RANGE.start,
+    distanceStadia: DISTANCE_RANGE.start,
+    countFromS: null,
+    rise: 0,
+  });
+  await ensureStoryOpen(page);
+  await expect(page.getByRole('heading', { name: vi['lesson.guess.title'] })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Cả vòng/ })).toHaveAttribute('aria-pressed', 'false');
+  expect(problems).toEqual([]);
+});
+
+test('keyboard only from guess to noon to explanation', async ({ page }) => {
+  await openEra(page, { skip: false });
+  const { region, toggle } = storyFrame(page);
+  const isSheet = (await region.getAttribute('data-layout')) === 'sheet';
+
+  // Choose the guess with Enter.
+  const wholeWay = page.getByRole('button', { name: /^The whole way round/ });
+  await wholeWay.focus();
+  await expect(wholeWay).toBeFocused();
+  await page.keyboard.press('Enter');
+
+  if (isSheet) {
+    await expect(region).toHaveAttribute('data-open', 'false');
+  }
+
+  // Move the sun to noon using the keyboard slider.
+  const sun = page.getByRole('group', { name: ERA_TEXTS.handsGroup.en }).getByRole('slider', { name: ERA_TEXTS.sun.en });
+  await sun.focus();
+  await expect(sun).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(sun).toHaveValue('10');
+  await page.keyboard.press('PageDown');
+  await page.keyboard.press('PageDown');
+  await expect.poll(async () => (await readEra(page)).sunAngleDeg).toBe(0);
+  await skipLabTime(page, 5.2);
+
+  // On phones open the folded sheet with Enter.
+  if (isSheet) {
+    await expect(region).toHaveAttribute('data-open', 'false');
+    await toggle.focus();
+    await expect(toggle).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(region).toHaveAttribute('data-open', 'true');
+  }
+
+  await expect(page.getByRole('heading', { name: en['lesson.explain.title'] })).toBeVisible();
+  const article = region.getByRole('article');
+  await expect(article).toContainText('5,000');
+  await expect(article).toContainText('7.2°');
+});
+
+test('true story and last step show source links', async ({ page }) => {
+  await openEra(page, { skip: false });
+  const { region } = storyFrame(page);
+  await ensureStoryOpen(page);
+
+  // Step 4: The true story.
+  await page.getByRole('button', { name: new RegExp(`^4\\. ${en['lesson.story.title']}`) }).click();
+  await expect(page.getByRole('heading', { name: en['lesson.story.title'] })).toBeVisible();
+  const storyLinks = region.locator('a[href^="https://"]');
+  await expect(storyLinks.first()).toBeVisible();
+  await expect(region.getByRole('heading', { name: en['lesson.sources'] })).toBeVisible();
+
+  // Step 5: How it changed the world.
+  await page.getByRole('button', { name: new RegExp(`^5\\. ${en['lesson.change.title']}`) }).click();
+  await expect(page.getByRole('heading', { name: en['lesson.change.title'] })).toBeVisible();
+  const changeLinks = region.locator('a[href^="https://"]');
+  await expect(changeLinks.first()).toBeVisible();
+  await expect(region.getByRole('heading', { name: en['lesson.sources'] })).toBeVisible();
 });
 
 test('full visitor journey: noon, 250,000, flat Earth, third city, Vietnamese, and start over', async ({ page, hasTouch }) => {

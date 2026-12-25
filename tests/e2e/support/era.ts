@@ -3,7 +3,8 @@ import { expect, type CDPSession, type Page } from '@playwright/test';
 import type { RootState } from '@react-three/fiber';
 import type { Hands, SceneView } from '../../../src/experiments/eratosthenes/scene/hands/hands';
 import type { EraStore } from '../../../src/experiments/eratosthenes/state/labStore';
-import { en } from '../../../src/i18n/en';
+import { STORY_TEXTS } from '../../../src/experiments/eratosthenes/story/texts';
+import { STORY_STRIP_PX } from '../../../src/story/metrics';
 import type { Point } from './lab';
 
 /** The part of `window.__lab` used by these tests (see scene/testHandle.ts of the experiment). */
@@ -24,17 +25,57 @@ export interface EraWindow {
   __lab: EraHandle;
 }
 
-/** Folds the story away where it lies over the tools (narrow and low windows). */
-async function foldSheet(page: Page) {
-  const story = page.getByRole('region', { name: en['story.label'] });
-  if ((await story.getAttribute('data-layout')) !== 'sheet' || (await story.getAttribute('data-open')) !== 'true') return;
-  await story.locator('button[aria-expanded]').click();
+/** The story region and its fold/open strip toggle button, found independently of the active language. */
+export function storyFrame(page: Page) {
+  const region = page.locator('section[data-layout]');
+  return {
+    region,
+    toggle: region.locator('button[aria-expanded]'),
+  };
 }
 
-/** Opens the page with the test handle and waits until the start view stands still. */
-export async function openEra(page: Page, { fold = true }: { fold?: boolean } = {}) {
+/** Folds the story away where it lies over the tools (narrow and low windows). */
+export async function foldSheet(page: Page) {
+  const { region, toggle } = storyFrame(page);
+  if ((await region.getAttribute('data-layout')) !== 'sheet' || (await region.getAttribute('data-open')) !== 'true') return;
+  await toggle.click();
+  await expect(region).toHaveAttribute('data-open', 'false');
+}
+
+/** Opens the story panel or sheet if it is currently folded. */
+export async function ensureStoryOpen(page: Page) {
+  const { region, toggle } = storyFrame(page);
+  if ((await region.getAttribute('data-open')) === 'false') {
+    await toggle.click();
+    await expect(region).toHaveAttribute('data-open', 'true');
+  }
+}
+
+/** Presses the real Skip button on the story guess step when it is visible, so the test starts on the "do" step. */
+export async function skipGuess(page: Page) {
+  const skip = page.getByRole('button', { name: STORY_TEXTS.skip.en });
+  if (await skip.isVisible()) {
+    await skip.click();
+    await expect(skip).toBeHidden();
+    const { region } = storyFrame(page);
+    if ((await region.getAttribute('data-layout')) === 'sheet') {
+      await expect(region).toHaveAttribute('data-open', 'false');
+      await expect
+        .poll(async () => {
+          const box = await region.boundingBox();
+          const viewport = page.viewportSize();
+          return box && viewport ? viewport.height - box.y : 0;
+        })
+        .toBeLessThanOrEqual(STORY_STRIP_PX + 2);
+    }
+  }
+}
+
+/** Opens the page with the test handle, optionally skips the guess step, and waits until the start view stands still. */
+export async function openEra(page: Page, { skip = true, fold = skip }: { skip?: boolean; fold?: boolean } = {}) {
   await page.goto('./?e2e#/eratosthenes');
   await page.waitForFunction(() => ((window as Partial<EraWindow>).__lab?.frames() ?? 0) > 3, null, { timeout: 60_000 });
+  if (skip) await skipGuess(page);
   if (fold) await foldSheet(page);
   await waitForStillCamera(page);
 }
