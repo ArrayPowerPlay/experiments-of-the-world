@@ -13,19 +13,18 @@ import { OBJECTS, momentAt } from '../../physics';
 import { labStore, useLab } from '../../state/labStore';
 import type { BodyState, LabState, World } from '../../types';
 import { ObjectModel } from '../objects/ObjectModel';
+import { objectParts } from '../objects/library';
 import { bodyPose, type BodyPose } from '../rig/pose';
 import { STEP_S, copyStride, countPassed, planTicks, sameDrop, tickCapacity } from './afterImages';
+import { copyDepth, copyOpacity, createEnhancedCopyMaterial, hasEnhancedCopy } from './copyLook';
 import { pushBehind } from './copyPlace';
 import type { ShownDrop } from './useShownDrop';
 
-/** Opacity of the copies, of the thread under each copy, and of the thread between the lanes. */
-const COPY_OPACITY = 0.46;
+/** Opacity of the thread under each copy, and of the thread between the lanes. */
 const MARK_OPACITY = 0.75;
 const LINK_OPACITY = 0.3;
 /** Thickness of the threads, scene units. */
 const THREAD = 0.014;
-/** Copies are drawn this many radii farther away, so the live object always passes cleanly in front of them. */
-const COPY_DEPTH = 1.6;
 
 const threadGeometry = new BoxGeometry(1, 1, 1);
 const helper = new Object3D();
@@ -88,6 +87,14 @@ export function LaneAfterImages({ shown }: { shown: ShownDrop }) {
   const world = useLab(selectWorld);
   const stride = copyStride(id, world);
   const capacity = tickCapacity(id, world);
+  const depth = copyDepth(id);
+  const enhanced = hasEnhancedCopy(id);
+  const enhancedPart = useMemo(() => (enhanced ? objectParts(id).ghost[0] ?? null : null), [enhanced, id]);
+  const enhancedMaterial = useMemo(
+    () => (enhanced && enhancedPart ? createEnhancedCopyMaterial(id, enhancedPart.look, copyOpacity(id, 1)) : null),
+    [enhanced, id, enhancedPart],
+  );
+  useEffect(() => () => enhancedMaterial?.dispose(), [enhancedMaterial]);
   const ticks = useMemo(() => (drop ? planTicks(drop, world) : []), [drop, world]);
   const copies = useRef<Group>(null);
   /** True places of the copies, by copy number. */
@@ -119,7 +126,7 @@ export function LaneAfterImages({ shown }: { shown: ShownDrop }) {
       const place = places.current[i];
       copy.visible = place !== undefined && i * stride < passed && (ticks[i * stride]?.hasCopy ?? false);
       if (!place || !copy.visible) return;
-      copy.scale.setScalar(pushBehind(copy.position.copy(place), camera.position, COPY_DEPTH * OBJECTS[id].displayRadius));
+      copy.scale.setScalar(pushBehind(copy.position.copy(place), camera.position, depth * OBJECTS[id].displayRadius));
     });
   });
 
@@ -129,7 +136,9 @@ export function LaneAfterImages({ shown }: { shown: ShownDrop }) {
       <group ref={copies}>
         {Array.from({ length: Math.ceil(capacity / stride) }, (_, i) => (
           <group key={`${id}-${i}`} visible={false}>
-            <ObjectModel id={id} ghost={COPY_OPACITY * visibility} />
+            {enhancedPart && enhancedMaterial
+              ? <mesh geometry={enhancedPart.geometry} material={enhancedMaterial} material-opacity={copyOpacity(id, visibility)} raycast={() => undefined} />
+              : <ObjectModel id={id} ghost={copyOpacity(id, visibility)} />}
           </group>
         ))}
       </group>
