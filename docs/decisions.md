@@ -80,3 +80,24 @@ Mỗi mục ghi quyết định và lý do. Mục mới thêm xuống cuối.
 ### Chứng minh Galileo không đổi
 - Chụp bản build trước và sau với đồng hồ của trang bị giữ lại rồi nhích từng bước đều nhau, sau đó so từng điểm ảnh. Hai lần chụp cùng một bản phải
   giống hệt thì phép so mới có nghĩa.
+
+## Phần chữ của bài Eratosthenes (2026-12-25)
+
+### Dùng chung thêm những gì
+- Từ hai bài trở lên mới tách: đoạn chữ có nguồn, "Đào sâu", công thức, khoảng trắng không ngắt và kiểu dáng chữ nằm ở `src/story/`.
+  Kho trạng thái và năm bước vẫn viết riêng cho từng bài, vì cách "làm xong" của mỗi bài khác nhau.
+- Chữ Hy Lạp trong công thức (α, ρ) được viết bằng chữ thường rồi làm nghiêng bằng CSS. Trình duyệt tự đổi chữ đơn trong MathML sang một ký tự
+  nghiêng đặc biệt mà nhiều máy không có hình, nên chữ bị trống. Bài Galileo cũng từng bị.
+
+### Bài học chạy ra sao
+- "Đo xong" là khi mặt trời đứng trên giếng và đĩa đã đếm hết vòng. Chỉ lần đầu mới tự sang phần giải thích, và không kéo người đang đọc bước 4, 5 đi.
+- Đổi lời đoán không làm lại cảnh, vì phép đo không phụ thuộc lời đoán.
+- Phần giải thích luôn tính với góc giữa trưa ở khoảng cách đang đặt, làm tròn tới 1 stadion, để số trong bài khớp với số trên đĩa.
+- Phần thay số trong "Đào sâu" dùng góc đủ chữ số (ví dụ 4,32°), để người bấm máy tính ra đúng con số trên trang.
+- Ba câu trả lời đứng thành ba hàng bằng nhau, không câu nào trông giống đáp án.
+- Máy không có WebGL: đoán xong đọc được ngay giải thích với 5.000 stadion, và vẫn có đường sang bài Galileo.
+
+### Bài thử trên máy rất chậm
+- Đồng hồ của trang chỉ thêm tối đa 0,1 giây mỗi khung hình. Ở tốc độ 0,1×, máy GitHub vẽ 2,8 giây một khung thì trong 30 giây vật mới rơi 4,9 cm,
+  thẻ độ cao vẫn ghi 40,0 m. Trang không sai, bài thử đòi hỏi quá nhanh.
+- Vì vậy bài thử tự đẩy đồng hồ của trang tới trước (`letTimePass`) thay vì chờ lâu hơn. Đã dựng lại máy 3,5 giây một khung: bài cũ hỏng đúng như vậy, bài mới đạt.

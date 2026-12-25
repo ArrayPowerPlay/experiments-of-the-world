@@ -8,14 +8,14 @@ Web: https://arraypowerplay.github.io/experiments-of-the-world/ · Repo: https:/
 **Góp ý của chủ dự án khi duyệt (2026-12-24):** "cái này có ý nghĩa gì nhỉ, chỉ là đồ vật rơi thôi mà".
 Bản hiện tại đẹp nhưng chưa cho người xem thấy điều bất ngờ. Phần làm ra ý nghĩa nằm ở mục 3: Đoán, so với Aristotle, giải thích.
 
-**Cập nhật 2026-12-24:** mục 3A và 5.0 xong. Bài Eratosthenes (5.1): **chủ dự án đã duyệt hình và thao tác**, đã lên web ở `#/eratosthenes`
-(chưa có nút dẫn tới từ bài Galileo).
+**Cập nhật 2026-12-25:** mục 3A và 5.0 xong. Bài Eratosthenes (5.1): hình và thao tác đã duyệt, **phần chữ đã làm xong, chờ chủ dự án đọc**.
+Phần làm ngày 2026-12-25 chưa commit. Bản push ngày 2026-12-24 chưa lên web vì một bài thử hỏng trên máy GitHub. Đã tìm ra nguyên nhân và sửa:
+máy GitHub vẽ 2,8 giây một khung hình nên vật chưa kịp rơi đủ để thẻ độ cao đổi số (xem cuối `docs/decisions.md`). Trang không có lỗi.
 
-**Phiên sau làm, theo thứ tự:**
-1. Đọc `.work/handoff/START.md` (trên máy này, phần Progress ở cuối), mở skill `diorama-animation` và `frontend-design`, đọc `docs/decisions.md`.
-2. Mục 5.1, phần chữ của bài Eratosthenes: danh sách việc nằm ngay ở mục đó. Xong thì dừng cho chủ dự án đọc.
+**Làm tiếp, theo thứ tự:**
+1. Chủ dự án đọc phần chữ của bài Eratosthenes, sửa theo góp ý.
+2. Xin phép commit và push (hỏi lại mỗi lần), rồi xem máy GitHub chạy đạt và web đã có `#/eratosthenes`.
 3. Hỏi chủ dự án các câu ở cuối mục 5.1, rồi mục 3B và mục 4 (trang chủ) chen vào lúc nào.
-4. Commit, push: hỏi lại mỗi lần. Lần cho phép ngày 2026-12-24 chỉ gồm bản có hình và thao tác của bài Eratosthenes.
 
 ## 0. Chốt với chủ dự án trước khi code
 - [x] Tên repo, 3D, song ngữ, tham gia trực tiếp, làm một bài trước
@@ -47,9 +47,9 @@ Mục tiêu là có thứ để chủ dự án xem sớm. Chưa làm trang chủ
 Còn yếu, không cản việc duyệt, sửa khi tiện:
 - [ ] Chưa đo độ mượt trên máy có card đồ hoạ thật và trên điện thoại thật
 - [ ] Mây chưa đổ bóng xuống cỏ. Nhìn thật gần thì cỏ mỏng, chim giống giấy gấp
-- [ ] Bóng mờ của lông vũ và bóng bàn hơi nhạt trên nền đá sáng
+- [x] Bóng mờ của lông vũ và bóng bàn hơi nhạt trên nền đá sáng (2026-12-25: đậm hơn, bốn vật kia giữ nguyên)
 - [ ] Chọn vật mới ngay khi vừa mở trang có thể khựng một nhịp
-- [ ] Điện thoại xoay ngang: dòng gợi ý che đỉnh tháp cho tới thao tác đầu tiên
+- [x] Điện thoại xoay ngang: dòng gợi ý che đỉnh tháp (hết từ mục 3A, lời nhắc đã chuyển sang bảng câu chuyện; xem lại ảnh 2026-12-25)
 
 ## 3. Hoàn thiện bài Galileo
 
@@ -136,17 +136,16 @@ cảnh và thử thách ở dưới là **(đề xuất)**, hỏi chủ dự án
 - [x] Kiểm tra: test nhỏ, E2E cả hai bài trên máy tính và điện thoại, xem ảnh Anh/Việt ở 1440px và 390px
 
 **Phiên sau: phần chữ** (hình và thao tác giữ nguyên)
-- [ ] Câu chữ hai ngôn ngữ đã soạn ở `.work/PLAN-5.1-STORY.md` (trên máy này), chủ dự án chưa đọc. Việc dở của agy lưu ở `.work/backup/era-story/`,
-  gồm các nguồn đã tìm thêm; mở đọc lại từng nguồn rồi mới ghi vào `docs/sources.md`
-- [ ] Chuyển phần dùng chung (`SourcedText`, `DigDeeper`, `Formula`, kiểu dữ liệu nội dung) từ `galileo/` sang `src/story/`. Bài Galileo không đổi gì
-- [ ] **Đoán:** muốn biết một vòng quanh Trái Đất dài bao nhiêu, phải đi đo bao nhiêu phần của vòng đó?
-  Cả vòng / một nửa rồi nhân đôi / một đoạn ngắn trong một nước là đủ. Có thể bỏ qua
-- [ ] **Giải thích:** dùng đúng khoảng cách và góc người xem vừa làm ra, ví dụ chiếc bánh tròn; trả lời thẳng "nhỡ Trái Đất phẳng, mặt trời ở gần thì sao?"
-- [ ] **Đào sâu:** C = D × 360° / α, vì sao hai góc bằng nhau, đổi ra kilômét là 39.000–46.000, chỗ đã đơn giản hoá.
-  Phải nói rõ: cọc thứ hai ở Syene là mình thêm; Trái Đất mô hình được cho sẵn 250.000 stadion nên cảnh cho thấy cách tính chứ không chứng minh
-- [ ] **Chuyện thật và Đổi thế giới ra sao**, mỗi đoạn kèm nguồn đã mở đọc. Không nói ông là người đầu tiên: Aristotle đã chép con số 400.000 stadion
-- [ ] E2E: đoán, kéo mặt trời, đọc giải thích có đúng số vừa làm ra với khoảng cách khác 5.000, hai ngôn ngữ, làm lại
-- [ ] Xem bằng mắt cả 5 bước, Anh/Việt, 1440px và 390px. **DỪNG** cho chủ dự án đọc
+- [x] Câu chữ hai ngôn ngữ, chín nguồn đã mở đọc và ghi vào `docs/sources.md`. **Chủ dự án chưa đọc**
+- [x] Chuyển phần dùng chung (đoạn chữ có nguồn, "Đào sâu", công thức) từ `galileo/` sang `src/story/`. Bài Galileo so ảnh trước và sau: không đổi
+- [x] **Đoán:** cả vòng / một nửa rồi nhân đôi / một đoạn ngắn trong một nước là đủ. Có thể bỏ qua
+- [x] **Giải thích:** dùng đúng khoảng cách và góc người xem vừa làm ra; trả lời thẳng "nhỡ Trái Đất phẳng, mặt trời ở gần thì sao?"
+- [x] **Đào sâu:** C = D × 360° / α, vì sao hai góc bằng nhau, đổi ra kilômét, chỗ đã đơn giản hoá
+- [x] **Chuyện thật và Đổi thế giới ra sao**, mỗi đoạn kèm nguồn. Không nói ông là người đầu tiên
+- [x] Sửa lỗi tìm thấy khi làm: chữ ρ trong công thức của bài Galileo bị trống (web đang đăng vẫn còn lỗi này)
+- [x] E2E: đoán, kéo mặt trời, đọc giải thích có đúng số vừa làm ra với khoảng cách khác 5.000, hai ngôn ngữ, làm lại
+- [x] Xem bằng mắt cả 5 bước, Anh/Việt, 1440px và 390px
+- [ ] **DỪNG**: chủ dự án đọc và duyệt phần chữ
 
 **Hỏi chủ dự án**
 - [ ] Thử thách (đề xuất): tìm lúc giếng không có bóng; đo ra chu vi gần đúng; thử với mặt đất phẳng xem vô lý ở đâu
@@ -154,7 +153,8 @@ cảnh và thử thách ở dưới là **(đề xuất)**, hỏi chủ dự án
 
 **Còn yếu, biết trước**
 - [ ] Điện thoại xoay ngang (844x390): cảnh nhỏ. Điện thoại dọc: bóng lúc trưa rất ngắn, phải nhìn miếng vàng và con số
-- [ ] Đoàn lạc đà đứng yên. Mặt đĩa ghi "≈ 62,5" ở 4.000 stadion dù số này đúng hẳn, nên bỏ dấu "≈"
+- [x] Đoàn lạc đà đứng yên (giờ cử động nhẹ đầu, đuôi). Mặt đĩa ghi "≈ 62,5" ở 4.000 stadion (đã bỏ dấu "≈")
+- [ ] Điện thoại xoay ngang: phải cuộn mới thấy đủ ba câu trả lời; hai nhãn dưới thanh "Mặt trời giữa trưa" dính vào nhau (tiếng Việt)
 
 ### 5.2 Newton và lăng kính
 - [ ] Phép tính: khúc xạ theo định luật Snell, chiết suất đổi theo màu, phản xạ toàn phần. Test góc lệch nhỏ nhất
