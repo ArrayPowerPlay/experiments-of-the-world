@@ -4,6 +4,7 @@ import { BACK_STAGE, DISTANCE_RANGE, FLAT_STAGE, SUN_RANGE, THIRD_STADIA, placeO
 import { countAt, readingsOf } from '../../state/readings';
 import { buildDisc } from './discShape';
 import { FULL_AFTER_S } from './EarthDisc';
+import { plateWords } from './countPlate';
 import { FLAT_STICK, flatAngleRad, flatSunX, flatX, createFlatShapes } from './flatShape';
 import { MAX_SLICES, POSE_SIZE, countShown, poseSlices } from './slices';
 import { createSliceGeometry } from './sliceMaterial';
@@ -57,6 +58,52 @@ describe('slices', () => {
 it('sends the gleam round exactly when the count is done', () => {
   expect(countAt(FULL_AFTER_S + 1e-6, 50).done).toBe(true);
   expect(countAt(FULL_AFTER_S - 0.01, 50).done).toBe(false);
+});
+
+describe('plateWords', () => {
+  const isSame = (a: number, b: number) => Math.abs(a - b) < 1e-6;
+  const makeFormat = (lang: 'en' | 'vi') => {
+    const tenth = (v: number) => (Math.round(v * 10) / 10 + 0).toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const whole = (v: number) => Math.round(v).toLocaleString(lang);
+    return {
+      whole,
+      slicesInSum: (value: number) => ({
+        slices: isSame(value, Math.round(value)) ? whole(value) : tenth(value),
+        equals: isSame(value * 10, Math.round(value * 10)) ? '=' : '≈',
+      }),
+    };
+  };
+
+  it('shows exact decimal 62.5 without ≈ at 4,000 stadia in English and Vietnamese', () => {
+    const en = plateWords(62.5, true, 4000, 250_000, makeFormat('en'), 'stadia');
+    expect(en).toEqual({ count: '62.5', stadia: '250,000', unit: 'stadia' });
+    const vi = plateWords(62.5, true, 4000, 250_000, makeFormat('vi'), 'stadion');
+    expect(vi).toEqual({ count: '62,5', stadia: '250.000', unit: 'stadion' });
+  });
+
+  it('shows whole 50 without ≈ at 5,000 stadia in both languages', () => {
+    const en = plateWords(50, true, 5000, 250_000, makeFormat('en'), 'stadia');
+    expect(en).toEqual({ count: '50', stadia: '250,000', unit: 'stadia' });
+    const vi = plateWords(50, true, 5000, 250_000, makeFormat('vi'), 'stadion');
+    expect(vi).toEqual({ count: '50', stadia: '250.000', unit: 'stadion' });
+  });
+
+  it('shows ≈ only when the shown number is genuinely rounded at 1 decimal', () => {
+    const en3 = plateWords(250 / 3, true, 3000, 250_000, makeFormat('en'), 'stadia');
+    expect(en3.count).toBe('≈ 83.3');
+    const vi3 = plateWords(250 / 3, true, 3000, 250_000, makeFormat('vi'), 'stadion');
+    expect(vi3.count).toBe('≈ 83,3');
+
+    const en7 = plateWords(250 / 7, true, 7000, 250_000, makeFormat('en'), 'stadia');
+    expect(en7.count).toBe('≈ 35.7');
+    const vi7 = plateWords(250 / 7, true, 7000, 250_000, makeFormat('vi'), 'stadion');
+    expect(vi7.count).toBe('≈ 35,7');
+  });
+
+  it('shows ? when empty and plain whole counts while counting', () => {
+    expect(plateWords(0, false, 4000, 250_000, makeFormat('en'), 'stadia')).toEqual({ count: '?', stadia: '', unit: '' });
+    expect(plateWords(12, false, 4000, 250_000, makeFormat('en'), 'stadia')).toEqual({ count: '12', stadia: '48,000', unit: 'stadia' });
+  });
 });
 
 describe('flat world', () => {

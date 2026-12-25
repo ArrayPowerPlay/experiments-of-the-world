@@ -4,6 +4,7 @@
  */
 import { CanvasTexture, SRGBColorSpace } from 'three';
 import { PALETTE } from '../../../../scene/look';
+import type { useEraFormat } from '../../hud/useEraFormat';
 
 const SIZE = 384;
 const FONT = '"Alegreya Sans"';
@@ -16,6 +17,30 @@ const ROWS = {
 
 /** The three rows of the medal. */
 export interface CountWords { count: string; stadia: string; unit: string }
+
+/**
+ * Formats the three rows of the disc medal using the same rounding rule as `slicesInSum`:
+ * shows "≈" only when the displayed slice count is genuinely rounded at one decimal place.
+ */
+export function plateWords(
+  shown: number,
+  done: boolean,
+  distanceStadia: number,
+  circumferenceStadia: number,
+  format: Pick<ReturnType<typeof useEraFormat>, 'whole' | 'slicesInSum'>,
+  unit: string,
+): CountWords {
+  if (shown === 0) return { count: '?', stadia: '', unit: '' };
+  if (!done) {
+    return { count: format.whole(shown), stadia: format.whole(shown * distanceStadia), unit };
+  }
+  const { slices, equals } = format.slicesInSum(shown);
+  return {
+    count: equals === '≈' ? `≈ ${slices}` : slices,
+    stadia: format.whole(circumferenceStadia),
+    unit,
+  };
+}
 
 /** Canvas, texture and the last words. */
 export class CountPlate {

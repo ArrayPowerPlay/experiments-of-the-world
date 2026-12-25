@@ -25,9 +25,7 @@ export function useEraFormat() {
       percent: (share: number) => whole(share * 100),
       whole,
       stadia: (value: number) => formatMessage(pick(ERA_TEXTS.stadia), { value: whole(value) }),
-      /** Whole when it is whole, otherwise "≈" and one decimal. */
-      slices: (value: number) => (isSame(value, Math.round(value)) ? whole(value) : `≈ ${tenth(value)}`),
-      /** The same number as part of a sum: "×" and "≈" must not stand side by side, so the sum gets "≈" instead of "=" when it is rounded. */
+      /** Number of slices, whole when it is whole, and the sign that says whether one decimal had to be rounded: "=" or "≈". */
       slicesInSum: (value: number) => ({
         slices: isSame(value, Math.round(value)) ? whole(value) : tenth(value),
         equals: isSame(value * 10, Math.round(value * 10)) ? '=' : '≈',

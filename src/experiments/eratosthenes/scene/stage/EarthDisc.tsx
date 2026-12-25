@@ -18,7 +18,7 @@ import { eraStore } from '../../state/labStore';
 import { ERA_TEXTS } from '../../texts';
 import { prefersCalm, view } from '../hands/hands';
 import { ANGLE_GOLD, RAY_GOLD } from '../sun/gold';
-import { CountPlate } from './countPlate';
+import { CountPlate, plateWords } from './countPlate';
 import { MEDAL, MINI_STICK, buildDisc } from './discShape';
 import { EARTH_CUT } from './discSurface';
 import { createSliceGeometry, createSliceMaterial } from './sliceMaterial';
@@ -98,7 +98,7 @@ export function EarthDisc() {
     wood: bakeSurface(gl, WALNUT, 'map'), woodBumps: bakeSurface(gl, WALNUT, 'normalMap'),
   }), [gl]);
   /** What moves, and the number last painted; changed in place. */
-  const state = useRef({ side: createSpring(NaN), change: { disc: 1, board: 0, sun: 0, ink: 0 }, count: NaN, distance: NaN });
+  const state = useRef({ side: createSpring(NaN), change: { disc: 1, board: 0, sun: 0, ink: 0 }, count: NaN, distance: NaN, done: false });
   // Another language: the medal is painted again.
   useEffect(() => { state.current.count = NaN; }, [format]);
 
@@ -129,16 +129,12 @@ export function EarthDisc() {
     });
 
     const shown = countShown(count.slices, readings.slices, count.done);
-    if (shown === state.current.count && distanceStadia === state.current.distance) return;
+    if (shown === state.current.count && distanceStadia === state.current.distance && count.done === state.current.done) return;
     state.current.count = shown;
     state.current.distance = distanceStadia;
-    made.plate.write(shown === 0
-      ? { count: '?', stadia: '', unit: '' }
-      : {
-        count: count.done ? format.slices(shown) : format.whole(shown),
-        stadia: format.whole(count.done ? readings.circumferenceStadia : shown * distanceStadia),
-        unit: pick(ERA_TEXTS.stadia).replace('{value}', '').trim(),
-      });
+    state.current.done = count.done;
+    const unit = pick(ERA_TEXTS.stadia).replace('{value}', '').trim();
+    made.plate.write(plateWords(shown, count.done, distanceStadia, readings.circumferenceStadia, format, unit));
   });
 
   const { shapes } = made;
