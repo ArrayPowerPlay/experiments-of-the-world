@@ -6,7 +6,7 @@ import { EARTH, OBJECTS, fallSpeed, fallTime, imaginedFallTime, terminalSpeed } 
 import { DEEP_DIVE } from './deepDive';
 import { SOURCES } from './sources';
 import { CHANGED_WORLD, TRUE_STORY } from './story';
-import { countWords, numbersIn } from './testing';
+import { countWords, numbersIn } from '../../../story/testing';
 
 const PARAGRAPHS = [...TRUE_STORY, ...CHANGED_WORLD, ...DEEP_DIVE.example, ...DEEP_DIVE.simplifications];
 const TEXTS: Localized[] = [

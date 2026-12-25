@@ -8,7 +8,7 @@ import { OBJECTS } from '../physics';
 import { initialLabState } from '../state/labReducer';
 import type { ObjectId } from '../types';
 import { explainOutcome, type ExplainWords } from './explain';
-import { countWords, numbersIn } from './testing';
+import { countWords, numbersIn } from '../../../story/testing';
 
 const IDS = Object.keys(OBJECTS) as ObjectId[];
 const GUESSES: (Guess | null)[] = [null, 0, 1, 'same'];

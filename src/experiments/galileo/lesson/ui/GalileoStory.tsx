@@ -9,7 +9,7 @@ import type { Outcome } from '../outcome';
 import { DoStep } from './DoStep';
 import { ExplainStep } from './ExplainStep';
 import { GuessStep } from './GuessStep';
-import styles from './Lesson.module.css';
+import shared from '../../../../story/StoryContent.module.css';
 import { SourcedText } from './SourcedText';
 
 /** The steps in their order. */
@@ -40,7 +40,7 @@ function usePrompt(): string {
 function ReadOn({ to }: { to: StepId }) {
   const { t } = useI18n();
   return (
-    <button type="button" className={styles.readOn} onClick={() => lessonStore.goTo(to)}>
+    <button type="button" className={shared.readOn} onClick={() => lessonStore.goTo(to)}>
       {t('lesson.next', { title: t(`lesson.${to}.title`) })}
     </button>
   );
@@ -61,7 +61,7 @@ export function GalileoStory() {
   };
   return (
     <StoryPanel
-      steps={STEPS.map((id) => ({ id, title: t(`lesson.${id}.title`), content: <div className={styles.text}>{content[id]}</div> }))}
+      steps={STEPS.map((id) => ({ id, title: t(`lesson.${id}.title`), content: <div className={shared.text}>{content[id]}</div> }))}
       current={step}
       open={open}
       prompt={prompt}

@@ -3,7 +3,7 @@ import { useI18n } from '../../../../i18n';
 import { useStoryLayout } from '../../../../story/useStoryLayout';
 import { useFormat } from '../../hud/useFormat';
 import { lessonStore, useLesson } from '../lessonStore';
-import styles from './Lesson.module.css';
+import shared from '../../../../story/StoryContent.module.css';
 import { YourGuess } from './YourGuess';
 
 /** The slow-motion speed recommended for a first look. */
@@ -20,7 +20,7 @@ export function DoStep() {
     return (
       <>
         <p>{t('lesson.do.noScene')}</p>
-        <button type="button" className={styles.main} onClick={() => lessonStore.goTo('guess')}>
+        <button type="button" className={shared.main} onClick={() => lessonStore.goTo('guess')}>
           {t('lesson.guess.title')}
         </button>
       </>
@@ -32,12 +32,12 @@ export function DoStep() {
       <p>{t('lesson.do.cut', { button: t('lab.cut') })}</p>
       <p>{t('lesson.do.watch')}</p>
       {layout === 'sheet' && (
-        <button type="button" className={styles.main} onClick={() => lessonStore.setOpen(false)}>
+        <button type="button" className={shared.main} onClick={() => lessonStore.setOpen(false)}>
           {t('lesson.do.show')}
         </button>
       )}
       <h3>{t('lesson.do.more')}</h3>
-      <ul className={styles.list}>
+      <ul className={shared.list}>
         <li>{t('lesson.do.carry')}</li>
         <li>{t('lesson.do.height')}</li>
         <li>{t('lesson.do.choose')}</li>

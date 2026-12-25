@@ -1,5 +1,5 @@
 /** Small readers of prose, used only by the tests of the lesson texts. */
-import type { Language } from '../../../i18n';
+import type { Language } from '../i18n';
 
 /** Number of words in a text. */
 export function countWords(text: string): number {

@@ -1,21 +1,13 @@
-/** The formulas of "Dig deeper" as MathML, which every current browser draws and screen readers can read. */
-import { createElement, type ReactNode } from 'react';
+/** Galileo's MathML formulas, rendered through the shared Formula component in src/story/. */
+import type { ReactNode } from 'react';
+import { Formula as SharedFormula, frac, m, mi, mn, mo, row, sub } from '../../../../story/Formula';
 import type { FormulaId } from '../../content/types';
-import styles from './Lesson.module.css';
 
-/** Creates one MathML element. */
-const m = (tag: string, ...children: ReactNode[]) => createElement(tag, null, ...children);
-/** Letter, number, operator. */
-const mi = (text: string) => m('mi', text);
-const mn = (text: string) => m('mn', text);
-const mo = (text: string) => m('mo', text);
-/** Builds that are used more than once. */
-const row = (...children: ReactNode[]) => m('mrow', ...children);
-const frac = (top: ReactNode, bottom: ReactNode) => m('mfrac', top, bottom);
-const sub = (base: string, index: string) => m('msub', mi(base), mi(index));
+export { FormulaSymbolName } from '../../../../story/Formula';
+
 const topSpeed = () => sub('v', 't');
 
-/** Every formula as one or two lines. */
+/** Every Galileo formula as one or two lines. */
 const LINES: Record<FormulaId, readonly ReactNode[]> = {
   force: [
     row(mi('F'), mo('='), mi('m'), mi('g')),
@@ -36,22 +28,7 @@ const LINES: Record<FormulaId, readonly ReactNode[]> = {
   ],
 };
 
-/** Draws one formula, one line below the other. */
+/** Draws one Galileo formula, one line below the other. */
 export function Formula({ id }: { id: FormulaId }) {
-  return (
-    <div className={styles.formula}>
-      {LINES[id].map((line, index) => createElement('math', { key: index, display: 'block' }, line))}
-    </div>
-  );
-}
-
-/** Writes a symbol such as `v_t` with a lowered index, as the formula does. */
-export function FormulaSymbolName({ symbol }: { symbol: string }) {
-  const [base, index] = symbol.split('_');
-  return (
-    <i>
-      {base}
-      {index && <sub>{index}</sub>}
-    </i>
-  );
+  return <SharedFormula lines={LINES[id]} />;
 }

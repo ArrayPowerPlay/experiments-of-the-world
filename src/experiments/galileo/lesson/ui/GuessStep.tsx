@@ -10,12 +10,13 @@ import type { Guess } from '../outcome';
 import { capitalise, selectBodies, useNames } from './names';
 import { ObjectDrawing } from './ObjectDrawing';
 import styles from './Lesson.module.css';
+import shared from '../../../../story/StoryContent.module.css';
 
 /** One answer. An answer given before stays pressed; choosing again hangs the objects up again. */
 function Answer({ guess, picture, name, note }: { guess: Guess; picture: ReactNode; name: string; note: string }) {
   const chosen = useLesson((state) => state.guess);
   return (
-    <button type="button" className={styles.answer} data-guess={guess} aria-pressed={chosen === guess} onClick={() => lessonStore.makeGuess(guess)}>
+    <button type="button" className={guess === 'same' ? `${shared.answer} ${styles.together}` : shared.answer} data-guess={guess} aria-pressed={chosen === guess} onClick={() => lessonStore.makeGuess(guess)}>
       <span className={styles.pictures}>{picture}</span>
       <span>
         <strong>{name}</strong> <small>{note}</small>
@@ -49,7 +50,7 @@ export function GuessStep() {
 
   return (
     <>
-      <p className={styles.question}>{t('lesson.guess.question')}</p>
+      <p className={shared.question}>{t('lesson.guess.question')}</p>
       <p>
         {heavy.massKg === light.massKg
           ? t('lesson.guess.sameWeight', { height })
@@ -62,7 +63,7 @@ export function GuessStep() {
               }),
             )}
       </p>
-      <div role="group" aria-label={t('lesson.guess.question')} className={styles.answers}>
+      <div role="group" aria-label={t('lesson.guess.question')} className={shared.answers}>
         {lane(0)}
         {lane(1)}
         <Answer
@@ -72,7 +73,7 @@ export function GuessStep() {
           note={t('lesson.guess.togetherNote')}
         />
       </div>
-      <button type="button" className={styles.quiet} onClick={lessonStore.skipGuess}>
+      <button type="button" className={shared.quiet} onClick={lessonStore.skipGuess}>
         {t('lesson.guess.skip')}
       </button>
     </>

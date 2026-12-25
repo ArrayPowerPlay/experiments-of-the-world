@@ -7,8 +7,9 @@ import { lessonStore, useLesson } from '../lessonStore';
 import type { Outcome } from '../outcome';
 import { DigDeeper } from './DigDeeper';
 import { FallTimes } from './FallTimes';
-import { glueUnits } from './glue';
+import { glueUnits } from '../../../../story/glue';
 import styles from './Lesson.module.css';
+import shared from '../../../../story/StoryContent.module.css';
 import { useNames } from './names';
 import { YourGuess } from './YourGuess';
 
@@ -63,7 +64,7 @@ export function ExplainStep() {
     return (
       <>
         <p>{t('lesson.explain.empty')}</p>
-        <button type="button" className={styles.main} onClick={() => lessonStore.goTo('do')}>
+        <button type="button" className={shared.main} onClick={() => lessonStore.goTo('do')}>
           {t('lesson.do.title')}
         </button>
       </>
@@ -86,14 +87,14 @@ export function ExplainStep() {
       <FallTimes outcome={outcome} />
       {explainOutcome(outcome, guess, words).map((text) => <p key={text}>{glueUnits(text)}</p>)}
       {imagined && isFairPair && <BelievedWorld outcome={outcome} />}
-      <div className={styles.next}>
+      <div className={shared.next}>
         {hasScene && !imagined && (
-          <button type="button" className={styles.main} onClick={lessonStore.dropInImaginedWorld}>
+          <button type="button" className={shared.main} onClick={lessonStore.dropInImaginedWorld}>
             {t('lesson.explain.old')}
           </button>
         )}
         {!hasFeather && (
-          <button type="button" className={styles.second} onClick={() => lessonStore.tryPair('cannonball', 'feather', FEATHER_HEIGHT_M)}>
+          <button type="button" className={shared.second} onClick={() => lessonStore.tryPair('cannonball', 'feather', FEATHER_HEIGHT_M)}>
             {t('lesson.explain.feather')}
           </button>
         )}
