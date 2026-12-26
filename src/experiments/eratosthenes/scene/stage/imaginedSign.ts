@@ -1,11 +1,12 @@
-/** The word on the flat world, in red on paper like the stamp in the header, so that nobody takes the board for a measurement. */
+/** The words on the flat world, in red on paper like the stamp in the header, so that nobody takes the board for a measurement. */
 import { CanvasTexture, SRGBColorSpace } from 'three';
 import type { Language, Localized } from '../../../../i18n';
 import { PALETTE } from '../../../../scene/look';
+import { breakLines } from '../land/lettering';
 import { FLAT_SIGN } from './flatShape';
 
-/** Same words as on the scroll in the Galileo lesson. */
-export const IMAGINED: Localized = { en: 'Imagined', vi: 'Tưởng tượng' };
+/** Clearly names the back-stage board as an imagined flat Earth model. */
+export const IMAGINED: Localized = { en: 'Imagined: flat Earth', vi: 'Tưởng tượng: Trái Đất phẳng' };
 const FONT = '"Alegreya Sans SC"';
 const RED = '#8c2f1c';
 const PIXELS = 220;
@@ -32,17 +33,20 @@ export function createImaginedSign() {
       paint.fillStyle = PALETTE.paper;
       paint.fillRect(0, 0, width, height);
       paint.strokeStyle = paint.fillStyle = RED;
-      paint.lineWidth = 3;
+      paint.lineWidth = 4;
       paint.strokeRect(8, 8, width - 16, height - 16);
       const setFont = (px: number) => { paint.font = `700 ${px}px ${FONT}, Georgia, serif`; };
-      const size = height * 0.72;
-      setFont(size);
-      setFont(size * Math.min(1, (width - 48) / paint.measureText(word).width));
+      setFont(100);
+      const room = { width: width - 48, height: height - 36 };
+      const { lines, size } = breakLines(word, (text) => paint.measureText(text).width / 100, room.width, room.height);
+      const letters = Math.min(size, height * 0.42);
+      setFont(letters);
       paint.textAlign = 'center';
       paint.textBaseline = 'alphabetic';
-      // Centred by the outline of a plain capital: Vietnamese marks reach higher and lower.
-      const { actualBoundingBoxAscent: up } = paint.measureText('T');
-      paint.fillText(word, width / 2, height / 2 + up / 2);
+      // Centred evenly across lines so Vietnamese diacritics stay clear of the border.
+      lines.forEach((line, i) => {
+        paint.fillText(line, width / 2, height / 2 + ((i - (lines.length - 1) / 2) * 1.12 + 0.31) * letters);
+      });
       texture.needsUpdate = true;
     },
     dispose: () => {

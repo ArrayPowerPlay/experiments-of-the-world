@@ -25,7 +25,8 @@ describe('ERA_TEXTS', () => {
     expect(ERA_TEXTS.promptResult.vi).toBe('{distance} × {slices} {equals} 250.000 stadion quanh Trái Đất');
     expect(ERA_TEXTS.range.vi).toBe('Khoảng 39.000–46.000 km. Không ai biết chắc 1 stadion dài bao nhiêu.');
     expect(ERA_TEXTS.flatTwo.vi).toBe('Trái Đất phẳng cũng có hai bóng như thế. Thử thêm thành phố thứ ba.');
-    expect(ERA_TEXTS.flatThree.vi).toBe('Trái Đất phẳng đoán {flat}°. Bóng thật là {real}°.');
+    expect(ERA_TEXTS.flatThree.vi).toBe('Trái Đất phẳng đoán {flat}°. Bóng thật là {real}°, vì mặt đất cong.');
+    expect(ERA_TEXTS.thirdRound.vi).toBe('Nó nghiêng {angle}° vì cách Syene 1/10 vòng Trái Đất.');
     expect(ERA_TEXTS.scale.vi).toBe('Góc là đúng thật. Kích thước thì không: Trái Đất được vẽ nhỏ hơn thật rất nhiều.');
     expect(ERA_TEXTS.gap.vi).toBe('Lược bớt {value} stadion');
   });

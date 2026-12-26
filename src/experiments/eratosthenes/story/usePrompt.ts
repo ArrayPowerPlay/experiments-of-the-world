@@ -5,14 +5,21 @@
 import { formatMessage, useI18n } from '../../../i18n';
 import { useEraFormat } from '../hud/useEraFormat';
 import { useShown } from '../hud/useShown';
+import { EARTH_STADIA, THIRD_STADIA } from '../layout';
 import { NOON_DEG, useEra } from '../state/labStore';
 import type { EraState } from '../state/types';
 import { ERA_TEXTS } from '../texts';
 
 /** Distinct sentence types shown in the story prompt. */
-export type PromptKind = 'start' | 'noon' | 'result' | 'flatTwo' | 'flatThree';
+export type PromptKind = 'start' | 'noon' | 'result' | 'thirdRound' | 'flatTwo' | 'flatThree';
 
-/** Pure helper determining which sentence kind matches the current lesson state. */
+/** Angle (degrees) between Syene and the third city, derived from the layout constants. */
+const THIRD_ANGLE_DEG = Math.round((THIRD_STADIA / EARTH_STADIA) * 360);
+
+/**
+ * Pure helper determining which sentence kind matches the current lesson state.
+ * Keeps `result` above `thirdRound` so a visitor who has the measurement always sees the sum on the round Earth.
+ */
 export function promptKindOf(state: {
   flat: boolean;
   third: boolean;
@@ -22,6 +29,7 @@ export function promptKindOf(state: {
   if (state.flat && state.third) return 'flatThree';
   if (state.flat) return 'flatTwo';
   if (state.counted) return 'result';
+  if (state.third) return 'thirdRound';
   return state.atNoon ? 'noon' : 'start';
 }
 
@@ -50,6 +58,12 @@ export function usePrompt(): { kind: PromptKind; text: string } {
     return {
       kind,
       text: formatMessage(pick(ERA_TEXTS.promptResult), { distance: format.whole(distanceStadia), ...format.slicesInSum(slices) }),
+    };
+  }
+  if (kind === 'thirdRound') {
+    return {
+      kind,
+      text: formatMessage(pick(ERA_TEXTS.thirdRound), { angle: format.whole(THIRD_ANGLE_DEG) }),
     };
   }
   return { kind, text: pick(kind === 'noon' ? ERA_TEXTS.promptNoon : ERA_TEXTS.promptStart) };

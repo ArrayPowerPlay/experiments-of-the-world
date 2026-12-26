@@ -54,7 +54,7 @@ export function explainMeasurement(distanceStadia: number, guess: Guess | null, 
         `Vậy cái bóng cho biết từ thành phố này sang thành phố kia, mặt đất đã nghiêng đi bao nhiêu: ${angle}. Trọn một vòng là 360 độ, chứa được ${slices} lần góc ${angle}. Giống như chiếc bánh tròn: biết một miếng rộng chừng nào và cả bánh có mấy miếng thì biết cả vành bánh. ${distance} stadion nhân ${slices} ra ${about}${earth} stadion.`,
       ],
       question: 'Nhưng nhỡ Trái Đất phẳng, còn mặt trời thì ở gần thì sao?',
-      answer: `Chỉ hai cái bóng thì chưa đủ để biết. Trái Đất phẳng với một mặt trời ở thấp cũng cho đúng hai cái bóng đó. Thành phố thứ ba sẽ phân xử: ở cách Syene ${thirdDistance} stadion, Trái Đất phẳng đoán ${flat}, còn bóng thật là ${real}. Bạn xem thử bằng nút “${ERA_TEXTS.flatEarth.vi}” và “${ERA_TEXTS.addThird.vi}”. Thành phố thứ ba là do chúng tôi thêm vào; Eratosthenes thì đã coi Trái Đất là tròn sẵn rồi.`,
+      answer: `Chỉ hai cái bóng thì chưa đủ để biết. Trái Đất phẳng với một mặt trời ở thấp cũng cho đúng hai cái bóng đó. Thành phố thứ ba sẽ phân xử: ở cách Syene ${thirdDistance} stadion, Trái Đất phẳng đoán ${flat}, còn bóng thật là ${real}. Bạn xem thử bằng nút “${ERA_TEXTS.flatEarth.vi}” và “${ERA_TEXTS.addThird.vi}”. Trên Trái Đất tròn, cây cọc nào cũng đứng thẳng trên chỗ đất của nó và chĩa ra từ tâm Trái Đất, như những chiếc tăm cắm trên quả cam — nên khối đất thứ ba mới nghiêng hẳn sang trái như vậy. Thành phố thứ ba là do chúng tôi thêm vào; Eratosthenes thì đã coi Trái Đất là tròn sẵn rồi.`,
     };
   }
 
@@ -66,6 +66,6 @@ export function explainMeasurement(distanceStadia: number, guess: Guess | null, 
       `So the shadow tells how far the ground has turned between the cities: ${angle}. A full turn is 360 degrees, and ${angle} fits into it ${slices} times. It is like a cake: if you know one slice and how many slices there are, you know the whole edge. ${distance} stadia times ${slices} gives ${about}${earth} stadia.`,
     ],
     question: 'But couldn’t the Earth be flat, with a sun close by?',
-    answer: `Two shadows alone cannot tell. A flat Earth under a low sun gives the same two shadows. A third city settles it: ${thirdDistance} stadia from Syene the flat Earth says ${flat}, but the real shadow is ${real}. You can see it with the buttons “${ERA_TEXTS.flatEarth.en}” and “${ERA_TEXTS.addThird.en}”. The third city is our addition; Eratosthenes already took the Earth to be round.`,
+    answer: `Two shadows alone cannot tell. A flat Earth under a low sun gives the same two shadows. A third city settles it: ${thirdDistance} stadia from Syene the flat Earth says ${flat}, but the real shadow is ${real}. You can see it with the buttons “${ERA_TEXTS.flatEarth.en}” and “${ERA_TEXTS.addThird.en}”. On a round Earth, every stick stands upright at its own place and points away from the centre, like toothpicks stuck into an orange, which is why the third block leans so far to the left. The third city is our addition; Eratosthenes already took the Earth to be round.`,
   };
 }

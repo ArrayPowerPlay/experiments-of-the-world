@@ -44,8 +44,12 @@ export const ERA_TEXTS = {
     vi: 'Trái Đất phẳng cũng có hai bóng như thế. Thử thêm thành phố thứ ba.',
   },
   flatThree: {
-    en: 'Flat Earth says {flat}°. The real shadow is {real}°.',
-    vi: 'Trái Đất phẳng đoán {flat}°. Bóng thật là {real}°.',
+    en: 'Flat Earth says {flat}°. The real shadow is {real}°, because the ground curves.',
+    vi: 'Trái Đất phẳng đoán {flat}°. Bóng thật là {real}°, vì mặt đất cong.',
+  },
+  thirdRound: {
+    en: 'It leans by {angle}° because it is 1/10 of the way round the Earth from Syene.',
+    vi: 'Nó nghiêng {angle}° vì cách Syene 1/10 vòng Trái Đất.',
   },
   scale: {
     en: 'Angles are true. Sizes are not: the Earth is drawn far too small.',

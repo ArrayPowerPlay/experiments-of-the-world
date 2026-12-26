@@ -9,8 +9,10 @@ import { HandPointer } from './hands/HandPointer';
 import { hands } from './hands/hands';
 import { Alexandria } from './land/Alexandria';
 import { Backdrop } from './land/Backdrop';
+import { EarthCurve } from './land/EarthCurve';
 import { Land } from './land/Land';
 import { Life } from './land/Life';
+import { RealEarthSign } from './land/RealEarthSign';
 import { Syene } from './land/Syene';
 import { ThirdCity } from './land/ThirdCity';
 import { Well } from './land/Well';
@@ -38,6 +40,8 @@ export function EratosthenesScene() {
         <Alexandria />
         <Syene />
         <ThirdCity />
+        <EarthCurve />
+        <RealEarthSign />
         <Life />
         <Sticks />
         <SunArc />

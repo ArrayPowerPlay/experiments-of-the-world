@@ -9,6 +9,12 @@ export const PLATE_WORDS: Localized = {
   vi: 'Góc là đúng thật. Kích thước thì không.',
 };
 
+/** Small sign standing at the front of the main diorama while the imagined flat Earth is shown. */
+export const REAL_EARTH_WORDS: Localized = {
+  en: 'The real Earth',
+  vi: 'Trái Đất thật',
+};
+
 /** On the sign between the slab and the third city; `{value}` is `gapStadia`. */
 export const GAP_WORDS: Localized = ERA_TEXTS.gap;
 

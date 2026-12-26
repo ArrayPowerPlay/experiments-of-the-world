@@ -16,20 +16,20 @@ import { createImaginedSign } from './imaginedSign';
 import { createGlass, createInkLine } from './sepiaGlass';
 import { boardSunk, flatShift, stageChange, type StageChange } from './stagePlace';
 
-const RAY_RADIUS = 0.016;
+const RAY_RADIUS = 0.028;
 
 /** Builds the whole board once; only places, angles and strengths change later. */
 class FlatStage {
   readonly group = new Group();
   readonly sign = createImaginedSign();
   private readonly shapes = createFlatShapes();
-  private readonly solid = createGlass({ opacity: 0.8, hatched: true });
-  private readonly wood = createGlass({ opacity: 0.9 });
-  private readonly sunGlass = createGlass({ opacity: 0.92, fill: '#c98645' });
-  private readonly rayGlass = createGlass({ opacity: 0.75, side: DoubleSide });
+  private readonly solid = createGlass({ opacity: 0.9, hatched: true });
+  private readonly wood = createGlass({ opacity: 0.96 });
+  private readonly sunGlass = createGlass({ opacity: 0.95, fill: '#c98645' });
+  private readonly rayGlass = createGlass({ opacity: 0.9, side: DoubleSide });
   private readonly light = new MeshBasicMaterial({ color: GUESS_SEPIA.fill, transparent: true, depthWrite: false, side: DoubleSide, toneMapped: false });
   private readonly fan = new Mesh(this.shapes.fan, this.light);
-  private readonly inkLine = createInkLine(0.8);
+  private readonly inkLine = createInkLine(0.95);
   private readonly face = new PlaneGeometry(FLAT_SIGN.width - 0.1, FLAT_SIGN.height - 0.1);
   private readonly paper = new MeshBasicMaterial({ map: this.sign.texture, transparent: true, toneMapped: false });
   private readonly sun = new Group();
@@ -37,7 +37,7 @@ class FlatStage {
   private readonly change: StageChange = { disc: 1, board: 0, sun: 0, ink: 0 };
   /** Syene, Alexandria, third city: stick, ray and angle. */
   private readonly places = [0, 1, 2].map(() => {
-    const sector = createGlass({ opacity: 0.72, sector: true, side: DoubleSide });
+    const sector = createGlass({ opacity: 0.86, sector: true, side: DoubleSide });
     sector.uniforms.reach!.value = FLAT_WEDGE;
     return { stick: new Mesh(this.shapes.stick, this.wood), ray: new Mesh(this.shapes.ray, this.rayGlass), wedge: new Mesh(this.shapes.sector, sector) };
   });
@@ -88,7 +88,7 @@ class FlatStage {
     this.signGroup.visible = change.ink > 0;
     this.paper.opacity = change.ink;
     this.rayGlass.uniforms.presence!.value = change.ink;
-    this.light.opacity = 0.28 * change.ink;
+    this.light.opacity = 0.34 * change.ink;
     this.fan.visible = change.ink > 0;
     const corners = this.shapes.fan.getAttribute('position');
     corners.setXY(0, sunX, SUN_HEIGHT);

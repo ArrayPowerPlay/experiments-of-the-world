@@ -11,14 +11,14 @@ import { FLAT_DROP } from './stagePlace';
 
 /** The board, measured from Syene's stick. */
 export const BOARD = { left: -5.05, right: 1.6, thickness: 0.34, depth: 1.15 } as const;
-export const FLAT_STICK = { height: 1.3, width: 0.075, depth: 0.2 } as const;
+export const FLAT_STICK = { height: 1.38, width: 0.11, depth: 0.22 } as const;
 /** Height of the sun above the board. */
 export const SUN_HEIGHT = FLAT_STAGE.sunHeight;
-export const FLAT_SUN_RADIUS = 0.26;
+export const FLAT_SUN_RADIUS = 0.29;
 /** The word that says what this is: on a post at the far end, clear of all rays. */
-export const FLAT_SIGN = { x: -4.35, postX: -4.72, y: 3.0, width: 1.9, height: 0.62 } as const;
+export const FLAT_SIGN = { x: -4.2, postX: -4.72, y: 3.1, width: 2.55, height: 1.05 } as const;
 /** Radius of the angle drawn at the foot of a stick. */
-export const FLAT_WEDGE = 1.15;
+export const FLAT_WEDGE = 1.25;
 
 /** Place on the board, from Syene's stick, of a stick so many stadia to the north. */
 export function flatX(stadia: number): number {

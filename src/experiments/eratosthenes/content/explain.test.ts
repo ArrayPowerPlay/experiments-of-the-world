@@ -103,4 +103,13 @@ describe('explainMeasurement', () => {
       expect(vi).toContain(ERA_TEXTS.addThird.vi);
     }
   });
+
+  it('explains why the sticks lean on the round Earth using the toothpicks-in-an-orange image', () => {
+    const en = explainMeasurement(5000, null, 'en').answer;
+    const vi = explainMeasurement(5000, null, 'vi').answer;
+    expect(en.toLowerCase()).toContain('toothpicks');
+    expect(en.toLowerCase()).toContain('orange');
+    expect(vi.toLowerCase()).toContain('tăm');
+    expect(vi.toLowerCase()).toContain('cam');
+  });
 });
