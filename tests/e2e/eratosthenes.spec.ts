@@ -198,9 +198,9 @@ test('the third city tells round and flat apart, in both languages', async ({ pa
   // Its shadow would not fit on the block with a winter sun, so the sun comes along.
   await expect.poll(async () => readEra(page)).toMatchObject({ drawnSun: SUN_RANGE.minWithThird, third: 1 });
   await bar(page).getByRole('slider', { name: ERA_TEXTS.sun.en }).fill('0');
-  await expect(story(page)).toContainText('Flat Earth says 32.3°. The real shadow is 36.0°.');
+  await expect(story(page)).toContainText('Flat Earth says 32.3°. The real shadow is 36.0°, because the ground curves.');
   await page.getByRole('button', { name: 'Tiếng Việt' }).click();
-  await expect(story(page)).toContainText('Trái Đất phẳng đoán 32,3°. Bóng thật là 36,0°.');
+  await expect(story(page)).toContainText('Trái Đất phẳng đoán 32,3°. Bóng thật là 36,0°, vì mặt đất cong.');
   await expect(page.getByTestId('angle-alexandria')).toHaveText('7,2°');
 });
 
@@ -406,12 +406,12 @@ test('full visitor journey: noon, 250,000, flat Earth, third city, Vietnamese, a
   // 4. Add the third city and verify both the flat guess (32.3°) and real shadow (36.0°).
   await bar(page).getByRole('button', { name: ERA_TEXTS.addThird.en }).click();
   await expect.poll(async () => readEra(page)).toMatchObject({ third: 1, sunAngleDeg: 0 });
-  await expect(story(page)).toContainText('Flat Earth says 32.3°. The real shadow is 36.0°.');
+  await expect(story(page)).toContainText('Flat Earth says 32.3°. The real shadow is 36.0°, because the ground curves.');
   await expect(story(page).locator('li[data-challenge="flat"]')).toHaveAttribute('data-done', 'true');
 
   // 5. Switch to Vietnamese and check localized decimals and prompt.
   await page.getByRole('button', { name: 'Tiếng Việt' }).click();
-  await expect(story(page)).toContainText('Trái Đất phẳng đoán 32,3°. Bóng thật là 36,0°.');
+  await expect(story(page)).toContainText('Trái Đất phẳng đoán 32,3°. Bóng thật là 36,0°, vì mặt đất cong.');
   await expect(page.getByTestId('angle-alexandria')).toHaveText('7,2°');
   await expect(page.getByTestId('angle-syene')).toHaveText('0,0°');
 

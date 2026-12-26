@@ -13,7 +13,7 @@ import { CameraControls, CameraControlsImpl } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Box3, PerspectiveCamera, Spherical, Vector3, type Camera } from 'three';
-import { momentAt } from '../../physics';
+import { momentAt, objectOf } from '../../physics';
 import { lessonStore } from '../../lesson/lessonStore';
 import { labStore } from '../../state/labStore';
 import type { BodyState } from '../../types';
@@ -46,7 +46,7 @@ function createStrengthCache(): (body: BodyState) => number {
   return (body) => {
     let strength = known.get(body);
     if (strength === undefined) {
-      strength = impactStrength(body.objectId, body.heightM, labStore.getState().world);
+      strength = impactStrength(objectOf(body), body.heightM, labStore.getState().world);
       known.set(body, strength);
     }
     return strength;

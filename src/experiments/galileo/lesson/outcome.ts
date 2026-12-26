@@ -1,6 +1,6 @@
 /** What a finished drop showed, read from the lab: who landed first, by how much, and what the old belief would have said. */
-import { OBJECTS, fallTime, imaginedFallTime, momentAt } from '../physics';
-import type { BodyState, LabState, Lane, ObjectId } from '../types';
+import { fallTime, imaginedFallTime, momentAt, objectOf } from '../physics';
+import type { BodyState, LabState, Lane, ObjectId, PlaceId, Tuning } from '../types';
 
 /** An answer to "which lands first?": one of the lanes, or together. */
 export type Guess = Lane | 'same';
@@ -15,10 +15,12 @@ export interface DropResult {
   massKg: number;
   heightM: number;
   fallS: number;
+  tuning: Tuning;
 }
 
 /** Everything the explanation needs to know about one finished drop. */
 export interface Outcome {
+  place: PlaceId;
   /** together: gap up to TOGETHER_S; apart: larger gap; sameObject: equal objects; unfair: other height or other release time. */
   kind: 'together' | 'apart' | 'sameObject' | 'unfair';
   results: readonly [DropResult, DropResult];
@@ -41,9 +43,9 @@ const SAME_INSTANT_S = 1e-6;
 /** The fall of one body, or null while it hangs, is held or falls. */
 function readResult(body: BodyState, state: LabState, nowS: number): DropResult | null {
   if (!momentAt(body, state.world, nowS).landed) return null;
-  const object = OBJECTS[body.objectId];
-  const { lane, objectId, heightM } = body;
-  return { lane, objectId, massKg: object.massKg, heightM, fallS: fallTime(object, state.world, heightM) };
+  const object = objectOf(body);
+  const { lane, objectId, heightM, tuning } = body;
+  return { lane, objectId, massKg: object.massKg, heightM, fallS: fallTime(object, state.world, heightM), tuning };
 }
 
 /** Sorts the drop into one of the four kinds. */
@@ -51,7 +53,8 @@ function readKind([a, b]: LabState['bodies'], gapS: number): Outcome['kind'] {
   const sameHeight = Math.abs(a.heightM - b.heightM) < SAME_HEIGHT_M;
   const sameInstant = Math.abs((a.releasedAtS ?? 0) - (b.releasedAtS ?? 0)) < SAME_INSTANT_S;
   if (!sameHeight || !sameInstant) return 'unfair';
-  if (a.objectId === b.objectId) return 'sameObject';
+  const equal = a.objectId === b.objectId && a.tuning.mass === b.tuning.mass && a.tuning.size === b.tuning.size;
+  if (equal) return 'sameObject';
   return gapS <= TOGETHER_S ? 'together' : 'apart';
 }
 
@@ -63,19 +66,21 @@ export function readOutcome(state: LabState, nowS: number): Outcome | null {
   const gapS = Math.abs(a.fallS - b.fallS);
   const kind = readKind(state.bodies, gapS);
   const [heavy, light] = a.massKg >= b.massKg ? [a, b] : [b, a];
+  const [heavyBody, lightBody] = a.massKg >= b.massKg ? [state.bodies[0], state.bodies[1]] : [state.bodies[1], state.bodies[0]];
+  const heavyObject = objectOf(heavyBody);
   /** Fall time of one result in the imagined world. */
-  const imagined = (result: DropResult) =>
-    imaginedFallTime(OBJECTS[result.objectId], OBJECTS[heavy.objectId], state.world, result.heightM);
+  const imagined = (body: BodyState) => imaginedFallTime(objectOf(body), heavyObject, state.world, body.heightM);
   // The share of its way that the lighter one has done when the heavier one lands, both let go at the same instant.
-  const lightS = imagined(light);
-  const share = lightS > 0 ? Math.min(1, imagined(heavy) / lightS) : 0;
+  const lightS = imagined(lightBody);
+  const share = lightS > 0 ? Math.min(1, imagined(heavyBody) / lightS) : 0;
   return {
+    place: state.world.id,
     kind,
     results: [a, b],
     first: kind === 'sameObject' || gapS <= TOGETHER_S ? 'same' : a.fallS < b.fallS ? 0 : 1,
     gapS,
     massRatio: heavy.massKg / light.massKg,
-    imaginedFallS: [imagined(a), imagined(b)],
+    imaginedFallS: [imagined(state.bodies[0]), imagined(state.bodies[1])],
     imaginedSunkM: light.heightM * share,
   };
 }

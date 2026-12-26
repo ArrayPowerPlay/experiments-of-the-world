@@ -43,6 +43,7 @@ export const en = {
   'object.basketball': 'Basketball',
   'object.pingPongBall': 'Ping-pong ball',
   'object.feather': 'Feather',
+  'object.hammer': 'Hammer',
 
   'story.label': 'The story',
   'story.steps': 'Steps of the story',

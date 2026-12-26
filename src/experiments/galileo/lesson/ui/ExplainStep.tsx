@@ -5,6 +5,7 @@ import { useFormat } from '../../hud/useFormat';
 import { HEIGHT_MIN_M } from '../../layout';
 import { lessonStore, useLesson } from '../lessonStore';
 import type { Outcome } from '../outcome';
+import { Challenges } from './Challenges';
 import { DigDeeper } from './DigDeeper';
 import { FallTimes } from './FallTimes';
 import { glueUnits } from '../../../../story/glue';
@@ -88,7 +89,7 @@ export function ExplainStep() {
       {explainOutcome(outcome, guess, words).map((text) => <p key={text}>{glueUnits(text)}</p>)}
       {imagined && isFairPair && <BelievedWorld outcome={outcome} />}
       <div className={shared.next}>
-        {hasScene && !imagined && (
+        {hasScene && !imagined && outcome.place === 'earth' && (
           <button type="button" className={shared.main} onClick={lessonStore.dropInImaginedWorld}>
             {t('lesson.explain.old')}
           </button>
@@ -99,6 +100,7 @@ export function ExplainStep() {
           </button>
         )}
       </div>
+      <Challenges />
       <DigDeeper />
     </>
   );

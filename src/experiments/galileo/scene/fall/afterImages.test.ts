@@ -1,12 +1,12 @@
 /** Tests of the after-image times: equal steps, a sensible cap, and which copies are visible at a given moment. */
 import { describe, expect, it } from 'vitest';
-import { EARTH, OBJECTS, fallTime } from '../../physics';
+import { DEFAULT_TUNING, EARTH, OBJECTS, WORLDS, fallTime } from '../../physics';
 import type { BodyState, ObjectId } from '../../types';
 import { MAX_COPIES, STEP_S, copyStride, countPassed, planTicks, sameDrop, tickCapacity } from './afterImages';
 
 /** A body released at lab time 10 s from `heightM`. */
-function released(objectId: ObjectId, heightM = 40, releasedAtS = 10): BodyState {
-  return { lane: 0, objectId, mode: 'released', heightM, x: 1.4, releasedAtS };
+function released(objectId: ObjectId, heightM = 40, releasedAtS = 10, tuning = DEFAULT_TUNING): BodyState {
+  return { lane: 0, objectId, mode: 'released', heightM, x: 1.4, releasedAtS, tuning };
 }
 
 describe('after-image plan', () => {
@@ -26,18 +26,22 @@ describe('after-image plan', () => {
   });
 
   it('keeps every copy for quick objects and an equal, longer step for a feather', () => {
-    expect(copyStride('cannonball')).toBe(1);
-    expect(copyStride('basketball')).toBe(1);
-    const stride = copyStride('feather');
+    expect(copyStride(released('cannonball'), EARTH)).toBe(1);
+    expect(copyStride(released('basketball'), EARTH)).toBe(1);
+    const feather = released('feather', 45);
+    const stride = copyStride(feather, EARTH);
     expect(stride).toBeGreaterThan(1);
-    const copies = planTicks(released('feather', 45), EARTH).filter((tick) => tick.hasCopy);
+    const copies = planTicks(feather, EARTH).filter((tick) => tick.hasCopy);
     expect(copies.length).toBeLessThanOrEqual(MAX_COPIES);
     copies.forEach((tick, i) => expect(tick.sinceReleaseS).toBeCloseTo(i * stride * STEP_S));
   });
 
-  it('never needs more ticks than the pool of the object holds', () => {
-    for (const id of Object.keys(OBJECTS) as ObjectId[]) {
-      expect(planTicks(released(id, 45), EARTH).length).toBeLessThanOrEqual(tickCapacity(id));
+  it('never needs more ticks than the pool of the object holds across worlds and tuning', () => {
+    for (const world of Object.values(WORLDS)) {
+      for (const id of Object.keys(OBJECTS) as ObjectId[]) {
+        const body = released(id, 45, 10, { mass: 0.5, size: 1.5 });
+        expect(planTicks(body, world).length).toBeLessThanOrEqual(tickCapacity(body, world));
+      }
     }
   });
 

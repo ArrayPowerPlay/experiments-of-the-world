@@ -158,6 +158,7 @@ uniform vec3 uSun;
 uniform vec3 uLit;
 uniform vec3 uShade;
 uniform vec3 uGlow;
+uniform float uAirOpacity;
 varying vec2 vCorner;
 varying vec2 vWool;
 varying vec3 vOut;
@@ -167,7 +168,7 @@ void main() {
   if (r > 1.0) discard;
   vec2 wool = texture2D(uWool, vWool).rg;
   float body = (1.0 - r) - 0.42 * (wool.r - 0.25) - 0.12 * (wool.g - 0.5);
-  float alpha = smoothstep(0.0, 0.55, body) * vSolid;
+  float alpha = smoothstep(0.0, 0.55, body) * vSolid * uAirOpacity;
   if (alpha < 0.004) discard;
   // The puff is treated as a ball: rebuild its surface direction, roughened by the wool.
   vec3 ball = vec3(vCorner, sqrt(max(0.0, 1.0 - r * r)));
@@ -211,6 +212,7 @@ export function createClouds(): LifePart {
       uLit: { value: new Color(PALETTE.paper).lerp(new Color(LIGHT.sunColor), 0.4).multiplyScalar(1.95) },
       uShade: { value: new Color(SKY.top).lerp(new Color(PALETTE.pavingDark), 0.62).multiplyScalar(1.35) },
       uGlow: { value: new Color(LIGHT.sunColor).multiplyScalar(0.5) },
+      uAirOpacity: { value: 1 },
     },
   });
   const object = new Mesh(geometry, material);

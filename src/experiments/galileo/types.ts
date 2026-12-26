@@ -6,8 +6,17 @@
 /** The two drop positions: 0 is nearer the tower, 1 is farther out. */
 export type Lane = 0 | 1;
 
+/** Every place where the experiment can be run. */
+export type PlaceId = 'earth' | 'vacuum' | 'moon' | 'mars';
+
 /** Every object the visitor can drop. */
-export type ObjectId = 'cannonball' | 'musketBall' | 'apple' | 'basketball' | 'pingPongBall' | 'feather';
+export type ObjectId = 'cannonball' | 'musketBall' | 'apple' | 'basketball' | 'pingPongBall' | 'feather' | 'hammer';
+
+/** Factors on an object's real mass and diameter; 1 means as in reality. */
+export interface Tuning {
+  mass: number;
+  size: number;
+}
 
 /** True physical data plus how large the object is drawn. */
 export interface DropObject {
@@ -24,7 +33,7 @@ export interface DropObject {
 
 /** The place where objects fall. */
 export interface World {
-  id: 'earth';
+  id: PlaceId;
   /** Metres per second squared. */
   gravity: number;
   /** Kilograms per cubic metre; 0 means vacuum. */
@@ -35,13 +44,15 @@ export interface World {
 export interface BodyState {
   lane: Lane;
   objectId: ObjectId;
+  /** Factors on mass and size; changing the object resets this to 1,1. */
+  tuning: Tuning;
   /** 'hanging' on its rope, 'held' by the visitor, or 'released' (falling or landed). */
   mode: 'hanging' | 'held' | 'released';
   /** Height of the lowest point, metres: current height when hanging/held, start height once released. */
   heightM: number;
   /** Scene x; equals the lane x unless the visitor carried the object sideways. */
   x: number;
-  /** Lab time in seconds at the moment of release, otherwise null. */
+  /** Lab time in seconds at the moment of release (may lie in the future during a replay), otherwise null. */
   releasedAtS: number | null;
 }
 
@@ -53,6 +64,8 @@ export interface LabState {
   /** Lab seconds per real second: 1, 0.5, 0.25 or 0.1. */
   speed: number;
   paused: boolean;
+  /** Number of replays since the last real release. */
+  replays: number;
 }
 
 /** Where a body is at one moment. */

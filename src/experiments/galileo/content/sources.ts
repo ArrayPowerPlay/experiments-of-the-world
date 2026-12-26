@@ -76,6 +76,11 @@ export const SOURCES: readonly Source[] = [
     url: 'https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo15info.html',
   },
   {
+    id: 'apollo-15-history',
+    label: { en: 'NASA History: 50 Years Ago: Apollo 15 at Hadley-Apennine', vi: 'Lịch sử NASA: Apollo 15 tại Hadley-Apennine (tiếng Anh)' },
+    url: 'https://www.nasa.gov/history/50-years-ago-apollo-15-on-the-moon-at-hadley-apennine/',
+  },
+  {
     id: 'einstein-relativity',
     label: { en: 'Einstein, Relativity: The Special and General Theory', vi: 'Einstein, Thuyết tương đối hẹp và rộng (tiếng Anh)' },
     url: 'https://www.gutenberg.org/ebooks/30155',

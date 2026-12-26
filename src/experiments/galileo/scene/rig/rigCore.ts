@@ -4,7 +4,7 @@
  * the result. Kept outside React on purpose: it changes every frame.
  */
 import { LANE_X, MAST, metresToUnits, ROPE_LENGTH } from '../../layout';
-import { momentAt, OBJECTS } from '../../physics';
+import { momentAt, objectOf } from '../../physics';
 import { labStore } from '../../state/labStore';
 import type { BodyState, Lane } from '../../types';
 import { createHands } from './hands';
@@ -89,7 +89,7 @@ function popIn(t: number): number {
 /** Height of the larger object: it decides how high the beam must be. */
 function loadHeight(): number {
   const [a, b] = labStore.getState().bodies;
-  return 2 * Math.max(OBJECTS[a.objectId].displayRadius, OBJECTS[b.objectId].displayRadius);
+  return 2 * Math.max(objectOf(a).displayRadius, objectOf(b).displayRadius);
 }
 
 /** Turn of the beam: it springs up when a rope parts, more for a heavy load. */
@@ -99,7 +99,7 @@ function beamKick(nowS: number): number {
     const rope = ropeTracker.ropes[lane];
     if (rope.state !== 'cut') continue;
     const t = Math.max(0, nowS - rope.atS);
-    const weight = Math.min(1, 0.25 + OBJECTS[labStore.getState().bodies[lane].objectId].massKg / 5);
+    const weight = Math.min(1, 0.25 + objectOf(labStore.getState().bodies[lane]).massKg / 5);
     tilt += 0.011 * weight * Math.exp(-4.5 * t) * Math.sin(19 * t);
   }
   return tilt;
@@ -127,7 +127,7 @@ function updateBody(lane: Lane, nowS: number, nowMs: number, deltaS: number): vo
 
   drawn.x = scratch.x;
   // Whatever the turn, the lowest point stays exactly at the physical height.
-  drawn.y = metresToUnits(moment.heightM) + halfHeight(body.objectId, roll);
+  drawn.y = metresToUnits(moment.heightM) + halfHeight(body.objectId, roll, body.tuning.size);
   drawn.z = depth[lane].value;
   drawn.roll = roll;
   drawn.scale = body.mode === 'hanging' ? Math.max(0.02, popIn((nowMs - ropeTracker.ropes[lane].rehungAtMs) / REHANG_MS)) : 1;
@@ -170,5 +170,5 @@ export function ropeTopY(lane: Lane): number {
 /** Full length of the rope of a lane between the beam and its hanging object. */
 export function ropeLength(lane: Lane): number {
   const { rigHeightM, bodies } = labStore.getState();
-  return rigView.beamY - metresToUnits(rigHeightM) - 2 * OBJECTS[bodies[lane].objectId].displayRadius;
+  return rigView.beamY - metresToUnits(rigHeightM) - 2 * objectOf(bodies[lane]).displayRadius;
 }

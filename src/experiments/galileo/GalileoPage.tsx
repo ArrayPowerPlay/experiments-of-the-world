@@ -2,9 +2,10 @@
 import { lazy } from 'react';
 import { useI18n } from '../../i18n';
 import { ExperimentPage } from '../../page/ExperimentPage';
+import { HeaderSwitch } from './hud/HeaderSwitch';
 import { lessonStore } from './lesson/lessonStore';
 import { GalileoStory } from './lesson/ui/GalileoStory';
-import { GalileoSwitch } from './lesson/ui/GalileoSwitch';
+import { ShareLinkReader } from './share';
 
 const GalileoScene = lazy(() => import('./scene/GalileoScene').then((module) => ({ default: module.GalileoScene })));
 /** The tools share code with the scene's rig, so they are downloaded with it. */
@@ -14,13 +15,16 @@ const Hud = lazy(() => import('./hud/Hud').then((module) => ({ default: module.H
 export function GalileoPage() {
   const { t } = useI18n();
   return (
-    <ExperimentPage
-      title={t('galileo.title')}
-      scene={<GalileoScene />}
-      tools={<Hud />}
-      headerExtra={<GalileoSwitch />}
-      story={<GalileoStory />}
-      onHasScene={lessonStore.setHasScene}
-    />
+    <>
+      <ShareLinkReader />
+      <ExperimentPage
+        title={t('galileo.title')}
+        scene={<GalileoScene />}
+        tools={<Hud />}
+        headerExtra={<HeaderSwitch />}
+        story={<GalileoStory />}
+        onHasScene={lessonStore.setHasScene}
+      />
+    </>
   );
 }

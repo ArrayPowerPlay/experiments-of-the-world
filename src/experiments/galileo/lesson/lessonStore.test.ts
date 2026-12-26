@@ -28,7 +28,7 @@ function dropBoth(): void {
 describe('the usual way', () => {
   it('starts with the question, open', () => {
     expect(lesson.getState()).toEqual({
-      step: 'guess', open: true, guess: null, skipped: false, outcome: null, imagined: false, hasScene: true,
+      step: 'guess', open: true, guess: null, skipped: false, outcome: null, imagined: false, hasScene: true, done: [],
     });
   });
 
@@ -317,5 +317,74 @@ describe('without a scene', () => {
   it('keeps the question open while it is not answered', () => {
     lesson.setHasScene(false);
     expect(lesson.getState()).toMatchObject({ step: 'guess', outcome: null });
+  });
+});
+
+describe('places, tuning, replay and imagined world', () => {
+  it('asks for a new guess when the place or tuning changes', () => {
+    lesson.makeGuess(0);
+    lab.setPlace('moon');
+    expect(lesson.getState()).toMatchObject({ step: 'guess', guess: null, outcome: null });
+
+    lesson.makeGuess(1);
+    lab.setTuning(0, { mass: 2, size: 1 });
+    expect(lesson.getState()).toMatchObject({ step: 'guess', guess: null, outcome: null });
+
+    lesson.makeGuess('same');
+    lab.setTuning(1, { mass: 1, size: 1.5 });
+    expect(lesson.getState()).toMatchObject({ step: 'guess', guess: null, outcome: null });
+  });
+
+  it('keeps outcome, guess and step across a replay', () => {
+    lesson.makeGuess(0);
+    dropBoth();
+    const { outcome, guess, step } = lesson.getState();
+    expect(outcome).not.toBeNull();
+    expect(step).toBe('explain');
+
+    lab.replay();
+    expect(lesson.getState()).toMatchObject({ outcome, guess, step });
+  });
+
+  it('switches imagined world off when leaving Earth, and returns to Earth when turning imagined on', () => {
+    lesson.setImagined(true);
+    expect(lesson.getState().imagined).toBe(true);
+    lab.setPlace('mars');
+    expect(lab.getState().world.id).toBe('mars');
+    expect(lesson.getState().imagined).toBe(false);
+
+    lesson.setImagined(true);
+    expect(lab.getState().world.id).toBe('earth');
+    expect(lesson.getState().imagined).toBe(true);
+  });
+
+  it('records completed challenges, keeps them, and counts nothing new on a replay', () => {
+    lesson.tryPlace('moon', 'hammer', 'feather', 2);
+    expect(lab.getState().world.id).toBe('moon');
+    expect(lab.getState().rigHeightM).toBe(2);
+    expect(lesson.getState()).toMatchObject({ step: 'guess', guess: null, done: [] });
+
+    lab.cutRopes([0, 1]);
+    run(5);
+    expect(lesson.getState().done).toEqual(['apollo15']);
+
+    // Replaying keeps done and does not alter outcome or step.
+    const { outcome, step } = lesson.getState();
+    lab.replay();
+    run(6);
+    expect(lesson.getState().done).toEqual(['apollo15']);
+    expect(lesson.getState().outcome).toBe(outcome);
+    expect(lesson.getState().step).toBe(step);
+
+    // Moving to another place keeps previously completed challenges.
+    lesson.tryPlace('vacuum', 'cannonball', 'feather', 10);
+    lab.cutRopes([0, 1]);
+    run(5);
+    expect(lesson.getState().done).toEqual(['apollo15', 'featherTogether']);
+
+    // Starting over on Earth keeps completed challenges.
+    lesson.tryPlace('earth', 'musketBall', 'basketball', 40);
+    dropBoth();
+    expect(lesson.getState().done).toEqual(['apollo15', 'featherTogether', 'lightBeatsHeavy']);
   });
 });

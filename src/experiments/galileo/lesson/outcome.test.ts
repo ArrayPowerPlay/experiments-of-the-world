@@ -1,13 +1,13 @@
 /** Tests of reading a finished drop from the lab. */
 import { describe, expect, it } from 'vitest';
-import { EARTH, OBJECTS, fallTime, imaginedFallTime } from '../physics';
+import { DEFAULT_TUNING, EARTH, OBJECTS, WORLDS, fallTime, imaginedFallTime } from '../physics';
 import { initialLabState } from '../state/labReducer';
 import type { BodyState, LabState, Lane, ObjectId } from '../types';
 import { TOGETHER_S, readOutcome } from './outcome';
 
 /** A released body. */
-function drop(lane: Lane, objectId: ObjectId, heightM = 40, releasedAtS = 5): BodyState {
-  return { lane, objectId, mode: 'released', heightM, x: 1.4, releasedAtS };
+function drop(lane: Lane, objectId: ObjectId, heightM = 40, releasedAtS = 5, tuning = DEFAULT_TUNING): BodyState {
+  return { lane, objectId, mode: 'released', heightM, x: 1.4, releasedAtS, tuning };
 }
 
 /** The lab with these two bodies. */
@@ -40,10 +40,10 @@ describe('readOutcome', () => {
     const outcome = finished(drop(0, 'cannonball'), drop(1, 'musketBall'));
     const heavyS = fallTime(OBJECTS.cannonball, EARTH, 40);
     const lightS = fallTime(OBJECTS.musketBall, EARTH, 40);
-    expect(outcome).toMatchObject({ kind: 'together', first: 'same' });
+    expect(outcome).toMatchObject({ place: 'earth', kind: 'together', first: 'same' });
     expect(outcome.results).toEqual([
-      { lane: 0, objectId: 'cannonball', massKg: 2.722, heightM: 40, fallS: heavyS },
-      { lane: 1, objectId: 'musketBall', massKg: 0.03175, heightM: 40, fallS: lightS },
+      { lane: 0, objectId: 'cannonball', massKg: 2.722, heightM: 40, fallS: heavyS, tuning: DEFAULT_TUNING },
+      { lane: 1, objectId: 'musketBall', massKg: 0.03175, heightM: 40, fallS: lightS, tuning: DEFAULT_TUNING },
     ]);
     expect(outcome.gapS).toBeCloseTo(lightS - heavyS, 12);
     expect(outcome.massRatio).toBeCloseTo(85.73, 1);
@@ -83,5 +83,21 @@ describe('readOutcome', () => {
     const both = finished(drop(0, 'cannonball', 0), drop(1, 'musketBall', 0));
     expect(both).toMatchObject({ kind: 'together', gapS: 0, imaginedSunkM: 0 });
     expect(finished(drop(0, 'cannonball', 40), drop(1, 'musketBall', 0)).imaginedSunkM).toBe(0);
+  });
+
+  it('uses tuned mass and size and the current world', () => {
+    const state: LabState = {
+      ...initialLabState(),
+      world: WORLDS.moon,
+      bodies: [drop(0, 'hammer', 20, 5, { mass: 2, size: 1 }), drop(1, 'feather', 20, 5, { mass: 1, size: 2 })],
+    };
+    const outcome = readOutcome(state, 1000);
+    if (!outcome) throw new Error('both should have landed on the Moon');
+    expect(outcome.place).toBe('moon');
+    expect(outcome.kind).toBe('together');
+    expect(outcome.results[0].tuning).toEqual({ mass: 2, size: 1 });
+    expect(outcome.results[1].tuning).toEqual({ mass: 1, size: 2 });
+    expect(outcome.results[0].massKg).toBeCloseTo(OBJECTS.hammer.massKg * 2, 12);
+    expect(outcome.massRatio).toBeCloseTo((OBJECTS.hammer.massKg * 2) / OBJECTS.feather.massKg, 6);
   });
 });

@@ -10,6 +10,7 @@ import { halfHeight } from './pose';
 import { labStore } from '../../state/labStore';
 import type { Lane } from '../../types';
 import { cameraControl } from '../../../../scene/camera/cameraControl';
+import { isPlaceTransitioning } from '../places/placeRuntime';
 import { bladeTrail } from './trailPoints';
 import { hoverTarget, pick, ropeOnScreen, toDropPlane, type Viewport } from './picking';
 import { hands, LANES, rigFocus, rigView, ropeTracker, swipe, type RigTarget } from './rigCore';
@@ -48,7 +49,7 @@ function connectPointer(canvas: HTMLCanvasElement, getViewport: () => Viewport):
     const before = blade.travel;
     blade.travel += step;
     bladeTrail.add(to, atMs, false);
-    if (blade.travel >= BLADE_MIN_TRAVEL_PX) {
+    if (blade.travel >= BLADE_MIN_TRAVEL_PX && !isPlaceTransitioning()) {
       // The first test also covers the travel made before the press counted as a swipe.
       const from = before < BLADE_MIN_TRAVEL_PX ? blade.start : blade.last;
       const view = getViewport();

@@ -5,7 +5,7 @@
  */
 import { Group, Mesh, type BufferGeometry, type Camera, type Scene, type WebGLRenderer } from 'three';
 import type { Language } from '../../../../i18n';
-import { OBJECTS } from '../../physics';
+import { objectOf } from '../../physics';
 import type { BodyState, LabState, Lane } from '../../types';
 import { rigView } from '../rig/rigCore';
 import type { RigMaterials } from '../rig/rigMaterials';
@@ -156,22 +156,22 @@ export class ImaginedStage {
     copy.fade(presence);
     copy.group.position.set(pose.x, pose.y, COPY_Z);
     copy.group.rotation.z = pose.roll;
-    copy.group.scale.setScalar(rigView.bodies[lane].scale * (0.6 + 0.4 * presence));
+    copy.group.scale.setScalar(rigView.bodies[lane].scale * body.tuning.size * (0.6 + 0.4 * presence));
 
     const isFree = pose.sinceS >= 0;
     const recoil = isFree ? THREAD_RECOIL * (1 - Math.exp(-RECOIL_RATE * pose.sinceS)) : 0;
-    const threadX = isFree ? COPY_X[lane] : pose.x - Math.sin(pose.roll) * tieHeight(body.objectId);
+    const threadX = isFree ? COPY_X[lane] : pose.x - Math.sin(pose.roll) * tieHeight(body);
     const low = Math.min(PEG_Y - 0.1, pose.threadY + recoil);
     this.threads[lane].lay(0, COPY_X[lane], PEG_Y, COPY_Z, threadX, low, COPY_Z, STROKE.thread);
     this.threads[lane].show(1, OPACITY.thread * presence);
 
     const passed = isFree ? Math.min(this.markCount[lane], Math.floor(pose.sinceS / MARK_STEP_S + 1e-6) + 1) : 0;
     this.marks[lane].show(passed, OPACITY.mark * presence);
-    this.layLink(lane, body.objectId, waitingFor(lane, bodies, world, nowS), presence);
+    this.layLink(lane, body, waitingFor(lane, bodies, world, nowS), presence);
   }
 
   /** Dashes from the real object on the ground to its copy, while the copy is still falling. */
-  private layLink(lane: Lane, objectId: BodyState['objectId'], waitingS: number, presence: number): void {
+  private layLink(lane: Lane, body: BodyState, waitingS: number, presence: number): void {
     const link = this.links[lane];
     if (waitingS < 0) {
       link.show(0, 0);
@@ -179,7 +179,7 @@ export class ImaginedStage {
     }
     const real = rigView.bodies[lane];
     const copy = this.poses[lane];
-    const radius = OBJECTS[objectId].displayRadius;
+    const radius = objectOf(body).displayRadius;
     const [dx, dy, dz] = [copy.x - real.x, copy.y - real.y, COPY_Z - real.z];
     const length = Math.hypot(dx, dy, dz);
     const start = radius + 0.12;

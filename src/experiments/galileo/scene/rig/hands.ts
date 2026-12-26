@@ -5,9 +5,9 @@
  * Uses REAL time: the visitor's hand is not in slow motion, and works while the lab is paused.
  */
 import { CARRY_X_MAX, CARRY_X_MIN, HEIGHT_MAX_M, HEIGHT_MIN_M } from '../../layout';
-import { OBJECTS } from '../../physics';
+import { DEFAULT_TUNING, objectOf } from '../../physics';
 import type { LabStore } from '../../state/labStore';
-import type { Lane, ObjectId } from '../../types';
+import type { Lane, ObjectId, Tuning } from '../../types';
 import { stepSpring, type SpringState } from '../../../../scene/motion/dampedSpring';
 
 /** Quickest and slowest follow-up of the hand, rad/s, for the lightest and the heaviest object. */
@@ -28,9 +28,9 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 /** How quickly an object of this weight follows the hand. */
-export function carryFeel(objectId: ObjectId): { omega: number; damping: number } {
+export function carryFeel(objectId: ObjectId, tuning: Tuning = DEFAULT_TUNING): { omega: number; damping: number } {
   const { light, heavy } = MASS_RANGE;
-  const weight = clamp(Math.log(OBJECTS[objectId].massKg / light) / Math.log(heavy / light), 0, 1);
+  const weight = clamp(Math.log(objectOf({ objectId, tuning }).massKg / light) / Math.log(heavy / light), 0, 1);
   return {
     omega: CARRY_OMEGA.light + (CARRY_OMEGA.heavy - CARRY_OMEGA.light) * weight,
     damping: CARRY_DAMPING.light + (CARRY_DAMPING.heavy - CARRY_DAMPING.light) * weight,
@@ -98,7 +98,8 @@ export function createHands(store: LabStore): Hands {
       carries[lane] = null;
       return;
     }
-    const { omega, damping } = carryFeel(store.getState().bodies[lane].objectId);
+    const held = store.getState().bodies[lane];
+    const { omega, damping } = carryFeel(held.objectId, held.tuning);
     stepSpring(carry.height, carry.targetHeightM, omega, damping, deltaS);
     stepSpring(carry.x, carry.targetX, omega, damping, deltaS);
     // The ground stops the spring instead of letting it swing below.

@@ -1,13 +1,13 @@
 /** Tests of the follow shot: it leads the faster body, keeps both while possible, and starts and ends softly. */
 import { describe, expect, it } from 'vitest';
 import { metresToUnits } from '../../layout';
-import { EARTH, momentAt } from '../../physics';
+import { DEFAULT_TUNING, EARTH, momentAt } from '../../physics';
 import type { BodyState, Lane, ObjectId } from '../../types';
 import { HOLD_S, RETURN_S, createShot, followShot } from './followShot';
 
 /** A body released from 40 m at lab time `releasedAtS`. */
 function drop(lane: Lane, objectId: ObjectId, releasedAtS: number | null = 0): BodyState {
-  return { lane, objectId, mode: releasedAtS === null ? 'hanging' : 'released', heightM: 40, x: lane === 0 ? 1.4 : 2.6, releasedAtS };
+  return { lane, objectId, tuning: DEFAULT_TUNING, mode: releasedAtS === null ? 'hanging' : 'released', heightM: 40, x: lane === 0 ? 1.4 : 2.6, releasedAtS };
 }
 /** Shot of two bodies at one lab time. */
 const shotAt = (bodies: readonly [BodyState, BodyState], t: number) => followShot(bodies, EARTH, t, t, createShot());

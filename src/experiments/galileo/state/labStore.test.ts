@@ -2,7 +2,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CARRY_X_MAX, CARRY_X_MIN, HEIGHT_MAX_M, HEIGHT_MIN_M, HEIGHT_START_M, LANE_X } from '../layout';
-import { momentAt } from '../physics';
+import { WORLDS, momentAt } from '../physics';
 import type { LabState, Lane } from '../types';
 import { createLabStore, labStore, useLab, type LabStore } from './labStore';
 
@@ -60,11 +60,15 @@ describe('clock', () => {
 
 describe('actions', () => {
   it('starts with both objects on their ropes', () => {
-    const { bodies, rigHeightM, speed, paused } = createLabStore().getState();
-    expect({ rigHeightM, speed, paused }).toEqual({ rigHeightM: HEIGHT_START_M, speed: 1, paused: false });
+    const { bodies, rigHeightM, speed, paused, replays, world } = createLabStore().getState();
+    expect({ rigHeightM, speed, paused, replays, place: world.id }).toEqual({
+      rigHeightM: HEIGHT_START_M, speed: 1, paused: false, replays: 0, place: 'earth',
+    });
     expect(bodies.map((body) => body.objectId)).toEqual(['cannonball', 'musketBall']);
     bodies.forEach((body, lane) => {
-      expect(body).toMatchObject({ lane, mode: 'hanging', heightM: HEIGHT_START_M, x: LANE_X[lane], releasedAtS: null });
+      expect(body).toMatchObject({
+        lane, mode: 'hanging', heightM: HEIGHT_START_M, x: LANE_X[lane], releasedAtS: null, tuning: { mass: 1, size: 1 },
+      });
     });
   });
 
@@ -202,6 +206,84 @@ describe('actions', () => {
     unsubscribe();
     store.setSpeed(1);
     expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it('switches place, hangs both objects up again, and keeps object, tuning, height and speed', () => {
+    const store = createLabStore();
+    store.setObject(0, 'hammer');
+    store.setTuning(0, { mass: 2, size: 1.5 });
+    store.setRigHeight(15);
+    store.setSpeed(0.5);
+    store.cutRopes([0, 1]);
+    run(store, 1);
+    store.setPlace('moon');
+    const state = store.getState();
+    expect(state.world).toBe(WORLDS.moon);
+    expect(state.rigHeightM).toBe(15);
+    expect(state.speed).toBe(0.5);
+    expect(state.replays).toBe(0);
+    expect(state.bodies[0]).toMatchObject({
+      objectId: 'hammer', mode: 'hanging', heightM: 15, x: LANE_X[0], releasedAtS: null, tuning: { mass: 2, size: 1.5 },
+    });
+    expect(state.bodies[1]).toMatchObject({
+      objectId: 'musketBall', mode: 'hanging', heightM: 15, x: LANE_X[1], releasedAtS: null, tuning: { mass: 1, size: 1 },
+    });
+  });
+
+  it('clamps tuning, ignores non-finite tuning, hangs a released body back, and resets tuning on object change', () => {
+    const store = createLabStore();
+    store.setTuning(0, { mass: 50, size: 0.1 });
+    expect(store.getState().bodies[0].tuning).toEqual({ mass: 10, size: 0.5 });
+    store.setTuning(0, { mass: 0.01, size: 5 });
+    expect(store.getState().bodies[0].tuning).toEqual({ mass: 0.1, size: 2 });
+    const before = store.getState();
+    store.setTuning(0, { mass: Number.NaN, size: 1 });
+    expect(store.getState()).toBe(before);
+    store.cutRopes([0, 1]);
+    run(store, 1);
+    store.setTuning(0, { mass: 2, size: 1 });
+    expect(store.getState().bodies[0]).toMatchObject({ mode: 'hanging', heightM: HEIGHT_START_M, tuning: { mass: 2, size: 1 } });
+    expect(store.getState().bodies[1].mode).toBe('released');
+    store.setObject(0, 'apple');
+    expect(store.getState().bodies[0].tuning).toEqual({ mass: 1, size: 1 });
+  });
+
+  it('replays only when both are released, preserving places and delay starting 0.5 s from now', () => {
+    const store = createLabStore();
+    const initial = store.getState();
+    store.replay();
+    expect(store.getState()).toBe(initial);
+
+    store.cutRopes([0]);
+    run(store, 0.4);
+    const afterOne = store.getState();
+    store.replay();
+    expect(store.getState()).toBe(afterOne);
+
+    store.grab(1);
+    store.carry(1, 20, 3.2);
+    store.letGo(1);
+    const [origA, origB] = store.getState().bodies;
+    const origDelay = origB.releasedAtS! - origA.releasedAtS!;
+    run(store, 3);
+    const nowBefore = store.now();
+    store.replay();
+    const replayed = store.getState();
+    expect(replayed.replays).toBe(1);
+    expect(replayed.bodies[0]).toMatchObject({ mode: 'released', heightM: origA.heightM, x: origA.x });
+    expect(replayed.bodies[1]).toMatchObject({ mode: 'released', heightM: origB.heightM, x: origB.x });
+    expect(replayed.bodies[0].releasedAtS).toBeCloseTo(nowBefore + 0.5, 10);
+    expect(replayed.bodies[1].releasedAtS! - replayed.bodies[0].releasedAtS!).toBeCloseTo(origDelay, 10);
+    expect(height(store, 0)).toBe(origA.heightM);
+    expect(momentAt(replayed.bodies[0], replayed.world, store.now()).speedMps).toBe(0);
+
+    // Second replay increments counter; real release resets it.
+    store.replay();
+    expect(store.getState().replays).toBe(2);
+    store.reset();
+    expect(store.getState().replays).toBe(0);
+    store.cutRopes([0, 1]);
+    expect(store.getState().replays).toBe(0);
   });
 });
 

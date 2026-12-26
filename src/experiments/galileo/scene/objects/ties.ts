@@ -135,5 +135,16 @@ export function* buildTie(id: ObjectId, parts: ObjectParts): Steps<ModelPart[]> 
       });
       return [ropes([...threads, ...knot(r, 0.011)])];
     }
+    case 'hammer': {
+      // A short sling looped around the hammer neck just under the steel head, tied to a knot at the top.
+      const neckY = r * 0.56;
+      const sling = cord(curveThrough(16, (q) => {
+        const a = q * 2 * Math.PI;
+        return new Vector3(Math.cos(a) * r * 0.19, neckY, Math.sin(a) * r * 0.15);
+      }, true), 0.011, 32, 6, true);
+      const riserLeft = cord(curveThrough(6, (q) => new Vector3(-r * 0.16 * (1 - q), neckY + (r - neckY) * q, r * 0.04 * (1 - q))), 0.01, 14, 5);
+      const riserRight = cord(curveThrough(6, (q) => new Vector3(r * 0.16 * (1 - q), neckY + (r - neckY) * q, -r * 0.04 * (1 - q))), 0.01, 14, 5);
+      return [ropes([sling, riserLeft, riserRight, ...knot(r + 0.012, 0.02)])];
+    }
   }
 }

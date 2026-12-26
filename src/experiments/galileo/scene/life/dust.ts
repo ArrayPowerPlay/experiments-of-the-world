@@ -39,11 +39,12 @@ void main() {
 
 const fragmentShader = /* glsl */ `
 uniform vec3 uColour;
+uniform float uAirOpacity;
 varying vec2 vCorner;
 varying float vGlow;
 void main() {
   float soft = clamp(1.0 - length(vCorner), 0.0, 1.0);
-  gl_FragColor = vec4(uColour, soft * soft * vGlow * 0.6);
+  gl_FragColor = vec4(uColour, soft * soft * vGlow * 0.6 * uAirOpacity);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
@@ -69,6 +70,7 @@ export function createDust(): LifePart {
       uSize: { value: new Vector3(10, 7, 10) },
       uSun: { value: new Vector3(...SUN_POSITION).normalize() },
       uColour: { value: new Color(LIGHT.sunColor).multiplyScalar(1.6) },
+      uAirOpacity: { value: 1 },
     },
   });
   const object = new Mesh(geometry, material);

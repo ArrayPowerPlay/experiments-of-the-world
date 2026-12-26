@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { BoxGeometry, InstancedMesh, MeshBasicMaterial, Object3D, Vector3, type Group } from 'three';
 import { PALETTE } from '../../../../scene/look';
 import { metresToUnits } from '../../layout';
-import { OBJECTS, momentAt } from '../../physics';
+import { momentAt, objectOf } from '../../physics';
 import { labStore, useLab } from '../../state/labStore';
 import type { BodyState, LabState, World } from '../../types';
 import { ObjectModel } from '../objects/ObjectModel';
@@ -83,10 +83,12 @@ function useThreads(capacity: number): Threads {
 /** Copies and marks of one lane. The copies of the hanging object are mounted in advance, so the cut never stutters. */
 export function LaneAfterImages({ shown }: { shown: ShownDrop }) {
   const { drop, body, visibility } = shown;
-  const id = (drop ?? body).objectId;
+  const active = drop ?? body;
+  const id = active.objectId;
+  const size = active.tuning.size;
   const world = useLab(selectWorld);
-  const stride = copyStride(id, world);
-  const capacity = tickCapacity(id, world);
+  const stride = copyStride(active, world);
+  const capacity = tickCapacity(active, world);
   const depth = copyDepth(id);
   const enhanced = hasEnhancedCopy(id);
   const enhancedPart = useMemo(() => (enhanced ? objectParts(id).ghost[0] ?? null : null), [enhanced, id]);
@@ -103,7 +105,7 @@ export function LaneAfterImages({ shown }: { shown: ShownDrop }) {
 
   useEffect(() => {
     if (!drop || drop.releasedAtS === null) return;
-    const radius = OBJECTS[drop.objectId].displayRadius;
+    const radius = objectOf(drop).displayRadius;
     for (const [i, tick] of ticks.entries()) {
       const at = drop.releasedAtS + tick.sinceReleaseS;
       const moment = momentAt(drop, world, at);
@@ -122,11 +124,12 @@ export function LaneAfterImages({ shown }: { shown: ShownDrop }) {
   useFrame(({ camera }) => {
     const passed = countPassed(sinceRelease(drop), ticks.length);
     marks.show(passed, MARK_OPACITY * visibility);
+    const radius = objectOf(active).displayRadius;
     copies.current?.children.forEach((copy, i) => {
       const place = places.current[i];
       copy.visible = place !== undefined && i * stride < passed && (ticks[i * stride]?.hasCopy ?? false);
       if (!place || !copy.visible) return;
-      copy.scale.setScalar(pushBehind(copy.position.copy(place), camera.position, depth * OBJECTS[id].displayRadius));
+      copy.scale.setScalar(size * pushBehind(copy.position.copy(place), camera.position, depth * radius));
     });
   });
 
@@ -164,7 +167,7 @@ export function EqualTimeLinks({ first, second }: { first: ShownDrop; second: Sh
       const ends = [a, b].map((body) => {
         const moment = momentAt(body, world, at);
         const { x } = bodyPose(body, moment, at, pose);
-        return { x, y: metresToUnits(moment.heightM), radius: OBJECTS[body.objectId].displayRadius * 1.05 };
+        return { x, y: metresToUnits(moment.heightM), radius: objectOf(body).displayRadius * 1.05 };
       });
       const [p, q] = ends;
       if (!p || !q) continue;

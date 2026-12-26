@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
 import { Group, Mesh, Vector3, type BufferGeometry } from 'three';
 import { LANE_X, metresToUnits } from '../../layout';
-import { fallDistance, OBJECTS } from '../../physics';
+import { fallDistance, objectOf, OBJECTS } from '../../physics';
 import { labStore } from '../../state/labStore';
 import type { Lane, ObjectId } from '../../types';
 import { LANES, rigView, ropeLength, ropeTopY, ropeTracker, swipe } from './rigCore';
@@ -17,7 +17,7 @@ import { lowerRope, ROPE_POINTS, smoothstep, upperRope } from './ropeMotion';
  * falls by itself, straight to the ground, like any small dense thing.
  */
 const SLIPS_OFF: Readonly<Record<ObjectId, boolean>> = {
-  cannonball: false, musketBall: false, apple: false, basketball: false, pingPongBall: true, feather: true,
+  cannonball: false, musketBall: false, apple: false, basketball: false, pingPongBall: true, feather: true, hammer: false,
 };
 
 /** True when the tie of this object stays on it after the cut. */
@@ -86,7 +86,7 @@ class LaneRope {
     const full = ropeLength(lane);
     const since = nowS - rope.atS;
     const isCut = rope.state === 'cut';
-    const radius = OBJECTS[body.objectId].displayRadius;
+    const radius = objectOf(body).displayRadius;
 
     // A tight rope shines for a blink when the blade bites; a focused one glows.
     const bite = swipe.isPending(lane) ? 0.5 : isCut && since >= 0 ? 0.5 * Math.exp(-since / 0.05) : 0;

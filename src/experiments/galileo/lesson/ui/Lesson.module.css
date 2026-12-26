@@ -87,6 +87,72 @@ aside.believed h3 {
   transform: rotate(-3deg);
 }
 
+/* ---- Challenges: an ink circle that gets its copper stamp ---- */
+
+.challengeBox {
+  margin: 1rem 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--twine);
+}
+
+.challenges {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.challenges li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 0.625rem;
+  margin-bottom: 0.625rem;
+  line-height: 1.35;
+}
+
+.challenges strong {
+  display: block;
+  color: var(--copper);
+}
+
+.stampRing {
+  fill: rgb(255 246 220 / 60%);
+  stroke: var(--ink-soft);
+  stroke-width: 1.6;
+}
+
+.challenges li[data-done='true'] .stampRing {
+  stroke: var(--copper);
+  stroke-width: 2.4;
+}
+
+.stampMark {
+  stroke: var(--copper);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-origin: 14px 14px;
+  animation: stampDown 0.35s cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+@keyframes stampDown {
+  from {
+    opacity: 0;
+    transform: scale(1.8) rotate(-12deg);
+  }
+}
+
+.apolloNote {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stampMark {
+    animation: none;
+  }
+}
+
 /* ---- Small windows ---- */
 
 @media (width < 700px) {

@@ -38,6 +38,14 @@ const DRAWINGS: Record<ObjectId, ReactNode> = {
       <path d="M7 45C14 32 24 19 38 7M18 30L17 21M23 24L22 14M22 27L31 27M28 20L37 18" fill="none" stroke="#8a7355" strokeWidth="1.4" strokeLinecap="round" />
     </>
   ),
+  hammer: (
+    <>
+      <rect x="21" y="13" width="6" height="31" rx="2.5" fill="#9c6a3c" stroke="#5d3b1e" strokeWidth="1.2" />
+      <rect x="20.5" y="14" width="7" height="3" rx="1" fill="#777a80" />
+      <path d="M9 7H29L41 11.5L39 14.5L29 13H9Z" fill="#6b6e74" stroke="#3c3f44" strokeWidth="1.2" strokeLinejoin="round" />
+      <path d="M10 8.2H29L39 11.6" fill="none" stroke="#d5d8dc" strokeWidth="1" opacity="0.65" strokeLinecap="round" />
+    </>
+  ),
 };
 
 /** Shows one object, 48 pixels large, standing on the lower edge. */

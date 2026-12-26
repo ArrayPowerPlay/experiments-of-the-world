@@ -103,7 +103,7 @@ function band(at: Vec3, inner: Vec3, thick = 0.018): BufferGeometry[] {
 /** Heights at which the mast is tied to the tower. Between the climbing pegs and clear of the start height. */
 const BRACE_Y = [3.3, 6.4, 9.5, 12.1];
 
-/** Everything that stands still: mast, feet, braces, pegs, pulley head. */
+/** Everything that stands still on every place: mast, feet, pegs, pulley head. */
 export function buildFrame(): { wood: BufferGeometry; iron: BufferGeometry } {
   const { x, z, top } = MAST;
   const wood: BufferGeometry[] = [];
@@ -125,15 +125,6 @@ export function buildFrame(): { wood: BufferGeometry; iron: BufferGeometry } {
     iron.push(placed(new RoundedBoxGeometry(0.34, 0.035, 0.12, 1, 0.01), [x, 0.205, z + s * 1.36]));
     iron.push(rod([x, 0.2, z + s * 1.36], [x, 0.28, z + s * 1.36], 0.035, 8));
   }
-
-  // Braces: from the back of the mast to the tower wall, where they vanish between the columns.
-  BRACE_Y.forEach((y, i) => {
-    // The bell chamber is slimmer than the galleries below it.
-    const wallX = TOWER.x + Math.tan(TOWER.leanRad) * y + (y > BELFRY.floor ? 0.95 : 1.35);
-    wood.push(strut([x + 0.06, y, z - HALF - 0.07], [wallX, y, -0.62], 0.13, 10 + i));
-    wood.push(strut([x - 0.02, y - 0.62, z - HALF - 0.055], [wallX + 0.45, y - 0.05, -0.55], 0.09, 15 + i));
-    iron.push(placed(new RoundedBoxGeometry(0.2, 0.2, 0.03, 1, 0.01), [x, y, z - HALF - 0.012]));
-  });
 
   // Climbing pegs through the mast, left and right in turn; they stop short of the counterweight and the carriage rail.
   for (let i = 0; i < 27; i++) {
@@ -162,6 +153,21 @@ export function buildFrame(): { wood: BufferGeometry; iron: BufferGeometry } {
   }
   // An iron stay keeps the overhanging head from tipping forward.
   iron.push(rod([weight.x + 0.06, y - 0.07, weight.z - 0.1], [x - 0.1, top - 0.55, z + HALF + 0.02], 0.02, 8));
+  return { wood: merged(wood), iron: merged(iron) };
+}
+
+/** The four timber braces tying the mast to the Leaning Tower (Earth and vacuum chamber only). */
+export function buildBraces(): { wood: BufferGeometry; iron: BufferGeometry } {
+  const { x, z } = MAST;
+  const wood: BufferGeometry[] = [];
+  const iron: BufferGeometry[] = [];
+  BRACE_Y.forEach((y, i) => {
+    // The bell chamber is slimmer than the galleries below it.
+    const wallX = TOWER.x + Math.tan(TOWER.leanRad) * y + (y > BELFRY.floor ? 0.95 : 1.35);
+    wood.push(strut([x + 0.06, y, z - HALF - 0.07], [wallX, y, -0.62], 0.13, 10 + i));
+    wood.push(strut([x - 0.02, y - 0.62, z - HALF - 0.055], [wallX + 0.45, y - 0.05, -0.55], 0.09, 15 + i));
+    iron.push(placed(new RoundedBoxGeometry(0.2, 0.2, 0.03, 1, 0.01), [x, y, z - HALF - 0.012]));
+  });
   return { wood: merged(wood), iron: merged(iron) };
 }
 

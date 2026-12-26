@@ -10,9 +10,10 @@ Bản hiện tại đẹp nhưng chưa cho người xem thấy điều bất ng�
 
 **Cập nhật 2026-12-25:** phần chữ bài Eratosthenes đã lên web. Chủ dự án giao cho chọn: đã làm ba thử thách, đường nối hai bài, và **trang chủ (mục 4)**.
 Chủ dự án đã duyệt hình trang chủ và cho đưa các phần này lên web.
+**Cập nhật 2026-12-26:** chủ dự án đã duyệt mục 3B và thành phố thứ ba, cho đưa lên web sau khi bỏ các góc máy định sẵn.
 
 **Làm tiếp, theo thứ tự:**
-1. Mục 3B (đang làm), rồi bài tiếp theo (5.2 Newton): hỏi chủ dự án các chỗ (đề xuất).
+1. Bài 5.2 Newton (đang làm). Chủ dự án giao cho chọn các chỗ (đề xuất).
 2. Commit và push: hỏi lại mỗi lần.
 
 ## 0. Chốt với chủ dự án trước khi code
@@ -95,12 +96,13 @@ Còn yếu, chủ dự án giao em tự soát và sửa nếu cần (2026-12-24)
 - [ ] Chưa đo độ mượt của cuộn giấy và camera trên máy có card đồ hoạ thật
 
 ### 3B. Phần còn lại
-- [ ] Thử thách: lông vũ chạm đất cùng lúc với đạn thần công; vật nhẹ thắng vật nặng; làm lại màn búa và lông vũ của Apollo 15
-- [ ] Tham số, bốn nơi thả, khung cảnh đổi theo nơi
-- [ ] Quay chậm và xem lại từ nhiều góc máy
-- [ ] Âm thanh: gió, dây đứt, tiếng chạm đất. Mặc định tắt, có nút bật
-- [ ] Link chia sẻ giữ nguyên tham số. Test: mở link ra đúng tham số cũ
-- [ ] Bản nhẹ cho điện thoại
+- [x] Thử thách: lông vũ chạm đất cùng lúc với đạn thần công; vật nhẹ thắng vật nặng; làm lại màn búa và lông vũ của Apollo 15
+- [x] Tham số (khối lượng 0,1–10 lần, kích thước 0,5–2 lần), bốn nơi thả, khung cảnh đổi theo nơi như sách dựng hình
+- [x] Quay chậm và nút xem lại. Bỏ bốn góc máy định sẵn theo ý chủ dự án (2026-12-26)
+- [x] Âm thanh: gió, dây đứt, tiếng chạm đất. Mặc định tắt, có nút bật. Chủ dự án duyệt chung cả mục, chưa nhận xét riêng về tiếng
+- [x] Link chia sẻ giữ nguyên tham số. Test: mở link ra đúng tham số cũ
+- [~] Bản nhẹ cho điện thoại: máy vẽ chậm thì hình tự giảm độ nét từng nấc. Đã thử trên trang thật ở máy vẽ bằng phần mềm (1,75 → 1). **Chưa thử trên điện thoại thật**
+- [x] **DỪNG**: chủ dự án duyệt mục 3B (2026-12-26: "oke rồi đó em", bỏ các góc máy định sẵn)
 - [x] Thông báo dễ hiểu khi máy không có WebGL
 - [x] E2E: người xem mở trang, cắt dây, thấy kết quả đúng với phép tính
 

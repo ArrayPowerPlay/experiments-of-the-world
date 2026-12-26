@@ -44,6 +44,7 @@ export const vi: Record<MessageKey, string> = {
   'object.basketball': 'Bóng rổ',
   'object.pingPongBall': 'Bóng bàn',
   'object.feather': 'Lông vũ',
+  'object.hammer': 'Búa',
 
   'story.label': 'Câu chuyện',
   'story.steps': 'Các bước của câu chuyện',

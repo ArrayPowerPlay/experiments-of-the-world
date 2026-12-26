@@ -110,7 +110,7 @@ test('try the feather hangs cannonball and feather at 10 m and asks for a new gu
   await skipToLanding(page);
   await ensureStoryOpen(page);
 
-  await page.getByRole('button', { name: en['lesson.explain.feather'] }).click();
+  await page.getByRole('button', { name: en['lesson.explain.feather'], exact: true }).click();
   await waitForBeam(page, 10);
 
   await expect(page.getByText(en['lesson.guess.question'])).toBeVisible();
@@ -176,7 +176,7 @@ test('the whole path works by keyboard only', async ({ page }) => {
   }
 
   await expect(page.getByRole('heading', { name: en['lesson.explain.title'] })).toBeVisible();
-  const feather = page.getByRole('button', { name: en['lesson.explain.feather'] });
+  const feather = page.getByRole('button', { name: en['lesson.explain.feather'], exact: true });
   await feather.focus();
   await page.keyboard.press('Enter');
   await waitForBeam(page, 10);

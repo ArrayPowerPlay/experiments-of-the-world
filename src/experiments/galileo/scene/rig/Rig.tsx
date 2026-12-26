@@ -11,8 +11,9 @@ import { BladeTrail } from './BladeTrail';
 import { CutSparks } from './CutSparks';
 import { FocusRing } from './FocusRing';
 import { HeightMarks } from './HeightMarks';
+import { getBracePose } from '../places/placeRuntime';
 import { rigView } from './rigCore';
-import { buildBeamLashings, buildCarriage, buildFrame, buildWeight, buildWheel, HOIST, WEIGHT_SUM_Y, wheelPlaces } from './rigGeometry';
+import { buildBeamLashings, buildBraces, buildCarriage, buildFrame, buildWeight, buildWheel, HOIST, WEIGHT_SUM_Y, wheelPlaces } from './rigGeometry';
 import { useRigMaterials, type RigMaterials } from './rigMaterials';
 import { RigPointer } from './RigPointer';
 import { RopeGeometry } from './ropeMesh';
@@ -26,6 +27,7 @@ const HOIST_EYE_Y = 0.46;
 /** Mast, carriage with beam, hoist and counterweight as Three.js objects with one update per frame. */
 export class RigMachine {
   readonly group = new Group();
+  private readonly braces = new Group();
   private readonly carriage = new Group();
   private readonly weight = new Group();
   private readonly wheels: Mesh[] = [];
@@ -41,6 +43,11 @@ export class RigMachine {
     const frame = buildFrame();
     this.add(this.group, frame.wood, materials.wood);
     this.add(this.group, frame.iron, materials.iron);
+    const braces = buildBraces();
+    this.braces.name = 'rig-braces';
+    this.add(this.braces, braces.wood, materials.wood);
+    this.add(this.braces, braces.iron, materials.iron);
+    this.group.add(this.braces);
     const carriage = buildCarriage();
     this.add(this.carriage, carriage.wood, materials.movingWood);
     this.add(this.carriage, carriage.iron, materials.iron);
@@ -124,6 +131,9 @@ export class RigMachine {
     this.weightRope.setLine(weightX, HOIST.y, weightX, weightY - 0.03, HOIST.weight.z);
     this.weightRope.update(HOIST.y - eyeY + 0.6);
     for (const wheel of this.wheels) wheel.rotation.z = beamY / HOIST.wheelRadius;
+    const bracePose = getBracePose();
+    this.braces.visible = bracePose.visible && bracePose.scale > 0.005;
+    this.braces.scale.set(1, Math.max(0.001, bracePose.scale), 1);
   }
 
   /** Frees all shapes; the materials belong to `useRigMaterials`. */

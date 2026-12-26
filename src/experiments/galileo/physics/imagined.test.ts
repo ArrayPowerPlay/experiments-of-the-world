@@ -1,11 +1,11 @@
 /** Tests of the imagined world: steady speed proportional to weight, tied to the real fall time of the heavier object. */
 import { describe, expect, it } from 'vitest';
 import type { BodyState, Lane, ObjectId } from '../types';
-import { EARTH, OBJECTS, fallTime, imaginedFallTime, imaginedMomentAt } from './index';
+import { DEFAULT_TUNING, EARTH, OBJECTS, fallTime, imaginedFallTime, imaginedMomentAt } from './index';
 
 /** A body released at lab time 10. */
-function released(lane: Lane, objectId: ObjectId, heightM = 40, releasedAtS = 10): BodyState {
-  return { lane, objectId, mode: 'released', heightM, x: 1.4, releasedAtS };
+function released(lane: Lane, objectId: ObjectId, heightM = 40, releasedAtS = 10, tuning = DEFAULT_TUNING): BodyState {
+  return { lane, objectId, mode: 'released', heightM, x: 1.4, releasedAtS, tuning };
 }
 
 const { cannonball, musketBall } = OBJECTS;
@@ -90,5 +90,14 @@ describe('imaginedMomentAt', () => {
   it('counts a body let go on the ground as landed at once', () => {
     const grounded = released(0, 'cannonball', 0);
     expect(imaginedMomentAt(grounded, [grounded, PAIR[1]], EARTH, 10)).toEqual({ heightM: 0, speedMps: 0, landed: true, landsAtS: 10 });
+  });
+
+  it('respects tuning mass when choosing the heavier body and scaling fall times', () => {
+    const lightBall = released(0, 'cannonball', 40, 10, { mass: 0.1, size: 1 });
+    const heavyApple = released(1, 'apple', 40, 10, { mass: 10, size: 1 });
+    const pair = [lightBall, heavyApple] as const;
+    const heavyTime = imaginedMomentAt(heavyApple, pair, EARTH, 11).landsAtS! - 10;
+    const lightTime = imaginedMomentAt(lightBall, pair, EARTH, 11).landsAtS! - 10;
+    expect(lightTime / heavyTime).toBeCloseTo((OBJECTS.apple.massKg * 10) / (OBJECTS.cannonball.massKg * 0.1), 10);
   });
 });

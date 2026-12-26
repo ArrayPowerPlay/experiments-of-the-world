@@ -4,7 +4,7 @@
  * rope) is decoration, fades out where the body leaves or lands, and never changes the height or the time of a fall.
  */
 import { LANE_X, metresToUnits, ROPE_LENGTH } from '../../layout';
-import { OBJECTS } from '../../physics';
+import { OBJECTS, objectOf } from '../../physics';
 import type { BodyMoment, BodyState } from '../../types';
 import { objectParts } from '../objects/library';
 import { smoothstep, swayAngle } from './ropeMotion';
@@ -67,9 +67,9 @@ export function featherHalfHeight(roll: number): number {
   return featherTable[low]! + (featherTable[low + 1]! - featherTable[low]!) * (at - low);
 }
 
-/** Distance from the lowest point to the middle for any object at any turn. */
-export function halfHeight(objectId: BodyState['objectId'], roll: number): number {
-  return objectId === 'feather' ? featherHalfHeight(roll) : OBJECTS[objectId].displayRadius;
+/** Distance from the lowest point to the middle for any object at any turn, scaled by `size`. */
+export function halfHeight(objectId: BodyState['objectId'], roll: number, size = 1): number {
+  return (objectId === 'feather' ? featherHalfHeight(roll) : OBJECTS[objectId].displayRadius) * size;
 }
 
 /** Pose of `body`, whose physical moment at lab time `nowS` is `moment`. Writes into `out` when given (no allocation). */
@@ -83,7 +83,7 @@ export function bodyPose(body: BodyState, moment: BodyMoment, nowS: number, out:
     // A body dropped from the hand is (practically) never at the exact lane position and starts without any sway.
     if (body.x === LANE_X[body.lane]) {
       roll = sway;
-      x += sway * (ROPE_LENGTH + OBJECTS[body.objectId].displayRadius);
+      x += sway * (ROPE_LENGTH + objectOf(body).displayRadius);
     }
   }
   if (since > 0) {
@@ -101,7 +101,7 @@ export function bodyPose(body: BodyState, moment: BodyMoment, nowS: number, out:
     }
   }
   out.x = x;
-  out.y = metresToUnits(moment.heightM) + halfHeight(body.objectId, roll);
+  out.y = metresToUnits(moment.heightM) + halfHeight(body.objectId, roll, body.tuning.size);
   out.z = 0;
   out.roll = roll;
   return out;

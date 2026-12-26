@@ -4,13 +4,92 @@
  * Lengths are scene units. How much happens follows the kinetic energy at impact; sizes are drawn larger than life,
  * like the objects themselves.
  */
+import { PALETTE } from '../../../../scene/look';
 import { UNITS_PER_METRE } from '../../layout';
-import { OBJECTS, fallSpeed, fallTime } from '../../physics';
-import type { ObjectId, World } from '../../types';
+import { fallSpeed, fallTime } from '../../physics';
+import type { DropObject, PlaceId, World } from '../../types';
 
 /** Lab seconds until the last dust, and the ring, are gone. */
 export const DUST_LIFE_S = 2.4;
 export const RING_LIFE_S = 1.3;
+
+/** Visual style of landing effects for a place. */
+export interface LandingStyle {
+  readonly hasPuffs: boolean;
+  readonly hasRing: boolean;
+  /** Multiplier on grain count (0..1). */
+  readonly grainAmount: number;
+  /** Multiplier on grain size. */
+  readonly grainSizeScale: number;
+  /** Multiplier on grain launch speed (slower on Moon). */
+  readonly grainSpeedScale: number;
+  readonly grainColours: readonly [string, string, string, string];
+  readonly puffLit: string;
+  readonly puffShade: string;
+  readonly markHalo: string;
+  readonly markBruise: string;
+  readonly markOpacity: number;
+}
+
+const LANDING_STYLES: Record<PlaceId, LandingStyle> = {
+  earth: {
+    hasPuffs: true,
+    hasRing: true,
+    grainAmount: 1,
+    grainSizeScale: 1,
+    grainSpeedScale: 1,
+    grainColours: [PALETTE.paving, PALETTE.pavingDark, PALETTE.soilLight, PALETTE.stone],
+    puffLit: PALETTE.dust,
+    puffShade: PALETTE.pavingDark,
+    markHalo: PALETTE.pavingLight,
+    markBruise: PALETTE.soilDark,
+    markOpacity: 1,
+  },
+  vacuum: {
+    hasPuffs: false,
+    hasRing: false,
+    grainAmount: 0.12,
+    grainSizeScale: 0.72,
+    grainSpeedScale: 0.55,
+    grainColours: [PALETTE.paving, PALETTE.pavingDark, PALETTE.stoneDark, PALETTE.stone],
+    puffLit: PALETTE.dust,
+    puffShade: PALETTE.pavingDark,
+    markHalo: PALETTE.pavingLight,
+    markBruise: PALETTE.soilDark,
+    markOpacity: 0.55,
+  },
+  moon: {
+    hasPuffs: false,
+    hasRing: false,
+    grainAmount: 0.9,
+    grainSizeScale: 1.35,
+    grainSpeedScale: 0.58,
+    grainColours: ['#9c9a94', '#7e7c77', '#5e5d5a', '#b6b3ac'],
+    puffLit: '#b6b3ac',
+    puffShade: '#696865',
+    markHalo: '#a5a39c',
+    markBruise: '#46474a',
+    markOpacity: 0.85,
+  },
+  mars: {
+    hasPuffs: true,
+    hasRing: true,
+    grainAmount: 1,
+    grainSizeScale: 1.08,
+    grainSpeedScale: 0.85,
+    grainColours: ['#b96f4a', '#965336', '#c98863', '#6e3f2c'],
+    puffLit: '#cf8e67',
+    puffShade: '#7d4a34',
+    markHalo: '#c6835c',
+    markBruise: '#5a3222',
+    markOpacity: 0.9,
+  },
+};
+
+/** Returns the landing dust, grain and mark style matching `world`. */
+export function landingStyleFor(world: World): LandingStyle {
+  return LANDING_STYLES[world.id];
+}
 
 /** Impact energy (joules) that counts as full strength: about a cannonball from the top of the rig. */
 const FULL_ENERGY_J = 1050;
@@ -43,8 +122,7 @@ export function seeded(seed: number): () => number {
 }
 
 /** How hard the object hits, 0..1: a compressed measure of its kinetic energy after falling `heightM`. */
-export function impactStrength(id: ObjectId, heightM: number, world: World): number {
-  const object = OBJECTS[id];
+export function impactStrength(object: DropObject, heightM: number, world: World): number {
   const speed = fallSpeed(object, world, fallTime(object, world, heightM));
   return clamp01(((0.5 * object.massKg * speed * speed) / FULL_ENERGY_J) ** STRENGTH_POWER);
 }

@@ -1,11 +1,12 @@
 /**
- * Turns a finished drop into three or four plain paragraphs: what happened, what that says about the guess,
- * why the heavier one is not faster, and what the air does. No formulas; those are in deepDive.ts.
- * Every number is the visitor's own.
+ * Turns a finished drop into plain paragraphs: what happened, what that says about the guess,
+ * why the heavier one is not faster, what the air (or lack of air) and gravity do, and what changed if the visitor tuned mass or size.
+ * No formulas; those are in deepDive.ts. Every number is the visitor's own.
+ * Earth with default tuning keeps its original wording word for word.
  */
 import type { Language } from '../../../i18n';
 import type { DropResult, Guess, Outcome } from '../lesson/outcome';
-import type { ObjectId } from '../types';
+import type { ObjectId, PlaceId, Tuning } from '../types';
 
 /** How names, numbers and units are written in the visitor's language. */
 export interface ExplainWords {
@@ -48,6 +49,10 @@ interface Facts {
   /** The object to try next to two equal ones, and whether it is lighter than they are. */
   partner: string;
   partnerIsLighter: boolean;
+  /** True when the pair is the feather and cannonball (the great no-air moment). */
+  isFeatherCannonball: boolean;
+  /** True when the pair is the hammer and feather on the Moon (Apollo 15). */
+  isHammerFeather: boolean;
 }
 
 /** What the guess was, seen from the result: null = no guess. */
@@ -67,9 +72,23 @@ interface Prose {
 /** Capital letter at the start of a sentence. */
 const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-/** The answer to "surely it is pulled harder?", the heart of the lesson. */
+/** True when a body has default mass and size. */
+const isDefaultTuning = (tuning: Tuning) => tuning.mass === 1 && tuning.size === 1;
+
+/** The answer to "surely it is pulled harder?", the heart of the lesson on Earth. */
 const englishPull = ({ heavy, ratio }: Facts) =>
   `But surely the heavier one is pulled harder? Yes, the Earth pulls ${heavy} about ${ratio} times as hard. But it is also that many times harder to get moving, as a loaded lorry is harder to push off than a bicycle. The two cancel out exactly, so weight alone makes nothing fall faster.`;
+
+/** Place-aware version of the pull paragraph for non-Earth places. */
+function englishPullAt(f: Facts, place: PlaceId): string {
+  const body = place === 'moon' ? 'the Moon' : place === 'mars' ? 'Mars' : 'the Earth';
+  const gravity = place === 'moon'
+    ? ' The Moon pulls more gently than Earth, so everything falls more slowly here, but equally so.'
+    : place === 'mars'
+      ? ' Mars pulls more gently than Earth, so everything falls more slowly here, but equally so.'
+      : '';
+  return `But surely the heavier one is pulled harder? Yes, ${body} pulls ${f.heavy} about ${f.ratio} times as hard. But it is also that many times harder to get moving, as a loaded lorry is harder to push off than a bicycle. The two cancel out exactly, so weight alone makes nothing fall faster.${gravity}`;
+}
 
 const ENGLISH: Prose = {
   name: (label, _id, side) => `the ${side === undefined ? '' : side === 0 ? 'left ' : 'right '}${label.toLowerCase()}`,
@@ -140,13 +159,73 @@ function englishGuess(f: Facts, guess: GuessKind, together: boolean): string[] {
     together && won && f.gapShows ? `It was ahead, too, though only by a hair. ${cap(old)}` : `But ${old}`}`];
 }
 
-/** The answer to "nặng hơn thì phải bị kéo mạnh hơn chứ?", the heart of the lesson. */
+/** Place-aware guess paragraph for Moon, vacuum chamber, and Mars. */
+function englishGuessAt(f: Facts, guess: GuessKind, together: boolean, place: PlaceId): string[] {
+  if (guess === 'none') return [];
+  const hasAir = place === 'mars';
+  if (guess === 'together') {
+    if (hasAir) {
+      return [together
+        ? 'You guessed that they would land together, and so they did. Now for the interesting part: why?'
+        : 'You guessed that they would land together. Without any air you would be exactly right. Even Mars has a thin whisper of air that slowed one down a little.'];
+    }
+    return ['You guessed that they would land together, and they did! With no air in the way, both fall at the exact same rate.'];
+  }
+  const chosen = guess === 'heavy' ? f.heavy : f.light;
+  const won = chosen === f.fast;
+  const start = `You guessed that ${chosen} would land first.`;
+  if (!together && won) {
+    return [guess === 'heavy'
+      ? `${start} It did! But the reason is not the one that comes to mind first.`
+      : `${start} It did, although it is the lighter one! But being light is not the reason either.`];
+  }
+  const body = place === 'moon' ? 'the Moon' : place === 'mars' ? 'Mars' : 'the Earth';
+  if (guess === 'light') {
+    return [`${start} That is a sensible thought: light things are easy to set moving. But ${body} pulls them less, too, so they gain nothing.${
+      together && won && f.gapShows ? ' It was ahead only by a hair.' : ''}`];
+  }
+  const old = `if weight decided the speed, ${f.light} would ${f.sunk ? `have come down only ${f.sunk}` : 'hardly have left its place'} by the time ${f.heavy} landed.`;
+  return [`${start} That is a sensible guess: in your hand it feels much heavier. ${
+    together && won && f.gapShows ? `It was ahead, too, though only by a hair. ${cap(old)}` : `But ${old}`}`];
+}
+
+/** Describes what the visitor tuned on either object (English). */
+function englishTuning(outcome: Outcome, words: ExplainWords, hasAir: boolean): string | null {
+  const notes: string[] = [];
+  for (const result of outcome.results) {
+    const { mass, size } = result.tuning;
+    if (mass === 1 && size === 1) continue;
+    const objName = ENGLISH.name(words.objectName(result.objectId), result.objectId);
+    const parts: string[] = [];
+    if (mass !== 1) parts.push(`mass to ${words.times(mass)} times normal`);
+    if (size !== 1) parts.push(`size to ${words.times(size)} times normal`);
+    notes.push(`You changed the ${objName.replace(/^the /, '')}: ${parts.join(' and ')}.`);
+  }
+  if (notes.length === 0) return null;
+  const lesson = hasAir
+    ? ' Without air, a different mass would change nothing. With air it does: the heavier and the more compact an object is, the more easily it cuts through.'
+    : ' Where there is no air, heavy or light, large or small, everything falls alike.';
+  return notes.join(' ') + lesson;
+}
+
+/** The answer to "nặng hơn thì phải bị kéo mạnh hơn chứ?", the heart of the lesson on Earth. */
 const vietnamesePull = ({ heavy, ratio }: Facts) =>
   `Nhưng nặng hơn thì phải bị kéo mạnh hơn chứ? Đúng vậy. Trái Đất kéo ${heavy} mạnh gấp khoảng ${ratio} lần. Có điều, làm cho nó chuyển động cũng khó hơn đúng chừng ấy lần, giống như đẩy một chiếc xe tải chở đầy hàng khó hơn nhiều so với đẩy một chiếc xe đạp. Hai điều đó bù trừ nhau vừa khít. Vì thế, chỉ riêng việc nặng hơn không làm vật rơi nhanh hơn.`;
 
+/** Place-aware version of the pull paragraph for non-Earth places (Vietnamese). */
+function vietnamesePullAt(f: Facts, place: PlaceId): string {
+  const body = place === 'moon' ? 'Mặt Trăng' : place === 'mars' ? 'Sao Hoả' : 'Trái Đất';
+  const gravity = place === 'moon'
+    ? ' Mặt Trăng kéo nhẹ hơn Trái Đất, nên mọi vật rơi chậm hơn, nhưng vẫn đều nhau.'
+    : place === 'mars'
+      ? ' Sao Hoả kéo nhẹ hơn Trái Đất, nên mọi vật rơi chậm hơn, nhưng vẫn đều nhau.'
+      : '';
+  return `Nhưng nặng hơn thì phải bị kéo mạnh hơn chứ? Đúng vậy. ${body} kéo ${f.heavy} mạnh gấp khoảng ${f.ratio} lần. Có điều, làm cho nó chuyển động cũng khó hơn đúng chừng ấy lần, giống như đẩy một chiếc xe tải chở đầy hàng khó hơn nhiều so với đẩy một chiếc xe đạp. Hai điều đó bù trừ nhau vừa khít. Vì thế, chỉ riêng việc nặng hơn không làm vật rơi nhanh hơn.${gravity}`;
+}
+
 /** The word that Vietnamese puts before some nouns; the other names already contain theirs. */
 const CLASSIFIER: Partial<Record<ObjectId, string>> = {
-  cannonball: 'viên ', musketBall: 'viên ', basketball: 'quả ', pingPongBall: 'quả ', feather: 'chiếc ',
+  cannonball: 'viên ', musketBall: 'viên ', basketball: 'quả ', pingPongBall: 'quả ', feather: 'chiếc ', hammer: 'chiếc ',
 };
 
 const VIETNAMESE: Prose = {
@@ -220,6 +299,56 @@ function vietnameseGuess(f: Facts, guess: GuessKind, together: boolean): string[
     together && won && f.gapShows ? `Nó về trước thật, nhưng chỉ một chút xíu thôi. ${cap(old)}` : `Nhưng ${old}`}`];
 }
 
+/** Place-aware guess paragraph for Moon, vacuum chamber, and Mars (Vietnamese). */
+function vietnameseGuessAt(f: Facts, guess: GuessKind, together: boolean, place: PlaceId): string[] {
+  if (guess === 'none') return [];
+  const hasAir = place === 'mars';
+  if (guess === 'together') {
+    if (hasAir) {
+      return [together
+        ? 'Bạn đoán hai vật chạm đất cùng lúc, và đúng là như vậy. Giờ mới tới phần thú vị: vì sao thế?'
+        : 'Bạn đoán hai vật chạm đất cùng lúc. Nếu không có chút không khí nào thì bạn đúng hoàn toàn. Ở Sao Hoả vẫn còn lớp không khí rất mỏng giữ một vật lại đôi chút.'];
+    }
+    return ['Bạn đoán hai vật chạm đất cùng lúc, và đúng thật! Vì không có không khí, cả hai rơi đều hệt như nhau.'];
+  }
+  const chosen = guess === 'heavy' ? f.heavy : f.light;
+  const won = chosen === f.fast;
+  const start = `Bạn đoán ${chosen} chạm đất trước.`;
+  if (!together && won) {
+    return [guess === 'heavy'
+      ? `${start} Đúng rồi! Nhưng lý do lại không phải điều ta thường nghĩ tới đầu tiên.`
+      : `${start} Đúng rồi, dù nó là vật nhẹ hơn! Nhưng lý do cũng không phải vì nó nhẹ.`];
+  }
+  const body = place === 'moon' ? 'Mặt Trăng' : place === 'mars' ? 'Sao Hoả' : 'Trái Đất';
+  if (guess === 'light') {
+    return [`${start} Nghĩ vậy cũng có lý: vật nhẹ thì dễ làm cho chuyển động. Nhưng ${body} cũng kéo vật nhẹ yếu hơn, nên rốt cuộc nó chẳng được lợi gì.${
+      together && won && f.gapShows ? ' Nó chỉ về trước một chút xíu thôi.' : ''}`];
+  }
+  const old = `nếu cứ nặng hơn bao nhiêu là rơi nhanh hơn bấy nhiêu, thì lúc ${f.heavy} chạm đất, ${f.light} ${
+    f.sunk ? `mới xuống được có ${f.sunk}` : 'gần như vẫn còn ở nguyên chỗ cũ'}.`;
+  return [`${start} Đoán vậy rất dễ hiểu: cầm trên tay, bạn thấy nó nặng hơn hẳn. ${
+    together && won && f.gapShows ? `Nó về trước thật, nhưng chỉ một chút xíu thôi. ${cap(old)}` : `Nhưng ${old}`}`];
+}
+
+/** Describes what the visitor tuned on either object (Vietnamese). */
+function vietnameseTuning(outcome: Outcome, words: ExplainWords, hasAir: boolean): string | null {
+  const notes: string[] = [];
+  for (const result of outcome.results) {
+    const { mass, size } = result.tuning;
+    if (mass === 1 && size === 1) continue;
+    const objName = VIETNAMESE.name(words.objectName(result.objectId), result.objectId);
+    const parts: string[] = [];
+    if (mass !== 1) parts.push(`khối lượng gấp ${words.times(mass)} lần bình thường`);
+    if (size !== 1) parts.push(`kích thước gấp ${words.times(size)} lần bình thường`);
+    notes.push(`Bạn đã chỉnh ${objName}: ${parts.join(' và ')}.`);
+  }
+  if (notes.length === 0) return null;
+  const lesson = hasAir
+    ? ' Nếu không có không khí, đổi khối lượng chẳng làm vật rơi nhanh hay chậm đi. Có không khí thì khác: vật càng nặng mà càng nhỏ gọn thì càng dễ rẽ không khí mà rơi.'
+    : ' Ở nơi không có không khí, nặng hay nhẹ, to hay nhỏ đều rơi như nhau.';
+  return notes.join(' ') + lesson;
+}
+
 const PROSE: Record<Language, Prose> = { en: ENGLISH, vi: VIETNAMESE };
 
 /** Rounds to the hundredths of a second that the interface shows. */
@@ -237,6 +366,7 @@ function readFacts({ results, massRatio, imaginedSunkM }: Outcome, words: Explai
   const gap = shownHundredths(slow.fallS) - shownHundredths(fast.fallS);
   const partnerIsLighter = a.objectId === 'cannonball';
   const partnerId: ObjectId = partnerIsLighter ? 'musketBall' : 'cannonball';
+  const ids = new Set([a.objectId, b.objectId]);
   return {
     a: nameOf(a),
     b: nameOf(b),
@@ -257,6 +387,8 @@ function readFacts({ results, massRatio, imaginedSunkM }: Outcome, words: Explai
     grounded: shownHundredths(fast.fallS) === 0 ? nameOf(fast) : null,
     partner: name(words.objectName(partnerId), partnerId),
     partnerIsLighter,
+    isFeatherCannonball: ids.has('feather') && ids.has('cannonball'),
+    isHammerFeather: ids.has('hammer') && ids.has('feather'),
   };
 }
 
@@ -268,13 +400,98 @@ function readGuess(guess: Guess | null, [a, b]: Outcome['results']): GuessKind {
   return chosen.massKg >= other.massKg ? 'heavy' : 'light';
 }
 
-/** Plain paragraphs about what just happened, for the visitor's own drop and guess (null = no guess). */
+/** Ending paragraph for vacuum chamber or Moon: never blames air for slowing anything down. */
+function noAirEnding(language: Language, place: PlaceId, f: Facts): string {
+  const where = place === 'moon'
+    ? (language === 'vi' ? 'Trên Mặt Trăng' : 'On the Moon')
+    : (language === 'vi' ? 'Trong buồng chân không' : 'In the vacuum chamber');
+  if (f.isFeatherCannonball) {
+    return language === 'vi'
+      ? `${where}, không có không khí nên chẳng có gì cản lại. Chiếc lông vũ và viên đạn thần công cùng rơi xuống và chạm đất đúng một lúc. Vậy là bạn thấy tận mắt: mọi vật đều rơi như nhau.`
+      : `${where}, there is no air, so nothing gets in the way. The feather and the cannonball fall side by side and land at the exact same moment. Here you can see it with your own eyes: everything falls alike.`;
+  }
+  if (place === 'moon' && f.isHammerFeather) {
+    return language === 'vi'
+      ? `${where}, không có không khí nên chẳng có gì cản lại. Chiếc búa và chiếc lông vũ chạm đất đúng một lúc, y như màn thả Apollo 15 năm 1971.`
+      : `${where}, there is no air, so nothing gets in the way. The hammer and the feather land at the exact same moment, just like Apollo 15 in 1971.`;
+  }
+  return language === 'vi'
+    ? `${where}, không có không khí nên chẳng có gì cản vật nào lại. Đó là lý do cả hai chạm đất đúng cùng một lúc.`
+    : `${where}, there is no air, so nothing gets in the way. That is why both land at the exact same moment.`;
+}
+
+/** Ending paragraph for Mars: thin air (about 1/77 of Earth's) still slows light, wide objects slightly. */
+function marsEnding(language: Language, f: Facts, together: boolean): string {
+  if (language === 'vi') {
+    return together
+      ? 'Không khí trên Sao Hoả chỉ dày bằng khoảng 1/77 so với Trái Đất, rất mỏng. Với hai vật này, nó gần như không tạo ra khác biệt. Nếu đổi sang vật nhẹ và rộng hơn như lông vũ, bạn vẫn sẽ thấy nó bị giữ lại một chút.'
+      : `Không khí trên Sao Hoả chỉ dày bằng khoảng 1/77 so với Trái Đất, rất mỏng. Nhưng lớp không khí mỏng ấy vẫn đủ giữ ${f.slow} lại một chút so với ${f.fast}.`;
+  }
+  return together
+    ? 'Mars has very thin air, about 1/77 as dense as Earth’s. For these two objects it hardly makes any difference. With something lighter and wider like a feather, it still holds it back a little.'
+    : `Mars has very thin air, about 1/77 as dense as Earth’s. Even that thin air is still enough to hold ${f.slow} back a little compared to ${f.fast}.`;
+}
+
+/** Mass ratio below which both would be shown with the same weight. */
+const SAME_WEIGHT = 1.005;
+
+/** Guess and pull for two objects of equal weight: neither is the heavier one, so only size and shape can matter. */
+function sameWeightPart(language: Language, kind: GuessKind, guess: Guess | null, { first }: Outcome): string[] {
+  const vi = language === 'vi';
+  const pull = vi
+    ? 'Hai vật nặng bằng nhau, nên bị kéo xuống mạnh như nhau. Lần này cân nặng không thể tạo ra khác biệt nào.'
+    : 'Both weigh the same, so both are pulled down equally hard. This time weight cannot make any difference.';
+  if (kind === 'none') return [pull];
+  const right = guess === first;
+  const verdict = vi
+    ? (right ? 'Bạn đoán đúng rồi.' : 'Lần này kết quả khác với điều bạn đoán.')
+    : (right ? 'You guessed right.' : 'This time it went another way than you guessed.');
+  return [`${verdict} ${pull}`];
+}
+
+/** Plain paragraphs about what just happened, for the visitor's own drop, place, tuning and guess (null = no guess). */
 export function explainOutcome(outcome: Outcome, guess: Guess | null, words: ExplainWords): readonly string[] {
-  const prose = PROSE[words.language];
+  const { language } = words;
+  const prose = PROSE[language];
   if (outcome.results.every((result) => shownHundredths(result.fallS) === 0)) return prose.nothingFell();
+
+  const place = outcome.place;
+  const hasTuned = outcome.results.some((result) => !isDefaultTuning(result.tuning));
   const facts = readFacts(outcome, words);
   const guessed = readGuess(guess, outcome.results);
-  if (outcome.kind === 'sameObject') return prose.sameObject(facts, guessed);
-  if (outcome.kind === 'unfair') return prose.unfair(facts, guessed);
-  return prose.fair(facts, guessed, outcome.kind === 'together');
+
+  // Keep Earth with default tuning word for word.
+  if (place === 'earth' && !hasTuned) {
+    if (outcome.kind === 'sameObject') return prose.sameObject(facts, guessed);
+    if (outcome.kind === 'unfair') return prose.unfair(facts, guessed);
+    return prose.fair(facts, guessed, outcome.kind === 'together');
+  }
+
+  const hasAir = place === 'earth' || place === 'mars';
+  const tuningLine = language === 'vi'
+    ? vietnameseTuning(outcome, words, hasAir)
+    : englishTuning(outcome, words, hasAir);
+
+  if (outcome.kind === 'sameObject') {
+    const base = prose.sameObject(facts, guessed);
+    return tuningLine ? [...base, tuningLine] : base;
+  }
+  if (outcome.kind === 'unfair') {
+    const base = prose.unfair(facts, guessed);
+    return tuningLine ? [...base, tuningLine] : base;
+  }
+
+  const together = outcome.kind === 'together';
+  const tuningPart = tuningLine ? [tuningLine] : [];
+  // Two of equal weight have no heavier one to talk about; that happens only after tuning.
+  const sameWeight = outcome.massRatio < SAME_WEIGHT;
+  const onEarth = prose.fair(facts, guessed, together);
+  // The first sentence of the Earth's text says only what fell and how long it took: it is true everywhere.
+  const opening = onEarth[0]!;
+  const ending = place === 'earth' ? onEarth[onEarth.length - 1]! : place === 'mars' ? marsEnding(language, facts, together) : noAirEnding(language, place, facts);
+  if (sameWeight) return [opening, ...sameWeightPart(language, guessed, guess, outcome), ending, ...tuningPart];
+  if (place === 'earth') return [...onEarth, ...tuningPart];
+  return language === 'vi'
+    ? [opening, ...vietnameseGuessAt(facts, guessed, together, place), vietnamesePullAt(facts, place), ending, ...tuningPart]
+    : [opening, ...englishGuessAt(facts, guessed, together, place), englishPullAt(facts, place), ending, ...tuningPart];
 }

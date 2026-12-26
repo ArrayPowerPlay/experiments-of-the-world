@@ -1,10 +1,13 @@
-/** The paper tag of one rope: which object hangs there, and its live height, speed and fall time. */
-import { useId } from 'react';
+/** The paper tag of one rope: which object hangs there, live numbers, and a fold-out to adjust mass and size. */
+import { useEffect, useId, useRef, useState } from 'react';
 import { useI18n } from '../../../i18n';
-import { OBJECTS } from '../physics';
+import { OBJECTS, objectOf } from '../physics';
 import { labStore, useLab } from '../state/labStore';
 import type { Lane, ObjectId } from '../types';
+import { TuneIcon } from './HudIcons';
 import styles from './RopeTag.module.css';
+import { HUD_TEXTS } from './texts';
+import { MASS_MAX, MASS_MIN, SIZE_MAX, SIZE_MIN, factorToSlider, sliderToFactor } from './tuningScale';
 import { useFormat } from './useFormat';
 import { useReadout } from './readout';
 
@@ -25,36 +28,152 @@ function Twine({ cut }: { cut: boolean }) {
 
 /** Tag of one lane. The landing is announced once to screen readers; the running digits are not. */
 export function RopeTag({ lane }: { lane: Lane }) {
-  const { t } = useI18n();
+  const { pick, t } = useI18n();
   const format = useFormat();
   const id = useId();
-  const objectId = useLab((state) => state.bodies[lane].objectId);
-  const hanging = useLab((state) => state.bodies[lane].mode === 'hanging');
+  const panelId = `${id}-adjust`;
+  const massId = `${id}-mass`;
+  const sizeId = `${id}-size`;
+  const body = useLab((state) => state.bodies[lane]);
+  const objectId = body.objectId;
+  const tuning = body.tuning;
+  const tuned = tuning.mass !== 1 || tuning.size !== 1;
+  const hanging = body.mode === 'hanging';
   const { heightM, speedMps, fallS } = useReadout(lane);
   const objectName = t(`object.${objectId}`);
+  const realMass = objectOf(body).massKg;
+
+  const [adjustOpen, setAdjustOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const adjustBtnRef = useRef<HTMLButtonElement>(null);
+
+  const closeAdjust = (restoreFocus: boolean) => {
+    setAdjustOpen(false);
+    if (restoreFocus) adjustBtnRef.current?.focus();
+  };
+
+  useEffect(() => {
+    if (!adjustOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        closeAdjust(true);
+      }
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (rootRef.current && target && !rootRef.current.contains(target)) {
+        closeAdjust(false);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [adjustOpen]);
+
+  const adjustLabel = pick(HUD_TEXTS.adjustLabel).replace('{object}', objectName);
 
   return (
-    <div role="group" aria-labelledby={`${id}-rope`} className={styles.tag} data-lane={lane}>
+    <div ref={rootRef} role="group" aria-labelledby={`${id}-rope`} className={styles.tag} data-lane={lane}>
       <Twine cut={!hanging} />
+      {adjustOpen && (
+        <div
+          id={panelId}
+          className={styles.adjustPopover}
+          role="group"
+          aria-label={adjustLabel}
+        >
+          <div className={styles.adjustRow}>
+            <div className={styles.adjustHeader}>
+              <label htmlFor={massId}>{pick(HUD_TEXTS.mass)}</label>
+              <output htmlFor={massId}>
+                {format.mass(realMass)} · {format.times(Number(tuning.mass.toFixed(2)))}
+              </output>
+            </div>
+            <input
+              id={massId}
+              type="range"
+              min={-1}
+              max={1}
+              step={0.01}
+              value={factorToSlider(tuning.mass, MASS_MIN, MASS_MAX)}
+              aria-valuetext={`${format.mass(realMass)} (${format.times(Number(tuning.mass.toFixed(2)))})`}
+              onChange={(event) => {
+                const nextMass = sliderToFactor(event.target.valueAsNumber, MASS_MIN, MASS_MAX);
+                labStore.setTuning(lane, { mass: nextMass, size: tuning.size });
+              }}
+            />
+          </div>
+
+          <div className={styles.adjustRow}>
+            <div className={styles.adjustHeader}>
+              <label htmlFor={sizeId}>{pick(HUD_TEXTS.size)}</label>
+              <output htmlFor={sizeId}>
+                {format.times(Number(tuning.size.toFixed(2)))}
+                {tuning.size === 1 ? ` (${pick(HUD_TEXTS.realValue)})` : ''}
+              </output>
+            </div>
+            <input
+              id={sizeId}
+              type="range"
+              min={-1}
+              max={1}
+              step={0.01}
+              value={factorToSlider(tuning.size, SIZE_MIN, SIZE_MAX)}
+              aria-valuetext={format.times(Number(tuning.size.toFixed(2)))}
+              onChange={(event) => {
+                const nextSize = sliderToFactor(event.target.valueAsNumber, SIZE_MIN, SIZE_MAX);
+                labStore.setTuning(lane, { mass: tuning.mass, size: nextSize });
+              }}
+            />
+          </div>
+
+          <button
+            type="button"
+            className={styles.resetTuning}
+            disabled={!tuned}
+            onClick={() => labStore.setTuning(lane, { mass: 1, size: 1 })}
+          >
+            {pick(HUD_TEXTS.resetTuning)}
+          </button>
+        </div>
+      )}
       <div className={styles.paper}>
         <div className={styles.top}>
           <label id={`${id}-rope`} htmlFor={`${id}-object`}>
             {t(`lab.rope.${lane}`)}
           </label>
-          <span>{format.mass(OBJECTS[objectId].massKg)}</span>
+          <span>{format.mass(realMass)}</span>
         </div>
-        <select
-          id={`${id}-object`}
-          className={styles.select}
-          value={objectId}
-          onChange={(event) => labStore.setObject(lane, event.target.value as ObjectId)}
-        >
-          {OBJECT_IDS.map((option) => (
-            <option key={option} value={option}>
-              {t(`object.${option}`)}
-            </option>
-          ))}
-        </select>
+        <div className={styles.selectRow}>
+          <select
+            id={`${id}-object`}
+            className={styles.select}
+            value={objectId}
+            onChange={(event) => labStore.setObject(lane, event.target.value as ObjectId)}
+          >
+            {OBJECT_IDS.map((option) => (
+              <option key={option} value={option}>
+                {t(`object.${option}`)}
+              </option>
+            ))}
+          </select>
+          <button
+            ref={adjustBtnRef}
+            type="button"
+            className={styles.adjustBtn}
+            data-tuned={tuned || undefined}
+            aria-expanded={adjustOpen}
+            aria-controls={adjustOpen ? panelId : undefined}
+            aria-label={adjustLabel}
+            onClick={() => setAdjustOpen((prev) => !prev)}
+          >
+            <TuneIcon />
+          </button>
+        </div>
         <dl className={styles.numbers}>
           <div>
             <dt>{t('lab.height')}</dt>

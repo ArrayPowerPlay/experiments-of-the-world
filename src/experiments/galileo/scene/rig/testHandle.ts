@@ -6,7 +6,8 @@ import type { RootState } from '@react-three/fiber';
 import { installTestHandle as installHandle, type BaseTestHandle } from '../../../../lab/testHandle';
 import { lessonStore, type LessonStore } from '../../lesson/lessonStore';
 import { labStore, type LabStore } from '../../state/labStore';
-import type { Lane } from '../../types';
+import type { Lane, PlaceId } from '../../types';
+import { setFrozenTransition } from '../places/placeRuntime';
 import { objectOnScreen, ropeOnScreen, toScreen, type Viewport } from './picking';
 import { hands, rigView } from './rigCore';
 import { BEAM_END_X } from '../../layout';
@@ -22,6 +23,10 @@ export interface LabTestHandle extends BaseTestHandle {
   bodyScreen: (lane: Lane) => (ScreenPoint & { radius: number }) | null;
   ropeScreen: (lane: Lane) => { top: ScreenPoint; bottom: ScreenPoint } | null;
   beamScreen: () => ScreenPoint;
+  /** Freezes a place transition at an exact progress (0..1) for visual contact sheets. */
+  setTransition: (from: PlaceId, to: PlaceId, progress: number, reduced?: boolean) => void;
+  /** Clears a frozen place transition override. */
+  clearTransition: () => void;
 }
 
 /** The lab as the shared handle needs it. */
@@ -59,5 +64,7 @@ export function installTestHandle(get: () => RootState): () => void {
       return rope && { top: onPage(rope.top), bottom: onPage(rope.bottom) };
     },
     beamScreen: () => onPage(toScreen(viewport(), (rigView.bodies[1].x + BEAM_END_X) / 2, rigView.beamY, 0)),
+    setTransition: (from, to, progress, reduced = false) => setFrozenTransition({ from, to, progress, reduced }),
+    clearTransition: () => setFrozenTransition(null),
   }));
 }

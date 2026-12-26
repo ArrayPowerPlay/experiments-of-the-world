@@ -4,7 +4,7 @@
  * objects (`bodyPose`), only moved sideways into the lanes of the imagined world.
  */
 import { LANE_X, metresToUnits, UNITS_PER_METRE } from '../../layout';
-import { imaginedFallTime, imaginedMomentAt, momentAt, OBJECTS } from '../../physics';
+import { imaginedFallTime, imaginedMomentAt, momentAt, objectOf } from '../../physics';
 import type { BodyState, Lane, World } from '../../types';
 import { bodyPose, halfHeight, type BodyPose } from '../rig/pose';
 import { COPY_X } from './places';
@@ -31,8 +31,8 @@ const DRIFT = 0.35;
 const QUILL_TOP = -0.19;
 
 /** Distance from the middle of an object up to the place where its thread is tied. */
-export function tieHeight(objectId: BodyState['objectId']): number {
-  return objectId === 'feather' ? QUILL_TOP : OBJECTS[objectId].displayRadius;
+export function tieHeight(body: Pick<BodyState, 'objectId' | 'tuning'>): number {
+  return body.objectId === 'feather' ? QUILL_TOP * body.tuning.size : objectOf(body).displayRadius;
 }
 
 /** Writes the pose of the copy in `lane` at lab time `nowS` into `out` and returns it. */
@@ -43,11 +43,11 @@ export function copyPose(lane: Lane, bodies: Pair, world: World, nowS: number, o
   const moment = imaginedMomentAt(own, bodies, world, nowS);
   bodyPose(own, moment, nowS, out);
   out.x = COPY_X[lane] + (out.x - LANE_X[lane]) * DRIFT;
-  const tie = tieHeight(body.objectId);
+  const tie = tieHeight(body);
   out.sinceS = body.mode === 'released' && body.releasedAtS !== null ? nowS - body.releasedAtS : -1;
   // The thread reaches the place where the object is tied, and stays where that was once the object has left.
   out.threadY = out.sinceS >= 0
-    ? metresToUnits(body.heightM) + halfHeight(body.objectId, 0) + tie
+    ? metresToUnits(body.heightM) + halfHeight(body.objectId, 0, body.tuning.size) + tie
     : out.y + tie * Math.cos(out.roll);
   return out;
 }
@@ -55,7 +55,7 @@ export function copyPose(lane: Lane, bodies: Pair, world: World, nowS: number, o
 /** The heavier body of a pair. */
 function heavierOf(bodies: Pair): BodyState {
   const [a, b] = bodies;
-  return OBJECTS[a.objectId].massKg >= OBJECTS[b.objectId].massKg ? a : b;
+  return objectOf(a).massKg >= objectOf(b).massKg ? a : b;
 }
 
 /** Lab seconds between two time marks, the same rhythm as the after-images of the real objects. */
@@ -69,7 +69,7 @@ export const MARK_CAPACITY = 300;
 export function markHeights(lane: Lane, bodies: Pair, world: World): number[] {
   const body = bodies[lane];
   if (body.mode !== 'released' || body.heightM <= 0) return [];
-  const duration = imaginedFallTime(OBJECTS[body.objectId], OBJECTS[heavierOf(bodies).objectId], world, body.heightM);
+  const duration = imaginedFallTime(objectOf(body), objectOf(heavierOf(bodies)), world, body.heightM);
   const gap = (metresToUnits(body.heightM) * MARK_STEP_S) / duration;
   if (gap < MARK_GAP) return [];
   const count = Math.min(MARK_CAPACITY, Math.ceil(duration / MARK_STEP_S - 1e-6));

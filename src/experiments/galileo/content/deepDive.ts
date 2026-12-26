@@ -7,7 +7,168 @@
  *   time        t = (v_t / g) · arcosh(exp(g h / v_t²))
  * In `symbol`, what follows "_" is meant as a subscript.
  */
-import type { DeepDive } from './types';
+import type { DeepDive, Paragraph } from './types';
+import { fallSpeed, objectOf, terminalSpeed } from '../physics';
+import type { Outcome } from '../lesson/outcome';
+import type { ObjectId, PlaceId, World } from '../types';
+import { PLACE_NAMES } from '../lesson/texts';
+
+/** A number with a fixed count of digits, in the way of the language. */
+const fmt = (value: number, digits: number, lang: 'en' | 'vi') =>
+  value.toLocaleString(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+
+/** A mass in grams below 1 kg, otherwise in kilograms. */
+const fmtMass = (kg: number, lang: 'en' | 'vi') =>
+  kg < 1
+    ? `${(kg * 1000).toLocaleString(lang, { maximumFractionDigits: 1 })} g`
+    : `${kg.toLocaleString(lang, { maximumFractionDigits: 2 })} kg`;
+
+/** Builds a DeepDive tuned to the visitor's current place and (if available) last finished drop. */
+export function deepDiveFor(
+  world: World,
+  outcome: Outcome | null,
+  objectName: (id: ObjectId, lang: 'en' | 'vi') => string,
+): DeepDive {
+  const place: PlaceId = world.id;
+  const isOwnDrop = outcome !== null && (place !== 'earth' || outcome.results.some(({ objectId, tuning }) => objectId === 'hammer' || tuning.mass !== 1 || tuning.size !== 1));
+  // The approved text of the Earth stays as it is for objects as they are in reality.
+  if (place === 'earth' && !isOwnDrop) return DEEP_DIVE;
+
+  const hasAir = world.airDensity > 0;
+  const gEn = fmt(world.gravity, 2, 'en');
+  const gVi = fmt(world.gravity, 2, 'vi');
+  const rhoEn = world.airDensity.toLocaleString('en', { maximumFractionDigits: 3 });
+  const rhoVi = world.airDensity.toLocaleString('vi', { maximumFractionDigits: 3 });
+  const placeEn = PLACE_NAMES[place].en;
+  const placeVi = PLACE_NAMES[place].vi;
+
+  const formulas = DEEP_DIVE.formulas.map((formula) => ({
+    ...formula,
+    symbols: formula.symbols.map((sym) => {
+      if (sym.symbol === 'g') {
+        return {
+          ...sym,
+          meaning: {
+            en: `acceleration of free fall (${placeEn}), ${gEn} m/s²`,
+            vi: `gia tốc rơi tự do (${placeVi}), ${gVi} m/s²`,
+          },
+        };
+      }
+      if (sym.symbol === 'ρ') {
+        return {
+          ...sym,
+          meaning: {
+            en: hasAir
+              ? `density of the air (${placeEn}), ${rhoEn} kg/m³`
+              : `density of the air (${placeEn}): 0 kg/m³ (no air)`,
+            vi: hasAir
+              ? `khối lượng riêng của không khí (${placeVi}), ${rhoVi} kg/m³`
+              : `khối lượng riêng của không khí (${placeVi}): 0 kg/m³ (không có không khí)`,
+          },
+        };
+      }
+      return sym;
+    }),
+  }));
+
+  const example: readonly Paragraph[] = outcome ? buildExample(world, outcome, objectName) : DEEP_DIVE.example;
+  const simplifications: readonly Paragraph[] = buildSimplifications(place, outcome);
+
+  return { formulas, example, simplifications };
+}
+
+/** The visitor's own drop put into the formulas. */
+function buildExample(
+  world: World,
+  outcome: Outcome,
+  objectName: (id: ObjectId, lang: 'en' | 'vi') => string,
+): Paragraph[] {
+  const [a, b] = outcome.results;
+  const placeEn = PLACE_NAMES[world.id].en;
+  const placeVi = PLACE_NAMES[world.id].vi;
+  const gEn = fmt(world.gravity, 2, 'en');
+  const gVi = fmt(world.gravity, 2, 'vi');
+  const objA = objectOf({ objectId: a.objectId, tuning: a.tuning });
+  const objB = objectOf({ objectId: b.objectId, tuning: b.tuning });
+  const nameAEn = objectName(a.objectId, 'en').toLowerCase();
+  const nameAVi = objectName(a.objectId, 'vi').toLowerCase();
+  const nameBEn = objectName(b.objectId, 'en').toLowerCase();
+  const nameBVi = objectName(b.objectId, 'vi').toLowerCase();
+  const hAEn = fmt(a.heightM, 1, 'en');
+  const hAVi = fmt(a.heightM, 1, 'vi');
+  const tAEn = fmt(a.fallS, 2, 'en');
+  const tAVi = fmt(a.fallS, 2, 'vi');
+  const tBEn = fmt(b.fallS, 2, 'en');
+  const tBVi = fmt(b.fallS, 2, 'vi');
+  const vA = fallSpeed(objA, world, a.fallS);
+  const vB = fallSpeed(objB, world, b.fallS);
+  const vAEn = fmt(vA, 1, 'en');
+  const vAVi = fmt(vA, 1, 'vi');
+  const vBEn = fmt(vB, 1, 'en');
+  const vBVi = fmt(vB, 1, 'vi');
+
+  if (world.airDensity === 0) {
+    const noAirParagraph: Paragraph = {
+      text: {
+        en: `Your drop ${world.id === 'moon' ? 'on' : 'in'} ${placeEn} (no air, g = ${gEn} m/s²): from ${hAEn} m, t = √(2 × ${hAEn} / ${gEn}) = ${tAEn} s for the ${nameAEn} (${fmtMass(a.massKg, 'en')}).`,
+        vi: `Lần thả của bạn ${world.id === 'moon' ? 'trên' : 'trong'} ${placeVi} (không có không khí, g = ${gVi} m/s²): từ ${hAVi} m, t = √(2 × ${hAVi} / ${gVi}) = ${tAVi} giây cho ${nameAVi} (${fmtMass(a.massKg, 'vi')}).`,
+      },
+    };
+    const bothParagraph: Paragraph = {
+      text: {
+        en: `The ${nameBEn} (${fmtMass(b.massKg, 'en')}) needed ${tBEn} s. Both hit the ground at ${vAEn} m/s and ${vBEn} m/s.`,
+        vi: `${nameBVi.charAt(0).toUpperCase() + nameBVi.slice(1)} (${fmtMass(b.massKg, 'vi')}) mất ${tBVi} giây. Cả hai chạm đất ở tốc độ ${vAVi} m/s và ${vBVi} m/s.`,
+      },
+    };
+    return [noAirParagraph, bothParagraph];
+  }
+
+  const vtA = terminalSpeed(objA, world);
+  const vtB = terminalSpeed(objB, world);
+  const vtAEn = fmt(vtA, 1, 'en');
+  const vtAVi = fmt(vtA, 1, 'vi');
+  const vtBEn = fmt(vtB, 1, 'en');
+  const vtBVi = fmt(vtB, 1, 'vi');
+  return [
+    {
+      text: {
+        en: `Your drop on ${placeEn} (g = ${gEn} m/s², air density ${world.airDensity.toLocaleString('en', { maximumFractionDigits: 3 })} kg/m³): the ${nameAEn} (${fmtMass(a.massKg, 'en')}) has a top speed of ${vtAEn} m/s and fell from ${hAEn} m in ${tAEn} s.`,
+        vi: `Lần thả của bạn trên ${placeVi} (g = ${gVi} m/s², khối lượng riêng của không khí ${world.airDensity.toLocaleString('vi', { maximumFractionDigits: 3 })} kg/m³): ${nameAVi} (${fmtMass(a.massKg, 'vi')}) có tốc độ cao nhất ${vtAVi} m/s và rơi từ ${hAVi} m mất ${tAVi} giây.`,
+      },
+    },
+    {
+      text: {
+        en: `The ${nameBEn} (${fmtMass(b.massKg, 'en')}) has a top speed of ${vtBEn} m/s and fell in ${tBEn} s. Their landing speeds were ${vAEn} m/s and ${vBEn} m/s.`,
+        vi: `${nameBVi.charAt(0).toUpperCase() + nameBVi.slice(1)} (${fmtMass(b.massKg, 'vi')}) có tốc độ cao nhất ${vtBVi} m/s và rơi mất ${tBVi} giây. Tốc độ lúc chạm đất lần lượt là ${vAVi} m/s và ${vBVi} m/s.`,
+      },
+    },
+  ];
+}
+
+/** The approved simplifications of the Earth, with what is different at another place put in the place of the air's. */
+function buildSimplifications(place: PlaceId, outcome: Outcome | null): Paragraph[] {
+  const [size, lift, drag, wind, imagined] = DEEP_DIVE.simplifications as readonly [Paragraph, Paragraph, Paragraph, Paragraph, Paragraph];
+  const byPlace: Record<PlaceId, readonly Paragraph[]> = {
+    earth: [size, lift, drag, wind, imagined],
+    mars: [size, { text: {
+      en: 'The air of Mars is very thin, about 1/77 of ours, and changes with the season. We use 0.016 kg/m³ all year round.',
+      vi: 'Không khí Sao Hoả rất mỏng, chỉ khoảng 1/77 của Trái Đất, và thay đổi theo mùa. Mô phỏng dùng 0,016 kg/m³ quanh năm.',
+    } }, drag],
+    moon: [size, { text: {
+      en: 'Even the Moon has a trace of gas around it, but far too little to slow a falling feather. We count it as nothing.',
+      vi: 'Quanh Mặt Trăng vẫn có một chút khí, nhưng quá ít để làm chậm một chiếc lông vũ đang rơi. Mô phỏng coi như không có.',
+    } }],
+    vacuum: [size, { text: {
+      en: 'A real vacuum chamber keeps a trace of air, but far too little to slow a falling feather. We count it as nothing.',
+      vi: 'Buồng chân không thật vẫn còn sót một chút không khí, nhưng quá ít để làm chậm một chiếc lông vũ đang rơi. Mô phỏng coi như không có.',
+    } }],
+  };
+  const hammer: Paragraph = { text: {
+    en: 'The hammer weighs 1.32 kg like the one of Apollo 15. How much air it catches while tumbling, and how it bounces, are our estimates.',
+    vi: 'Chiếc búa nặng 1,32 kg như chiếc búa của Apollo 15. Lúc lộn vòng nó cản gió bao nhiêu và nảy ra sao là số chúng tôi ước lượng.',
+  } };
+  return outcome?.results.some((result) => result.objectId === 'hammer') ? [...byPlace[place], hammer] : [...byPlace[place]];
+}
 
 export const DEEP_DIVE: DeepDive = {
   formulas: [

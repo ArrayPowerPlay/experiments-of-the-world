@@ -1,12 +1,12 @@
 /** Tests of the object pose: the lowest point always equals the physical height. */
 import { describe, expect, it } from 'vitest';
 import { LANE_X, metresToUnits } from '../../layout';
-import { EARTH, momentAt, OBJECTS } from '../../physics';
+import { DEFAULT_TUNING, EARTH, momentAt, OBJECTS } from '../../physics';
 import type { BodyState, ObjectId } from '../../types';
 import { objectParts } from '../objects/library';
 import { bodyPose, featherHalfHeight } from './pose';
 
-const released = (objectId: ObjectId): BodyState => ({ lane: 0, objectId, mode: 'released', heightM: 20, x: LANE_X[0], releasedAtS: 1 });
+const released = (objectId: ObjectId): BodyState => ({ lane: 0, objectId, tuning: DEFAULT_TUNING, mode: 'released', heightM: 20, x: LANE_X[0], releasedAtS: 1 });
 
 describe('bodyPose', () => {
   it('puts the lowest point of every object exactly at the height of momentAt', () => {

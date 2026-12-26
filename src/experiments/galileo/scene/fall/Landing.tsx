@@ -19,12 +19,12 @@ import {
   Vector4,
 } from 'three';
 import { MATERIALS, PALETTE } from '../../../../scene/look';
-import { momentAt } from '../../physics';
+import { momentAt, objectOf } from '../../physics';
 import { labStore } from '../../state/labStore';
-import type { Lane } from '../../types';
+import type { Lane, PlaceId } from '../../types';
 import { roundObstacles } from './copyPlace';
 import { createPuffMaterial, createRingMaterial } from './dustMaterial';
-import { DUST_LIFE_S, RING_LIFE_S, grainAt, impactStrength, makeGrains, makePuffs, puffAt, ringAt, seeded } from './impact';
+import { DUST_LIFE_S, RING_LIFE_S, grainAt, impactStrength, landingStyleFor, makeGrains, makePuffs, puffAt, ringAt, seeded, type LandingStyle } from './impact';
 import { createMarkTexture } from './markTexture';
 import type { ShownDrop } from './useShownDrop';
 
@@ -46,6 +46,7 @@ class LandingMeshes {
   private readonly dustGeometry = new InstancedBufferGeometry();
   /** Middle and radius of both live balls, shared with the dust shader. */
   private readonly balls = [new Vector4(), new Vector4()];
+  private readonly dustMaterial;
   private readonly dust: Mesh;
   private readonly plane = new PlaneGeometry(2, 2);
   private readonly ringMaterial = createRingMaterial();
@@ -56,6 +57,11 @@ class LandingMeshes {
   private readonly helper = new Object3D();
   private readonly puffPose = { x: 0, y: 0, z: 0, size: 0, alpha: 0 };
   private readonly grainPose = { x: 0, y: 0, z: 0, turn: 0 };
+  private styledPlace: PlaceId | null = null;
+  private readonly earthDustLit = new Color();
+  private readonly earthDustShade = new Color();
+  private readonly earthRingLit = new Color();
+  private readonly stoneColour = new Color();
 
   constructor(lane: Lane) {
     this.puffs = makePuffs(MAX_PUFFS, 11 + lane);
@@ -66,9 +72,11 @@ class LandingMeshes {
     this.dustGeometry.setAttribute('position', quad.getAttribute('position'));
     this.dustGeometry.setAttribute('aPlace', this.place);
     this.dustGeometry.setAttribute('aLook', this.look);
-    const dustMaterial = createPuffMaterial();
-    dustMaterial.uniforms.uBalls!.value = this.balls;
-    this.dust = new Mesh(this.dustGeometry, dustMaterial);
+    this.dustMaterial = createPuffMaterial();
+    this.dustMaterial.uniforms.uBalls!.value = this.balls;
+    this.earthDustLit.copy(this.dustMaterial.uniforms.uLit!.value as Color);
+    this.earthDustShade.copy(this.dustMaterial.uniforms.uShade!.value as Color);
+    this.dust = new Mesh(this.dustGeometry, this.dustMaterial);
     this.dust.renderOrder = 6;
 
     this.plane.rotateX(-Math.PI / 2);
@@ -76,6 +84,7 @@ class LandingMeshes {
     this.ring.rotation.x = -Math.PI / 2;
     this.ring.position.y = RING_Y;
     this.ring.renderOrder = 5;
+    this.earthRingLit.copy(this.ringMaterial.uniforms.uLit!.value as Color);
 
     const random = seeded(71 + lane);
     this.markMaterial = new MeshStandardMaterial({
@@ -108,22 +117,44 @@ class LandingMeshes {
     this.root.visible = false;
   }
 
+  /** Applies ground/dust colours for the active place only when the place changes. */
+  private applyStyle(place: PlaceId, style: LandingStyle): void {
+    if (this.styledPlace === place) return;
+    this.styledPlace = place;
+    const colours = style.grainColours.map((hex) => new Color(hex));
+    for (let i = 0; i < MAX_GRAINS; i += 1) {
+      this.stones.setColorAt(i, colours[i % colours.length] ?? this.stoneColour.set(PALETTE.paving));
+    }
+    if (this.stones.instanceColor) this.stones.instanceColor.needsUpdate = true;
+    this.markMaterial.color.set(place === 'earth' || place === 'vacuum' ? '#ffffff' : style.markHalo);
+    if (place === 'mars') {
+      (this.dustMaterial.uniforms.uLit!.value as Color).set(style.puffLit).multiplyScalar(1.35);
+      (this.dustMaterial.uniforms.uShade!.value as Color).set(style.puffShade).multiplyScalar(0.8);
+      (this.ringMaterial.uniforms.uLit!.value as Color).set(style.puffLit).multiplyScalar(1.25);
+    } else {
+      (this.dustMaterial.uniforms.uLit!.value as Color).copy(this.earthDustLit);
+      (this.dustMaterial.uniforms.uShade!.value as Color).copy(this.earthDustShade);
+      (this.ringMaterial.uniforms.uLit!.value as Color).copy(this.earthRingLit);
+    }
+  }
+
   /** Draws the landing at (x, 0), `t` lab seconds after first contact. */
-  update(x: number, t: number, strength: number, gravity: number, visibility: number): void {
+  update(x: number, t: number, strength: number, gravity: number, visibility: number, place: PlaceId, style: LandingStyle): void {
     this.root.visible = t >= 0 && visibility > 0;
     if (!this.root.visible) return;
+    this.applyStyle(place, style);
     this.root.position.x = x;
-    this.drawDust(t, strength, visibility);
-    this.drawGrains(t, strength, gravity, visibility);
+    this.drawDust(t, strength, visibility, style);
+    this.drawGrains(t, strength, gravity, visibility, style);
 
     const ring = ringAt(t, strength);
-    this.ring.visible = t < RING_LIFE_S && strength > LEAST_TRACE;
+    this.ring.visible = style.hasRing && t < RING_LIFE_S && strength > LEAST_TRACE;
     this.ring.scale.setScalar(ring.radius);
     this.ringMaterial.uniforms.uAlpha!.value = ring.alpha * 0.75 * visibility;
 
-    this.mark.visible = strength > LEAST_TRACE;
+    this.mark.visible = strength > LEAST_TRACE && style.markOpacity > 0.01;
     this.mark.scale.setScalar(0.12 + 0.95 * strength);
-    this.markMaterial.opacity = Math.min(1, t / 0.07) * Math.min(1, 0.35 + strength) * visibility;
+    this.markMaterial.opacity = Math.min(1, t / 0.07) * Math.min(1, 0.35 + strength) * visibility * style.markOpacity;
   }
 
   /** Frees everything on the graphics card. */
@@ -137,8 +168,8 @@ class LandingMeshes {
   }
 
   /** Writes all puffs. A weak landing uses fewer. */
-  private drawDust(t: number, strength: number, visibility: number): void {
-    this.dust.visible = t < DUST_LIFE_S;
+  private drawDust(t: number, strength: number, visibility: number, style: LandingStyle): void {
+    this.dust.visible = style.hasPuffs && t < DUST_LIFE_S;
     if (!this.dust.visible) return;
     const { bodies, world } = labStore.getState();
     roundObstacles(bodies, world, labStore.now(), this.balls);
@@ -156,13 +187,14 @@ class LandingMeshes {
   }
 
   /** Writes all grains; they shrink away when the traces fade. */
-  private drawGrains(t: number, strength: number, gravity: number, visibility: number): void {
-    this.stones.count = strength > LEAST_TRACE ? Math.round(strength * MAX_GRAINS) : 0;
+  private drawGrains(t: number, strength: number, gravity: number, visibility: number, style: LandingStyle): void {
+    this.stones.count = strength > LEAST_TRACE ? Math.round(strength * MAX_GRAINS * style.grainAmount) : 0;
+    const grainTime = t * style.grainSpeedScale;
     for (let i = 0; i < this.stones.count; i += 1) {
       const grain = this.grains[i];
       if (!grain) continue;
-      const pose = grainAt(grain, t, strength, gravity, this.grainPose);
-      const size = 0.025 * grain.bulk * (0.55 + 0.6 * strength) * visibility;
+      const pose = grainAt(grain, grainTime, strength, gravity / (style.grainSpeedScale * style.grainSpeedScale), this.grainPose);
+      const size = 0.025 * grain.bulk * (0.55 + 0.6 * strength) * style.grainSizeScale * visibility;
       this.helper.position.set(pose.x, pose.y + size * 0.6, pose.z);
       this.helper.rotation.set(pose.turn, grain.angle * 3, pose.turn * 0.6);
       this.helper.scale.set(size * 1.25, size * 0.85, size);
@@ -178,13 +210,13 @@ export function Landing({ lane, shown }: { lane: Lane; shown: ShownDrop }) {
   const { drop, visibility } = shown;
   const meshes = useMemo(() => new LandingMeshes(lane), [lane]);
   useEffect(() => () => meshes.dispose(), [meshes]);
-  const strength = useMemo(() => (drop ? impactStrength(drop.objectId, drop.heightM, labStore.getState().world) : 0), [drop]);
+  const strength = useMemo(() => (drop ? impactStrength(objectOf(drop), drop.heightM, labStore.getState().world) : 0), [drop]);
 
   useFrame(() => {
     const { world } = labStore.getState();
     const now = labStore.now();
     const landsAtS = drop ? momentAt(drop, world, now).landsAtS : null;
-    meshes.update(drop?.x ?? 0, landsAtS === null ? -1 : now - landsAtS, strength, world.gravity, visibility);
+    meshes.update(drop?.x ?? 0, landsAtS === null ? -1 : now - landsAtS, strength, world.gravity, visibility, world.id, landingStyleFor(world));
   });
 
   return <primitive object={meshes.root} />;

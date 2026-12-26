@@ -2,13 +2,13 @@
 import { PerspectiveCamera, Vector3, Vector4 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { metresToUnits } from '../../layout';
-import { EARTH, OBJECTS } from '../../physics';
+import { DEFAULT_TUNING, EARTH, OBJECTS } from '../../physics';
 import type { BodyState, ObjectId } from '../../types';
 import { STEP_S, copyStride, planTicks } from './afterImages';
 import { pushBehind, roundObstacles } from './copyPlace';
 
 /** A body released at lab time 0. */
-const released = (objectId: ObjectId, heightM = 40): BodyState => ({ lane: 0, objectId, mode: 'released', heightM, x: 1.4, releasedAtS: 0 });
+const released = (objectId: ObjectId, heightM = 40): BodyState => ({ lane: 0, objectId, tuning: DEFAULT_TUNING, mode: 'released', heightM, x: 1.4, releasedAtS: 0 });
 
 describe('pushBehind', () => {
   it('keeps the place and size on the screen, but lies farther away by the given depth', () => {
@@ -37,7 +37,7 @@ describe('copies near the ground', () => {
         ticks.forEach((tick, i) => expect(tick.sinceReleaseS).toBeCloseTo(i * STEP_S));
         for (const tick of ticks.slice(1)) {
           if (tick.hasCopy) expect(metresToUnits(tick.heightM)).toBeGreaterThanOrEqual(room);
-          else if (copyStride(id) === 1) marksWithoutCopy += 1;
+          else if (copyStride({ objectId: id, tuning: DEFAULT_TUNING }, EARTH) === 1) marksWithoutCopy += 1;
         }
       }
     }

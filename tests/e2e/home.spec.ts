@@ -87,13 +87,14 @@ test('walks along the table with wheel and swipe gestures', async ({ page, hasTo
 });
 
 test('steps inside Galileo, arrives at a working scene, and comes back standing in front of it', async ({ page }) => {
-  test.setTimeout(180_000);
+  // The flight counts at most 0.1 s per frame, so it never skips. Drawn in software that alone can take a minute.
+  test.setTimeout(300_000);
   await openHome(page);
   await page.getByRole('button', { name: HOME_TEXTS.next.en }).click();
   await expect(activeTitle(page)).toHaveText(GALILEO.title.en);
 
   await page.getByRole('button', { name: HOME_TEXTS.stepInside.en }).click();
-  await expect(page.getByRole('heading', { level: 1, name: en['galileo.title'] })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole('heading', { level: 1, name: en['galileo.title'] })).toBeVisible({ timeout: 120_000 });
   await expect(page.locator('canvas')).toBeVisible({ timeout: 60_000 });
   await expect(async () => {
     const stats = await readPixelStats(page, await photographScene(page));

@@ -1,15 +1,15 @@
 /** Tests of the rule that lets background painting run or makes it wait. */
 import { describe, expect, it } from 'vitest';
-import { EARTH, momentAt } from '../../physics';
+import { DEFAULT_TUNING, EARTH, momentAt } from '../../physics';
 import type { BodyState, LabState, ObjectId } from '../../types';
 import { isBusy } from './warmUpRule';
 
-const hanging: BodyState = { lane: 1, objectId: 'musketBall', mode: 'hanging', heightM: 40, x: 2.6, releasedAtS: null };
+const hanging: BodyState = { lane: 1, objectId: 'musketBall', tuning: DEFAULT_TUNING, mode: 'hanging', heightM: 40, x: 2.6, releasedAtS: null };
 /** Lane 0 dropped from 40 m at lab time 10. */
-const dropped = (objectId: ObjectId): BodyState => ({ lane: 0, objectId, mode: 'released', heightM: 40, x: 1.4, releasedAtS: 10 });
+const dropped = (objectId: ObjectId): BodyState => ({ lane: 0, objectId, tuning: DEFAULT_TUNING, mode: 'released', heightM: 40, x: 1.4, releasedAtS: 10 });
 /** A lab with `body` in lane 0 and something hanging in lane 1. */
 const lab = (body: BodyState, more: Partial<LabState> = {}): LabState => ({
-  world: EARTH, rigHeightM: 40, bodies: [body, hanging], speed: 1, paused: false, ...more,
+  world: EARTH, rigHeightM: 40, bodies: [body, hanging], speed: 1, paused: false, replays: 0, ...more,
 });
 /** Lab time of first contact. */
 const landing = (body: BodyState): number => momentAt(body, EARTH, 10).landsAtS!;

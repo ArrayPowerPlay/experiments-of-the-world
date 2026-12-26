@@ -3,9 +3,10 @@
  * rest while the browser tab is hidden, and one clock component that runs before everybody else.
  */
 import { Canvas, useFrame, useThree, type RootState } from '@react-three/fiber';
-import { Suspense, useEffect, useSyncExternalStore, type ReactNode } from 'react';
+import { Suspense, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { reportSceneFrame } from '../page/handover';
 import { TONE } from '../scene/look';
+import { createSharpness } from './sharpness';
 import { countFrame } from './testHandle';
 
 /** Runs before every other frame callback (negative priority keeps automatic rendering on). */
@@ -38,6 +39,17 @@ function LabClock({ advance, afterTick, installHandle }: LabClockProps) {
   return null;
 }
 
+/** Makes the picture a little less sharp on a device that cannot keep up. Draws nothing. */
+function SlowDeviceHelp({ onSoften }: { onSoften: (dpr: number) => void }) {
+  const get = useThree((state) => state.get);
+  const sharpness = useMemo(() => createSharpness(get().viewport.dpr), [get]);
+  useFrame((_, delta) => {
+    const next = sharpness.frame(delta);
+    if (next !== null) onSoften(next);
+  });
+  return null;
+}
+
 /** Tells React when the browser tab is hidden or shown again. */
 function onVisibility(listener: () => void): () => void {
   document.addEventListener('visibilitychange', listener);
@@ -47,10 +59,12 @@ function onVisibility(listener: () => void): () => void {
 /** Full-size canvas with the clock and the parts of one scene. The camera belongs to the scene's own rig. */
 export function LabCanvas({ children, ...clock }: LabCanvasProps) {
   const isHidden = useSyncExternalStore(onVisibility, () => document.hidden);
+  // Kept here, because the canvas goes back to the value given to it whenever it is rendered again.
+  const [dpr, setDpr] = useState<number | [number, number]>(DPR);
   return (
     <Canvas
       shadows
-      dpr={DPR}
+      dpr={dpr}
       frameloop={isHidden ? 'never' : 'always'}
       gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: TONE.mapping, toneMappingExposure: TONE.exposure }}
       camera={{ position: [3, 9, 26], fov: 38, near: 0.5, far: 220 }}
@@ -58,6 +72,7 @@ export function LabCanvas({ children, ...clock }: LabCanvasProps) {
     >
       <Suspense fallback={null}>
         <LabClock {...clock} />
+        <SlowDeviceHelp onSoften={setDpr} />
         {children}
       </Suspense>
     </Canvas>

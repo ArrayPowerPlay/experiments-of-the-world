@@ -112,3 +112,31 @@ Mỗi mục ghi quyết định và lý do. Mục mới thêm xuống cuối.
 - Bài chưa làm thì phủ khăn và ghi rõ, không giả vờ là đã có.
 - Chỉ sa bàn ở giữa cử động. Sa bàn được dựng dần khi người xem đứng yên, để lúc đi không bị khựng.
 - Galileo không còn nằm trong lần tải đầu tiên.
+
+## Bài Galileo, mục 3B (2026-12-25)
+
+- Bốn nơi thả: Trái Đất, buồng chân không, Mặt Trăng, Sao Hoả. Giàn thả và hai vật luôn đứng yên, chỉ thế giới quanh chúng đổi.
+  Buồng chân không là tủ kính hạ xuống trùm lên chỗ thả ngay cạnh tháp, để thấy rõ thứ duy nhất đổi là không khí.
+- Lúc đổi nơi, bầu trời mờ sang nhau, đồ đứng trên nền gập xuống, nền mới lan ra từ chân giàn. Tất cả tính từ thời gian kể từ lúc đổi,
+  nên đổi giữa chừng vẫn đi tiếp từ chỗ đang đứng.
+- Bốn thanh chống nối giàn với tháp chỉ có ở nơi có tháp.
+- "Người xưa tưởng" chỉ có trên Trái Đất: Aristotle nói về vật rơi quanh ông, không nói về Mặt Trăng.
+- Búa Apollo 15 có cán nhôm, nặng 1,32 kg. Lông vũ vẫn là chiếc 0,5 g của bài, không dùng số 30 g vì không chắc nguồn. Lần thả thật từ khoảng 1,6 m;
+  giàn thấp nhất là 2,0 m và trang nói rõ điều đó.
+- Xem lại không phải là quay phim: vật rơi lại đúng như cũ vì hình là hàm của thời gian. Thời gian rơi không đổi dù xem từ góc nào.
+- Không có góc máy định sẵn (đã làm rồi bỏ, 2026-12-26): chọn một góc thì camera bị giữ ở đó, người xem khó chỉnh lại. Camera như cũ:
+  toàn cảnh, tự bám theo lúc rơi, người xem xoay và phóng lúc nào cũng được.
+- Âm thanh được tạo trong trình duyệt, không tải tệp nào. Nơi không có không khí chỉ có tiếng bịch khẽ truyền qua mặt đất.
+  Trình duyệt chỉ cho phát tiếng sau khi người xem chạm vào trang, nên tiếng đã bật từ lần trước sẽ đợi cú chạm đầu tiên.
+- Vật cắt dây mới có tiếng dây đứt; vật thả từ tay thì không.
+- Link chia sẻ chỉ ghi những gì khác lúc đầu. Mở link ra thì mọi thứ không ghi trong link trở về lúc đầu, để người nhận thấy đúng cái người gửi thấy.
+- Trên điện thoại, các nút nổi ẩn đi khi mở câu chuyện, và nút xem lại nằm trên trời thay vì che chỗ vật chạm đất.
+- Bản nhẹ không phải là cảnh khác: máy nào vẽ chậm hơn khoảng 36 hình/giây trong vài giây liền thì độ nét giảm từng nấc, thấp nhất là 1.
+  Nét không tự tăng lại, để hình không chập chờn. Đo thật chính xác hơn là đoán theo loại máy.
+- Trên điện thoại dựng đứng, Trái Đất trên trời Mặt Trăng đứng thấp hơn, vì tiêu đề và nút đổi tiếng che mất phần trên.
+
+## Eratosthenes: thành phố thứ ba (2026-12-25)
+
+- Chủ dự án thấy khối đất thứ ba nghiêng hẳn mà không hiểu vì sao. Góc đó là thật (36° là 1/10 vòng), nên giữ hình và thêm lời:
+  một câu ngay trong bài, hai tấm biển "Trái Đất thật" và "Tưởng tượng: Trái Đất phẳng", và đường nét đứt theo mặt đất cong.
+- Đường nét đứt ngắt ở khe hở. Nối liền thì nó phải vọt lên ở đó, trông như Trái Đất có gợn sóng.

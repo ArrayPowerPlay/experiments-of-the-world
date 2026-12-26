@@ -3,13 +3,14 @@
  * turned-wood rim with a brass plate, and the shared wooden table. Seven draw calls, plus three for shadows. All shapes stand still.
  */
 import { useThree } from '@react-three/fiber';
-import { useEffect, useMemo } from 'react';
-import { Vector2, type Texture } from 'three';
+import { useEffect, useMemo, useRef } from 'react';
+import { Vector2, type MeshStandardMaterial, type Texture } from 'three';
 import { MATERIALS, PALETTE } from '../../../../scene/look';
 import { bakeSurface } from '../../../../scene/textures/bakeSurface';
 import { LIMESTONE, WALNUT } from '../../../../scene/textures/surfaces';
 import { Table } from '../../../../scene/table/Table';
 import { BASE_RADIUS, TABLE_Y } from '../../layout';
+import { applyGroundWipe, type GroundWipeUniforms } from '../places/groundWipe';
 import {
   buildContactShade, buildPlate, buildRim, buildSoilEdge, buildSoilSurface, buildStones,
 } from './groundGeometry';
@@ -65,48 +66,74 @@ function buildGround() {
 }
 
 /** Diorama base, optional table, paving and soil. */
-export function Ground({ table = true }: { table?: boolean }) {
+export function Ground({
+  table = true,
+  baseParts = true,
+  wipe,
+}: {
+  table?: boolean;
+  baseParts?: boolean;
+  wipe?: GroundWipeUniforms;
+}) {
   const gl = useThree((state) => state.gl);
   const textures = useMemo(() => bakeGround(gl), [gl]);
   const shapes = useMemo(() => buildGround(), []);
+  const soilMatRef = useRef<MeshStandardMaterial>(null);
+  const edgeMatRef = useRef<MeshStandardMaterial>(null);
+  const stonesMatRef = useRef<MeshStandardMaterial>(null);
+
   useEffect(() => () => Object.values(shapes).forEach((shape) => shape.dispose()), [shapes]);
+
+  useEffect(() => {
+    if (!wipe) return;
+    if (soilMatRef.current) applyGroundWipe(soilMatRef.current, wipe);
+    if (edgeMatRef.current) applyGroundWipe(edgeMatRef.current, wipe);
+    if (stonesMatRef.current) applyGroundWipe(stonesMatRef.current, wipe);
+  }, [wipe]);
 
   return (
     <group name="ground">
       <mesh geometry={shapes.soil} receiveShadow>
         <meshStandardMaterial
+          ref={soilMatRef}
           {...MATERIALS.soil} color="#ffffff" map={textures.paint} normalMap={textures.earth} normalScale={BUMPS.earth}
         />
       </mesh>
       <mesh geometry={shapes.edge} receiveShadow castShadow>
         <meshStandardMaterial
+          ref={edgeMatRef}
           {...MATERIALS.soil} color="#ffffff" map={textures.layers} normalMap={textures.layersNormal}
         />
       </mesh>
       <mesh geometry={shapes.stones} receiveShadow castShadow>
         <meshStandardMaterial
+          ref={stonesMatRef}
           {...MATERIALS.paving} color="#ffffff" vertexColors map={textures.stone}
           normalMap={textures.stoneNormal} normalScale={BUMPS.stone}
         />
       </mesh>
-      <mesh geometry={shapes.rim} receiveShadow castShadow>
-        <meshStandardMaterial
-          {...MATERIALS.walnut} color={RIM_TINT} map={textures.wood} normalMap={textures.woodNormal} normalScale={BUMPS.wood}
-          roughness={0.8} roughnessMap={textures.woodRoughness}
-        />
-      </mesh>
-      <mesh geometry={shapes.plate} receiveShadow>
-        <meshStandardMaterial
-          {...MATERIALS.brass} color="#ffffff" map={textures.plate} normalMap={textures.plateNormal} normalScale={BUMPS.plate}
-          roughness={1} roughnessMap={textures.plateRoughness}
-        />
-      </mesh>
+      {baseParts && (
+        <>
+          <mesh geometry={shapes.rim} receiveShadow castShadow>
+            <meshStandardMaterial
+              {...MATERIALS.walnut} color={RIM_TINT} map={textures.wood} normalMap={textures.woodNormal} normalScale={BUMPS.wood}
+              roughness={0.8} roughnessMap={textures.woodRoughness}
+            />
+          </mesh>
+          <mesh geometry={shapes.plate} receiveShadow>
+            <meshStandardMaterial
+              {...MATERIALS.brass} color="#ffffff" map={textures.plate} normalMap={textures.plateNormal} normalScale={BUMPS.plate}
+              roughness={1} roughnessMap={textures.plateRoughness}
+            />
+          </mesh>
+          <mesh geometry={shapes.shade}>
+            <meshBasicMaterial
+              color={PALETTE.walnutDark} vertexColors transparent depthWrite={false} polygonOffset polygonOffsetFactor={-1}
+            />
+          </mesh>
+        </>
+      )}
       {table && <Table topY={TABLE_Y} />}
-      <mesh geometry={shapes.shade}>
-        <meshBasicMaterial
-          color={PALETTE.walnutDark} vertexColors transparent depthWrite={false} polygonOffset polygonOffsetFactor={-1}
-        />
-      </mesh>
     </group>
   );
 }

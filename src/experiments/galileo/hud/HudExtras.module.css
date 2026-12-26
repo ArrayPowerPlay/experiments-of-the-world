@@ -1,0 +1,270 @@
+/*
+ * Compact brass utility tray for place picker, sound, and share.
+ * Desktop: sits in the quiet top-left corner below the header plaque, touching neither the paper tags nor the tower.
+ * Narrow viewports: sits cleanly along the upper-left rail above the tool bar.
+ */
+.extras {
+  position: fixed;
+  top: max(4.375rem, calc(env(safe-area-inset-top) + 3.5rem));
+  left: max(1rem, env(safe-area-inset-left));
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem;
+  background: var(--wood-grain), linear-gradient(var(--walnut-light), var(--walnut));
+  border: 1.5px solid #9a6a40;
+  border-radius: 8px;
+  box-shadow: 0 3px 10px rgb(20 10 4 / 38%);
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.placeButton,
+.utilButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 0.625rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  background: linear-gradient(170deg, var(--brass-light), var(--brass));
+  border: 0;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 rgb(255 244 214 / 70%), 0 1px 3px rgb(20 10 4 / 45%);
+  cursor: pointer;
+}
+
+.placeButton:hover,
+.utilButton:hover {
+  background: var(--brass-light);
+}
+
+.placeButton[aria-expanded='true'],
+.utilButton[aria-pressed='true'] {
+  color: var(--on-copper);
+  background: linear-gradient(var(--copper-light), var(--copper));
+  box-shadow: inset 0 0 0 1.5px var(--brass-light), 0 1px 3px rgb(20 10 4 / 50%);
+}
+
+.placeButton:focus-visible,
+.utilButton:focus-visible,
+.placeOption:focus-visible,
+.closeBtn:focus-visible,
+.shareInput:focus-visible {
+  outline: 3px solid #fff8e4;
+  outline-offset: 2px;
+}
+
+.popover,
+.sharePopover {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  z-index: 20;
+  padding: 0.5rem;
+  color: var(--ink);
+  background: var(--paper-grain), linear-gradient(var(--paper-light), var(--paper));
+  border: 2px solid var(--brass-dark);
+  border-radius: 8px;
+  box-shadow: 0 8px 22px rgb(28 16 8 / 42%);
+}
+
+.placeGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(8.25rem, auto));
+  gap: 0.375rem;
+}
+
+.placeOption {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.375rem 0.625rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--ink);
+  text-align: left;
+  background: rgb(255 248 232 / 72%);
+  border: 1.5px solid rgb(120 85 45 / 35%);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.placeOption:hover {
+  background: #fff4da;
+}
+
+.placeOption[aria-pressed='true'] {
+  color: var(--on-copper);
+  background: linear-gradient(var(--copper-light), var(--copper));
+  border-color: var(--brass-light);
+}
+
+.quietNote {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  z-index: 15;
+  width: min(17.5rem, 74vw);
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  color: var(--ink);
+  background: var(--paper-grain), linear-gradient(var(--paper-light), var(--paper));
+  border: 1.5px solid var(--brass-dark);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgb(28 16 8 / 32%);
+}
+
+.copiedBadge {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  z-index: 16;
+  margin: 0;
+  padding: 0.375rem 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--on-copper);
+  white-space: nowrap;
+  background: var(--copper);
+  border: 1.5px solid var(--brass-light);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgb(28 16 8 / 32%);
+}
+
+.sharePopover {
+  width: min(19rem, 80vw);
+}
+
+.shareRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.375rem;
+}
+
+.shareLabel {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.closeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 1.375rem;
+  line-height: 1;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid rgb(43 27 16 / 25%);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.shareInput {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  font-size: 0.875rem;
+  color: var(--ink);
+  background: #fffdf7;
+  border: 1.5px solid var(--ink-soft);
+  border-radius: 4px;
+}
+
+/* Tablets and portrait phones: sit neatly along the upper-left of the tool bar, popovers open upward. */
+@media (width < 1180px) {
+  .extras {
+    position: absolute;
+    top: auto;
+    bottom: calc(100% + 0.375rem);
+    left: 0.5rem;
+    padding: 0.1875rem;
+    gap: 0.25rem;
+  }
+
+  .popover,
+  .sharePopover,
+  .quietNote,
+  .copiedBadge {
+    top: auto;
+    bottom: calc(100% + 0.5rem);
+  }
+
+  .utilText {
+    display: none;
+  }
+
+  .utilButton {
+    width: 44px;
+    padding: 0;
+  }
+
+  .placeButton {
+    padding: 0 0.5rem;
+    font-size: 0.875rem;
+  }
+}
+
+/* Phones: the drawing alone, so that the bar stays clear of the spot where the objects land. */
+@media (width < 480px) {
+  .placeName {
+    display: none;
+  }
+
+  .placeGrid {
+    grid-template-columns: repeat(2, minmax(7.25rem, auto));
+  }
+}
+
+/* Landscape phones (844x390): dock cleanly in the empty sky below the header plaque, clearing the left tag twine. */
+@media (width >= 700px) and (max-height: 500px) {
+  .extras {
+    position: fixed;
+    top: max(4rem, calc(env(safe-area-inset-top) + 3.25rem));
+    bottom: auto;
+    left: max(0.75rem, env(safe-area-inset-left));
+    padding: 0.1875rem;
+    gap: 0.25rem;
+  }
+
+  .popover,
+  .sharePopover,
+  .quietNote,
+  .copiedBadge {
+    top: calc(100% + 0.375rem);
+    bottom: auto;
+  }
+
+  .placeButton {
+    padding: 0 0.45rem;
+    font-size: 0.8125rem;
+  }
+
+  .utilText {
+    display: none;
+  }
+
+  .utilButton {
+    width: 44px;
+    padding: 0;
+  }
+}

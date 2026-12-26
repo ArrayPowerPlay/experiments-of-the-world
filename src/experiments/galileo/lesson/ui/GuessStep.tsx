@@ -1,12 +1,13 @@
 /** Step 1 of the story: which of the two hanging objects lands first? */
 import type { ReactNode } from 'react';
-import { useI18n } from '../../../../i18n';
+import { formatMessage, useI18n } from '../../../../i18n';
 import { useFormat } from '../../hud/useFormat';
-import { OBJECTS } from '../../physics';
+import { objectOf } from '../../physics';
 import { useLab } from '../../state/labStore';
 import type { Lane } from '../../types';
 import { lessonStore, useLesson } from '../lessonStore';
 import type { Guess } from '../outcome';
+import { GALILEO_WORDS, PLACE_NAMES } from '../texts';
 import { capitalise, selectBodies, useNames } from './names';
 import { ObjectDrawing } from './ObjectDrawing';
 import styles from './Lesson.module.css';
@@ -25,25 +26,43 @@ function Answer({ guess, picture, name, note }: { guess: Guess; picture: ReactNo
   );
 }
 
-/** Asks the question with the facts that matter for it: how much heavier, and how high. */
+/** Asks the question with the facts that matter for it: place, how much heavier, changed mass/size, and how high. */
 export function GuessStep() {
-  const { t } = useI18n();
+  const { t, pick } = useI18n();
   const format = useFormat();
   const names = useNames();
   const bodies = useLab(selectBodies);
+  const place = useLab((state) => state.world.id);
   const height = format.metres(useLab((state) => state.rigHeightM));
-  const [a, b] = [OBJECTS[bodies[0].objectId], OBJECTS[bodies[1].objectId]];
+  const [a, b] = [objectOf(bodies[0]), objectOf(bodies[1])];
   const [heavy, light] = a.massKg >= b.massKg ? [a, b] : [b, a];
+
+  const tunedNotes = bodies
+    .filter((body) => body.tuning.mass !== 1 || body.tuning.size !== 1)
+    .map((body) => {
+      const changes: string[] = [];
+      if (body.tuning.mass !== 1) {
+        changes.push(formatMessage(pick(GALILEO_WORDS.guessMassFactor), { value: format.ratio(body.tuning.mass) }));
+      }
+      if (body.tuning.size !== 1) {
+        changes.push(formatMessage(pick(GALILEO_WORDS.guessSizeFactor), { value: format.ratio(body.tuning.size) }));
+      }
+      return formatMessage(pick(GALILEO_WORDS.guessTuned), {
+        object: names.inSentence(body.objectId),
+        changes: changes.join(', '),
+      });
+    });
 
   /** The answer for one lane. */
   const lane = (index: Lane) => {
-    const { objectId } = bodies[index];
+    const body = bodies[index];
+    const { objectId } = body;
     return (
       <Answer
         guess={index}
         picture={<ObjectDrawing id={objectId} />}
         name={names.title(objectId)}
-        note={t('lesson.guess.place', { rope: t(`lab.rope.${index}`), mass: format.mass(OBJECTS[objectId].massKg) })}
+        note={t('lesson.guess.place', { rope: t(`lab.rope.${index}`), mass: format.mass(objectOf(body).massKg) })}
       />
     );
   };
@@ -63,6 +82,8 @@ export function GuessStep() {
               }),
             )}
       </p>
+      {place !== 'earth' && <p>{formatMessage(pick(GALILEO_WORDS.guessPlace), { place: pick(PLACE_NAMES[place]) })}</p>}
+      {tunedNotes.map((note) => <p key={note}>{note}</p>)}
       <div role="group" aria-label={t('lesson.guess.question')} className={shared.answers}>
         {lane(0)}
         {lane(1)}

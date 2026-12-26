@@ -7,8 +7,8 @@
  * The small tick marks are never thinned out, so both lanes can always be compared at the same 0.25 s rhythm.
  */
 import { HEIGHT_MAX_M, metresToUnits } from '../../layout';
-import { EARTH, OBJECTS, fallTime, momentAt } from '../../physics';
-import type { BodyState, ObjectId, World } from '../../types';
+import { fallTime, momentAt, objectOf } from '../../physics';
+import type { BodyState, ObjectId, Tuning, World } from '../../types';
 
 /** Lab seconds between two ticks. */
 export const STEP_S = 0.25;
@@ -26,24 +26,25 @@ export interface Tick {
   hasCopy: boolean;
 }
 
-/** Most ticks the object can ever need: a fall from the highest rig position. */
-export function tickCapacity(id: ObjectId, world: World = EARTH): number {
-  return Math.ceil(fallTime(OBJECTS[id], world, HEIGHT_MAX_M) / STEP_S) + 1;
+/** Most ticks the body can ever need: a fall from the highest rig position. */
+export function tickCapacity(body: { objectId: ObjectId; tuning: Tuning }, world: World): number {
+  return Math.ceil(fallTime(objectOf(body), world, HEIGHT_MAX_M) / STEP_S) + 1;
 }
 
-/** A copy stands at every n-th tick; n is the smallest power of two that respects MAX_COPIES for this object. */
-export function copyStride(id: ObjectId, world: World = EARTH): number {
+/** A copy stands at every n-th tick; n is the smallest power of two that respects MAX_COPIES for this body. */
+export function copyStride(body: { objectId: ObjectId; tuning: Tuning }, world: World): number {
   let stride = 1;
-  while (tickCapacity(id, world) / stride > MAX_COPIES) stride *= 2;
+  while (tickCapacity(body, world) / stride > MAX_COPIES) stride *= 2;
   return stride;
 }
 
 /** All ticks of one fall, first one at the release itself; empty when the body is not released. */
 export function planTicks(body: BodyState, world: World): Tick[] {
   if (body.mode !== 'released' || body.releasedAtS === null) return [];
-  const duration = fallTime(OBJECTS[body.objectId], world, body.heightM);
-  const stride = copyStride(body.objectId, world);
-  const lyingHeight = 2 * OBJECTS[body.objectId].displayRadius;
+  const object = objectOf(body);
+  const duration = fallTime(object, world, body.heightM);
+  const stride = copyStride(body, world);
+  const lyingHeight = 2 * object.displayRadius;
   const ticks: Tick[] = [];
   for (let i = 0; i * STEP_S < duration - LANDING_GAP_S; i += 1) {
     const sinceReleaseS = i * STEP_S;

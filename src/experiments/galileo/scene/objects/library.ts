@@ -9,6 +9,7 @@ import { buildApple } from './apple';
 import { buildBasketball } from './basketball';
 import { buildCannonball } from './cannonball';
 import { buildFeather } from './feather';
+import { buildHammer } from './hammer';
 import { createGhostMaterial, ghostStep, type ModelPart, type ObjectParts } from './materials';
 import { buildMusketBall } from './musketBall';
 import { buildPingPongBall } from './pingPongBall';
@@ -22,6 +23,7 @@ const BUILDERS: Record<ObjectId, (radius: number) => Steps<ObjectParts>> = {
   basketball: buildBasketball,
   pingPongBall: buildPingPongBall,
   feather: buildFeather,
+  hammer: buildHammer,
 };
 
 const objects = new Map<ObjectId, ObjectParts>();

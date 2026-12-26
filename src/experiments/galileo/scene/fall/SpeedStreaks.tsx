@@ -4,7 +4,7 @@ import { useEffect, useMemo } from 'react';
 import { Group, Mesh, MeshBasicMaterial, PlaneGeometry, Float32BufferAttribute } from 'three';
 import { SKY } from '../../../../scene/look';
 import { metresToUnits } from '../../layout';
-import { OBJECTS, momentAt } from '../../physics';
+import { momentAt, objectOf } from '../../physics';
 import { labStore } from '../../state/labStore';
 import type { Lane } from '../../types';
 
@@ -68,7 +68,7 @@ class StreakMeshes {
     if (force === 0) return;
     group.visible = true;
     this.material.opacity = OPACITY * force * (1 - Math.max(0, over));
-    const radius = OBJECTS[body.objectId].displayRadius;
+    const radius = objectOf(body).displayRadius;
     const length = metresToUnits(Math.min(moment.speedMps * TRAIL_S, body.heightM - moment.heightM));
     group.position.set(body.x, metresToUnits(moment.heightM) + radius, 0);
     group.rotation.y = Math.atan2(cameraX - body.x, cameraZ);

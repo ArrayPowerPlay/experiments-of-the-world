@@ -6,19 +6,25 @@ import { useI18n } from '../../../i18n';
 import { useStoryLayout } from '../../../story/useStoryLayout';
 import { useLesson } from '../lesson/lessonStore';
 import { Controls } from './Controls';
+import { HudExtras } from './HudExtras';
 import styles from './Hud.module.css';
+import { ReplayBar } from './ReplayBar';
 import { RopeTag } from './RopeTag';
 
-/** Lays out the two tags and the controls. Nothing can be reached while the open sheet of the story lies over them. */
+/** Lays out the two tags, the controls, the place/sound/share tray, and the replay bar after landing. */
 export function Hud() {
   const { t } = useI18n();
   const layout = useStoryLayout();
   const storyOpen = useLesson((state) => state.open);
+  /** On phones the open story lies over the tools; nothing may float above its text. */
+  const covered = layout === 'sheet' && storyOpen;
   return (
-    <section className={styles.hud} aria-label={t('lab.controls')} inert={layout === 'sheet' && storyOpen}>
+    <section className={styles.hud} aria-label={t('lab.controls')} inert={covered}>
       <RopeTag lane={0} />
       <Controls />
       <RopeTag lane={1} />
+      {!covered && <HudExtras />}
+      {!covered && <ReplayBar />}
     </section>
   );
 }

@@ -11,10 +11,18 @@ export interface Route {
   page: 'home' | ExperimentId;
 }
 
-/** Reads a URL hash. Returns null when no page has that address. */
+/** Splits a URL hash into its path and query string (without the leading `?`). */
+export function splitHash(hash: string): { path: string; query: string } {
+  const mark = hash.indexOf('?');
+  if (mark === -1) return { path: hash, query: '' };
+  return { path: hash.slice(0, mark), query: hash.slice(mark + 1) };
+}
+
+/** Reads a URL hash, ignoring any query string. Returns null when no page has that address. */
 export function parseRoute(hash: string): Route | null {
-  if (hash === '' || hash === '#' || hash === '#/') return { page: 'home' };
-  const id = /^#\/([a-z]+)\/?$/.exec(hash)?.[1];
+  const { path } = splitHash(hash);
+  if (path === '' || path === '#' || path === '#/') return { page: 'home' };
+  const id = /^#\/([a-z]+)\/?$/.exec(path)?.[1];
   const page = EXPERIMENTS.find((experiment) => experiment === id);
   return page ? { page } : null;
 }

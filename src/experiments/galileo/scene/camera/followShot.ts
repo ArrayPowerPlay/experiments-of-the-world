@@ -3,7 +3,7 @@
  * A pure function; CameraRig smooths the result and mixes it with the visitor's own view by `weight`.
  */
 import { metresToUnits } from '../../layout';
-import { OBJECTS, momentAt } from '../../physics';
+import { momentAt, objectOf } from '../../physics';
 import type { BodyState, Lane, World } from '../../types';
 
 /** Lab seconds the camera needs to join a fall, stays at the landing, and takes to ease back. */
@@ -91,12 +91,13 @@ export function followShot(bodies: readonly [BodyState, BodyState], world: World
   const partner = bodies[leader.lane === 0 ? 1 : 0];
   const moment = momentAt(leader, world, aimS);
   const landsAtS = moment.landsAtS ?? nowS;
-  const size = 2 * OBJECTS[leader.objectId].displayRadius;
+  const leaderObject = objectOf(leader);
+  const size = 2 * leaderObject.displayRadius;
 
   // After the landing the shot stays on the ground and only opens upwards for the bounce; it does not bob along.
   const low = moment.landed ? 0 : metresToUnits(moment.heightM);
   const impactSpeed = momentAt(leader, world, landsAtS - 1e-6).speedMps;
-  const hop = metresToUnits((impactSpeed * OBJECTS[leader.objectId].restitution) ** 2 / (2 * world.gravity));
+  const hop = metresToUnits((impactSpeed * leaderObject.restitution) ** 2 / (2 * world.gravity));
   const air = smoothstep(0, CLOSE_IN_HEIGHT, low);
   const span = mix(GROUND.span, AIR.span, air);
   // Keep both in view while that is possible; once the other is hopelessly far behind, close in on the leader.

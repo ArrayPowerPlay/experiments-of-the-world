@@ -67,7 +67,7 @@ Chỉ bắt đầu viết code khi chủ dự án nói rõ là làm. Góp ý hay
 
 ## Nâng cấp có trong bản đầu
 - **"Người xưa tưởng / Thực tế":** đổi qua lại giữa thế giới theo niềm tin cũ và thế giới thật. Luôn ghi rõ bên nào là tưởng tượng.
-- **Quay chậm và xem lại** từ nhiều góc máy. Đổi tốc độ khi đang chạy không làm hình nhảy.
+- **Quay chậm và xem lại.** Người xem tự xoay camera, không có góc máy định sẵn (chốt 2026-12-26). Đổi tốc độ khi đang chạy không làm hình nhảy.
 - **Âm thanh:** gió, dây đứt, tiếng chạm đất. Mặc định tắt, có nút bật.
 - **Link chia sẻ:** mở link ra là đúng tham số người gửi đang chỉnh.
 

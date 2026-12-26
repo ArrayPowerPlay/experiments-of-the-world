@@ -146,3 +146,32 @@ describe('WorldSwitch', () => {
     expect(lessonStore.getState().imagined).toBe(false);
   });
 });
+
+describe('challenges, places and tuning', () => {
+  it('shows place and tuned mass in the guess step', () => {
+    act(() => {
+      labStore.setPlace('mars');
+      labStore.setTuning(0, { mass: 2, size: 1 });
+    });
+    render(<GalileoStory />);
+    expect(screen.getByText('Place: Mars.')).toBeInTheDocument();
+    expect(screen.getByText(/mass ×2/)).toBeInTheDocument();
+  });
+
+  it('shows challenges and stamps completed ones, with buttons to vacuum chamber and Apollo 15', async () => {
+    act(() => {
+      lessonStore.tryPlace('moon', 'hammer', 'feather', 2);
+    });
+    render(<GalileoStory />);
+    drop(5);
+    const apolloItem = document.querySelector('[data-challenge="apollo15"]');
+    expect(apolloItem).toHaveAttribute('data-done', 'true');
+    expect(screen.getByRole('button', { name: 'Try the feather in the vacuum chamber' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Re-enact Apollo 15' })).toBeInTheDocument();
+    expect(screen.getByText(/about 1\.6 m/)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Try the feather in the vacuum chamber' }));
+    expect(labStore.getState().world.id).toBe('vacuum');
+    expect(labStore.getState().bodies.map((b) => b.objectId)).toEqual(['cannonball', 'feather']);
+  });
+});

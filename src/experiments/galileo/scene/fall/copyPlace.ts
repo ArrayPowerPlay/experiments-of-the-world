@@ -4,7 +4,7 @@
  * So copies are drawn a little farther away (looking exactly the same), and dust learns where the balls are and fades there.
  */
 import type { Vector3, Vector4 } from 'three';
-import { OBJECTS, momentAt } from '../../physics';
+import { momentAt, objectOf } from '../../physics';
 import type { BodyState, World } from '../../types';
 import { bodyPose, type BodyPose } from '../rig/pose';
 
@@ -26,6 +26,6 @@ export function pushBehind(point: Vector3, camera: Vector3, depth: number): numb
 export function roundObstacles(bodies: readonly BodyState[], world: World, nowS: number, out: readonly Vector4[]): void {
   bodies.forEach((body, i) => {
     bodyPose(body, momentAt(body, world, nowS), nowS, pose);
-    out[i]?.set(pose.x, pose.y, pose.z, body.objectId === 'feather' ? 0 : OBJECTS[body.objectId].displayRadius);
+    out[i]?.set(pose.x, pose.y, pose.z, body.objectId === 'feather' ? 0 : objectOf(body).displayRadius);
   });
 }

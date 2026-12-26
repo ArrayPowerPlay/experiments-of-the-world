@@ -7,7 +7,7 @@ import { useEffect, useMemo } from 'react';
 import { CanvasTexture, Sprite, SpriteMaterial, SRGBColorSpace } from 'three';
 import { PALETTE } from '../../../../scene/look';
 import { LANE_X, MAST } from '../../layout';
-import { OBJECTS } from '../../physics';
+import { objectOf } from '../../physics';
 import { labStore } from '../../state/labStore';
 import type { Lane } from '../../types';
 import { rigFocus, rigView, ropeLength, ropeTopY } from './rigCore';
@@ -55,8 +55,8 @@ class Ring {
     const lane: Lane = target.endsWith('0') ? 0 : 1;
     const body = rigView.bodies[lane];
     if (target.startsWith('object')) {
-      const { objectId } = labStore.getState().bodies[lane];
-      this.place(body.x, body.y, body.z, Math.max(0.36, OBJECTS[objectId].displayRadius * 1.35) + (objectId === 'feather' ? 0.2 : 0));
+      const labBody = labStore.getState().bodies[lane];
+      this.place(body.x, body.y, body.z, Math.max(0.36, objectOf(labBody).displayRadius * 1.35) + (labBody.objectId === 'feather' ? 0.2 * labBody.tuning.size : 0));
     } else {
       this.place(LANE_X[lane], ropeTopY(lane) - ropeLength(lane) * 0.55, 0, 0.36);
     }

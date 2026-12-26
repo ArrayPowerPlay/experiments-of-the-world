@@ -3,17 +3,20 @@
  * An action that changes nothing returns the very same state object, so nobody re-renders for it.
  */
 import { CARRY_X_MAX, CARRY_X_MIN, HEIGHT_MAX_M, HEIGHT_MIN_M, HEIGHT_START_M, LANE_X } from '../layout';
-import { EARTH, momentAt } from '../physics';
-import type { BodyState, LabState, Lane, ObjectId } from '../types';
+import { DEFAULT_TUNING, EARTH, WORLDS, momentAt } from '../physics';
+import type { BodyState, LabState, Lane, ObjectId, PlaceId, Tuning } from '../types';
 
 /** Everything the visitor can do. */
 export type LabAction =
+  | { type: 'setPlace'; id: PlaceId }
   | { type: 'setObject'; lane: Lane; id: ObjectId }
+  | { type: 'setTuning'; lane: Lane; tuning: Tuning }
   | { type: 'setRigHeight'; heightM: number }
   | { type: 'cutRopes'; lanes: readonly Lane[] }
   | { type: 'grab'; lane: Lane }
   | { type: 'carry'; lane: Lane; heightM: number; x: number }
   | { type: 'letGo'; lane: Lane }
+  | { type: 'replay' }
   | { type: 'reset' }
   | { type: 'setSpeed'; speed: number }
   | { type: 'togglePause' };
@@ -21,6 +24,13 @@ export type LabAction =
 /** Slowest and fastest lab speed. */
 const SPEED_MIN = 0.1;
 const SPEED_MAX = 1;
+/** Allowed tuning factor ranges for mass and diameter. */
+const TUNING_MASS_MIN = 0.1;
+const TUNING_MASS_MAX = 10;
+const TUNING_SIZE_MIN = 0.5;
+const TUNING_SIZE_MAX = 2;
+/** Lead time before a replay starts falling, lab seconds. */
+const REPLAY_DELAY_S = 0.5;
 
 /** Limits a value to [min, max]. */
 function clamp(value: number, min: number, max: number): number {
@@ -28,8 +38,8 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 /** A body hanging on the rope of its lane. */
-function hang(lane: Lane, objectId: ObjectId, heightM: number): BodyState {
-  return { lane, objectId, mode: 'hanging', heightM, x: LANE_X[lane], releasedAtS: null };
+function hang(lane: Lane, objectId: ObjectId, heightM: number, tuning: Tuning = DEFAULT_TUNING): BodyState {
+  return { lane, objectId, tuning, mode: 'hanging', heightM, x: LANE_X[lane], releasedAtS: null };
 }
 
 /**
@@ -44,6 +54,7 @@ export function initialLabState(): LabState {
     bodies: [hang(0, 'cannonball', HEIGHT_START_M), hang(1, 'musketBall', HEIGHT_START_M)],
     speed: 1,
     paused: false,
+    replays: 0,
   };
 }
 
@@ -58,27 +69,60 @@ function mapBodies(state: LabState, change: (body: BodyState) => BodyState): Lab
 /** Next state after `action` at lab time `nowS`. Values that are not finite numbers are ignored. */
 export function labReducer(state: LabState, action: LabAction, nowS: number): LabState {
   switch (action.type) {
-    case 'setObject':
-      return mapBodies(state, (body) => {
-        const objectId = body.lane === action.lane ? action.id : body.objectId;
-        if (body.mode === 'released') return hang(body.lane, objectId, state.rigHeightM);
-        return objectId === body.objectId ? body : { ...body, objectId };
+    case 'setPlace': {
+      const world = WORLDS[action.id];
+      const next = mapBodies(state, (body) =>
+        body.mode === 'hanging' && body.heightM === state.rigHeightM && body.x === LANE_X[body.lane]
+          ? body
+          : hang(body.lane, body.objectId, state.rigHeightM, body.tuning),
+      );
+      if (next === state && state.world.id === world.id && state.replays === 0) return state;
+      return { ...next, world, replays: 0 };
+    }
+
+    case 'setObject': {
+      const next = mapBodies(state, (body) => {
+        const isTarget = body.lane === action.lane;
+        const objectId = isTarget ? action.id : body.objectId;
+        const tuning = isTarget && action.id !== body.objectId ? DEFAULT_TUNING : body.tuning;
+        if (body.mode === 'released') return hang(body.lane, objectId, state.rigHeightM, tuning);
+        return objectId === body.objectId && tuning === body.tuning ? body : { ...body, objectId, tuning };
       });
+      return next === state ? state : state.replays === 0 ? next : { ...next, replays: 0 };
+    }
+
+    case 'setTuning': {
+      if (!Number.isFinite(action.tuning.mass) || !Number.isFinite(action.tuning.size)) return state;
+      const mass = clamp(action.tuning.mass, TUNING_MASS_MIN, TUNING_MASS_MAX);
+      const size = clamp(action.tuning.size, TUNING_SIZE_MIN, TUNING_SIZE_MAX);
+      const next = mapBodies(state, (body) => {
+        if (body.lane !== action.lane) return body;
+        const unchanged = body.tuning.mass === mass && body.tuning.size === size;
+        const tuning: Tuning = unchanged ? body.tuning : { mass, size };
+        if (body.mode === 'released') return hang(body.lane, body.objectId, state.rigHeightM, tuning);
+        return unchanged ? body : { ...body, tuning };
+      });
+      return next === state ? state : state.replays === 0 ? next : { ...next, replays: 0 };
+    }
 
     case 'setRigHeight': {
       if (!Number.isFinite(action.heightM)) return state;
       const rigHeightM = clamp(action.heightM, HEIGHT_MIN_M, HEIGHT_MAX_M);
       const next = mapBodies(state, (body) => {
         const alreadyThere = body.mode === 'hanging' && body.heightM === rigHeightM;
-        return body.mode === 'held' || alreadyThere ? body : hang(body.lane, body.objectId, rigHeightM);
+        return body.mode === 'held' || alreadyThere ? body : hang(body.lane, body.objectId, rigHeightM, body.tuning);
       });
-      return next.rigHeightM === rigHeightM ? next : { ...next, rigHeightM };
+      if (next.rigHeightM === rigHeightM && next === state) return state;
+      const replays = next.bodies !== state.bodies ? 0 : state.replays;
+      return { ...next, rigHeightM, replays };
     }
 
-    case 'cutRopes':
-      return mapBodies(state, (body) =>
+    case 'cutRopes': {
+      const next = mapBodies(state, (body) =>
         body.mode === 'hanging' && action.lanes.includes(body.lane) ? { ...body, mode: 'released', releasedAtS: nowS } : body,
       );
+      return next === state ? state : { ...next, replays: 0 };
+    }
 
     case 'grab':
       return mapBodies(state, (body) => {
@@ -98,15 +142,35 @@ export function labReducer(state: LabState, action: LabAction, nowS: number): La
       });
     }
 
-    case 'letGo':
-      return mapBodies(state, (body) =>
+    case 'letGo': {
+      const next = mapBodies(state, (body) =>
         body.lane === action.lane && body.mode === 'held' ? { ...body, mode: 'released', releasedAtS: nowS } : body,
       );
+      return next === state ? state : { ...next, replays: 0 };
+    }
 
-    case 'reset':
-      return mapBodies(state, (body) =>
-        body.mode === 'hanging' ? body : hang(body.lane, body.objectId, state.rigHeightM),
+    case 'replay': {
+      const [a, b] = state.bodies;
+      if (a.mode !== 'released' || b.mode !== 'released' || a.releasedAtS === null || b.releasedAtS === null) return state;
+      const first = Math.min(a.releasedAtS, b.releasedAtS);
+      const shift = nowS + REPLAY_DELAY_S - first;
+      return {
+        ...state,
+        bodies: [
+          { ...a, releasedAtS: a.releasedAtS + shift },
+          { ...b, releasedAtS: b.releasedAtS + shift },
+        ],
+        replays: state.replays + 1,
+      };
+    }
+
+    case 'reset': {
+      const next = mapBodies(state, (body) =>
+        body.mode === 'hanging' ? body : hang(body.lane, body.objectId, state.rigHeightM, body.tuning),
       );
+      if (next === state && state.replays === 0) return state;
+      return { ...next, replays: 0 };
+    }
 
     case 'setSpeed': {
       if (!Number.isFinite(action.speed)) return state;

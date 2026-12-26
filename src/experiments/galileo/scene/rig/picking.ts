@@ -4,7 +4,7 @@
  */
 import { Vector3, type Camera } from 'three';
 import { BEAM_END_X, LANE_X, MAST, metresToUnits, TOWER } from '../../layout';
-import { OBJECTS } from '../../physics';
+import { objectOf } from '../../physics';
 import { labStore } from '../../state/labStore';
 import type { Lane } from '../../types';
 import { LANES, rigView, ropeTopY, type RigTarget } from './rigCore';
@@ -78,7 +78,7 @@ export function ropeOnScreen(view: Viewport, lane: Lane): { top: ScreenPoint; bo
   const x = LANE_X[lane];
   const topY = ropeTopY(lane);
   if (isBehindTower(view, x, topY, 0)) return null;
-  const bottomY = metresToUnits(rigHeightM) + 2 * OBJECTS[bodies[lane].objectId].displayRadius;
+  const bottomY = metresToUnits(rigHeightM) + 2 * objectOf(bodies[lane]).displayRadius;
   return { top: toScreen(view, x, topY, 0), bottom: toScreen(view, x, bottomY, 0) };
 }
 
@@ -86,14 +86,15 @@ export function ropeOnScreen(view: Viewport, lane: Lane): { top: ScreenPoint; bo
 export function objectOnScreen(view: Viewport, lane: Lane): (ScreenPoint & { radius: number }) | null {
   const body = rigView.bodies[lane];
   if (isBehindTower(view, body.x, body.y, body.z)) return null;
-  const { objectId } = labStore.getState().bodies[lane];
-  const { displayRadius } = OBJECTS[objectId];
+  const labBody = labStore.getState().bodies[lane];
+  const { objectId } = labBody;
+  const { displayRadius } = objectOf(labBody);
   const unit = pixelsPerUnit(view, body.x, body.y, body.z);
   if (objectId === 'feather') {
     // Long and thin, and it lies at the bottom of its model: a wide circle around the feather itself.
     const x = body.x + Math.sin(body.roll) * displayRadius * 0.85;
     const y = body.y - Math.cos(body.roll) * displayRadius * 0.85;
-    return { ...toScreen(view, x, y, body.z), radius: Math.max(TOUCH_RADIUS_PX, FEATHER_REACH * unit) };
+    return { ...toScreen(view, x, y, body.z), radius: Math.max(TOUCH_RADIUS_PX, FEATHER_REACH * labBody.tuning.size * unit) };
   }
   return { ...toScreen(view, body.x, body.y, body.z), radius: Math.max(TOUCH_RADIUS_PX, displayRadius * 1.15 * unit) };
 }

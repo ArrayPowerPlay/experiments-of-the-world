@@ -35,10 +35,10 @@ export const TRUE_STORY: readonly Paragraph[] = [
   },
   {
     text: {
-      en: 'In 1971, on the Moon, where there is practically no air, the astronaut David Scott of Apollo 15 dropped a hammer and a feather. They landed together.',
-      vi: 'Năm 1971, trên Mặt Trăng, nơi gần như không có không khí, phi hành gia David Scott của tàu Apollo 15 thả một chiếc búa và một chiếc lông vũ. Chúng chạm đất cùng lúc.',
+      en: 'On August 2, 1971, at the end of the last Apollo 15 moon walk, Commander David Scott dropped a 1.32 kg hammer and a falcon feather from about 1.6 m. Before letting go, he said: “in my left hand, I have a feather; in my right hand, a hammer.” They struck the lunar dust together, and he said: “How about that! Which proves that Mr. Galileo was correct in his findings.”',
+      vi: 'Ngày 2 tháng Tám năm 1971, vào cuối chuyến đi bộ cuối cùng của Apollo 15, chỉ huy David Scott thả một chiếc búa 1,32 kg và một chiếc lông chim ưng từ độ cao khoảng 1,6 m. Trước khi thả, ông nói: “trên tay trái tôi là chiếc lông vũ; trên tay phải là chiếc búa.” Cả hai chạm bụi Mặt Trăng cùng lúc, và ông reo lên: “Thấy không! Điều đó chứng minh ngài Galileo đã đúng.”',
     },
-    sources: ['apollo-drop', 'apollo-15'],
+    sources: ['apollo-drop', 'apollo-15', 'apollo-15-history'],
   },
 ];
 

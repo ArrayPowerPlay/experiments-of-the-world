@@ -1,11 +1,22 @@
 /** Tests of the landing effects: strength by impact energy, and dust that starts and ends at nothing. */
 import { describe, expect, it } from 'vitest';
-import { EARTH } from '../../physics';
+import { EARTH, WORLDS, objectOf } from '../../physics';
 import type { ObjectId } from '../../types';
-import { DUST_LIFE_S, dustAlpha, impactStrength, makePuffs, makeGrains, grainAt, puffAt, ringAt, RING_LIFE_S } from './impact';
+import {
+  DUST_LIFE_S,
+  RING_LIFE_S,
+  dustAlpha,
+  grainAt,
+  impactStrength,
+  landingStyleFor,
+  makeGrains,
+  makePuffs,
+  puffAt,
+  ringAt,
+} from './impact';
 
-/** Strength of an object dropped from 40 m on Earth. */
-const strength = (id: ObjectId) => impactStrength(id, 40, EARTH);
+/** Strength of an untuned object dropped from 40 m on Earth. */
+const strength = (id: ObjectId) => impactStrength(objectOf({ objectId: id, tuning: { mass: 1, size: 1 } }), 40, EARTH);
 
 describe('impact strength', () => {
   it('ranks the objects by the energy they bring down', () => {
@@ -22,7 +33,38 @@ describe('impact strength', () => {
   });
 
   it('grows with the drop height', () => {
-    expect(impactStrength('cannonball', 5, EARTH)).toBeLessThan(strength('cannonball'));
+    const ball = objectOf({ objectId: 'cannonball', tuning: { mass: 1, size: 1 } });
+    expect(impactStrength(ball, 5, EARTH)).toBeLessThan(strength('cannonball'));
+  });
+
+  it('reflects tuned mass and size through objectOf', () => {
+    const light = objectOf({ objectId: 'cannonball', tuning: { mass: 0.25, size: 1 } });
+    const heavy = objectOf({ objectId: 'cannonball', tuning: { mass: 4, size: 1 } });
+    expect(impactStrength(heavy, 20, WORLDS.moon)).toBeGreaterThan(impactStrength(light, 20, WORLDS.moon));
+    const small = objectOf({ objectId: 'feather', tuning: { mass: 1, size: 0.5 } });
+    const big = objectOf({ objectId: 'feather', tuning: { mass: 1, size: 2 } });
+    expect(impactStrength(small, 20, EARTH)).toBeGreaterThan(impactStrength(big, 20, EARTH));
+  });
+});
+
+describe('landingStyleFor', () => {
+  it('disables floating puffs and air rings when there is no air', () => {
+    expect(landingStyleFor(WORLDS.earth).hasPuffs).toBe(true);
+    expect(landingStyleFor(WORLDS.mars).hasPuffs).toBe(true);
+    expect(landingStyleFor(WORLDS.vacuum).hasPuffs).toBe(false);
+    expect(landingStyleFor(WORLDS.moon).hasPuffs).toBe(false);
+  });
+
+  it('keeps grains almost absent in the vacuum chamber and larger/slower on the Moon', () => {
+    const earth = landingStyleFor(WORLDS.earth);
+    const vacuum = landingStyleFor(WORLDS.vacuum);
+    const moon = landingStyleFor(WORLDS.moon);
+    const mars = landingStyleFor(WORLDS.mars);
+    expect(vacuum.grainAmount).toBeLessThan(0.2);
+    expect(moon.grainSizeScale).toBeGreaterThan(earth.grainSizeScale);
+    expect(moon.grainSpeedScale).toBeLessThan(earth.grainSpeedScale);
+    expect(mars.grainColours[0]).not.toBe(moon.grainColours[0]);
+    expect(mars.grainColours[0]).not.toBe(earth.grainColours[0]);
   });
 });
 

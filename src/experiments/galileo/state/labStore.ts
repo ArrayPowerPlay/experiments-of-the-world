@@ -5,7 +5,7 @@
 import { createLabClock } from '../../../lab/clock';
 import { createStoreHook } from '../../../lab/storeHook';
 import { momentAt } from '../physics';
-import type { LabState, Lane, ObjectId } from '../types';
+import type { LabState, Lane, ObjectId, PlaceId, Tuning } from '../types';
 import { initialLabState, labReducer, type LabAction } from './labReducer';
 
 /** Public shape of a lab store. All methods can be passed around without `this`. */
@@ -22,8 +22,12 @@ export interface LabStore {
   now: () => number;
   /** Moves the clock by one real frame, scaled by `speed`; does nothing while paused. */
   advance: (realDeltaS: number) => void;
-  /** Chooses the object of a lane; released bodies go back on their ropes. */
+  /** Switches to another place, hangs both objects up again, and keeps the rest. */
+  setPlace: (id: PlaceId) => void;
+  /** Chooses the object of a lane; resets its tuning to 1,1; released bodies go back on their ropes. */
   setObject: (lane: Lane, id: ObjectId) => void;
+  /** Sets mass (0.1..10) and size (0.5..2) factors for a lane; a released body goes back on its rope. */
+  setTuning: (lane: Lane, tuning: Tuning) => void;
   /** Moves the rig (clamped); released bodies go back on their ropes, a held one stays in the hand. */
   setRigHeight: (heightM: number) => void;
   /** Releases every listed hanging body at the same instant. */
@@ -34,6 +38,8 @@ export interface LabStore {
   carry: (lane: Lane, heightM: number, x: number) => void;
   /** Drops a held body from where it is. */
   letGo: (lane: Lane) => void;
+  /** Replays the same drop from the same places with the same delay, starting 0.5 s from now. */
+  replay: () => void;
   /** Puts both bodies back on their ropes and keeps all choices. */
   reset: () => void;
   /** Lab seconds per real second, 0.1 to 1. */
@@ -59,7 +65,7 @@ export function createLabStore(): LabStore {
   const dispatch = (action: LabAction): void => {
     const next = labReducer(state, action, clock.now());
     if (next === state) return;
-    if (next.bodies !== state.bodies) landingS = bothLandAt(next, clock.now());
+    if (next.bodies !== state.bodies || next.world !== state.world) landingS = bothLandAt(next, clock.now());
     state = next;
     listeners.forEach((listener) => listener());
   };
@@ -80,12 +86,15 @@ export function createLabStore(): LabStore {
       clock.advance(realDeltaS, state.paused ? 0 : state.speed);
       if (before < landingS && clock.now() >= landingS) landingListeners.forEach((listener) => listener());
     },
+    setPlace: (id) => dispatch({ type: 'setPlace', id }),
     setObject: (lane, id) => dispatch({ type: 'setObject', lane, id }),
+    setTuning: (lane, tuning) => dispatch({ type: 'setTuning', lane, tuning }),
     setRigHeight: (heightM) => dispatch({ type: 'setRigHeight', heightM }),
     cutRopes: (lanes) => dispatch({ type: 'cutRopes', lanes }),
     grab: (lane) => dispatch({ type: 'grab', lane }),
     carry: (lane, heightM, x) => dispatch({ type: 'carry', lane, heightM, x }),
     letGo: (lane) => dispatch({ type: 'letGo', lane }),
+    replay: () => dispatch({ type: 'replay' }),
     reset: () => dispatch({ type: 'reset' }),
     setSpeed: (speed) => dispatch({ type: 'setSpeed', speed }),
     togglePause: () => dispatch({ type: 'togglePause' }),

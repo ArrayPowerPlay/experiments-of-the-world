@@ -1,7 +1,7 @@
 /** Checks the sepia copies: same start as the real objects, true imagined heights, and sense while hanging, held and released. */
 import { describe, expect, it } from 'vitest';
 import { LANE_X, metresToUnits } from '../../layout';
-import { EARTH, fallTime, OBJECTS } from '../../physics';
+import { DEFAULT_TUNING, EARTH, fallTime, OBJECTS } from '../../physics';
 import type { BodyState, Lane, ObjectId } from '../../types';
 import { objectParts } from '../objects/library';
 import { copyPose, createCopyPose, MARK_CAPACITY, markHeights, waitingFor, type Pair } from './copyMotion';
@@ -9,7 +9,7 @@ import { COPY_X, PEG_Y } from './places';
 
 /** A body in its lane; released at 1 s when `released`. */
 function body(lane: Lane, objectId: ObjectId, heightM = 40, mode: BodyState['mode'] = 'released'): BodyState {
-  return { lane, objectId, mode, heightM, x: LANE_X[lane], releasedAtS: mode === 'released' ? 1 : null };
+  return { lane, objectId, tuning: DEFAULT_TUNING, mode, heightM, x: LANE_X[lane], releasedAtS: mode === 'released' ? 1 : null };
 }
 /** Lowest point of a ball copy, scene units. */
 function low(lane: Lane, bodies: Pair, nowS: number): number {

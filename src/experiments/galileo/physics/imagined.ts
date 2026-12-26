@@ -4,7 +4,7 @@
  */
 import type { BodyMoment, BodyState, DropObject, World } from '../types';
 import { fallTime } from './fall';
-import { OBJECTS } from './objects';
+import { objectOf } from './objects';
 
 /** Seconds needed to fall `heightM` in the imagined world, where `heaviest` is the heavier object of the pair. */
 export function imaginedFallTime(object: DropObject, heaviest: DropObject, world: World, heightM: number): number {
@@ -16,10 +16,10 @@ export function imaginedMomentAt(body: BodyState, bodies: readonly [BodyState, B
   if (body.mode !== 'released' || body.releasedAtS === null) {
     return { heightM: body.heightM, speedMps: 0, landed: false, landsAtS: null };
   }
-  const first = OBJECTS[bodies[0].objectId];
-  const second = OBJECTS[bodies[1].objectId];
+  const first = objectOf(bodies[0]);
+  const second = objectOf(bodies[1]);
   const heaviest = first.massKg >= second.massKg ? first : second;
-  const duration = imaginedFallTime(OBJECTS[body.objectId], heaviest, world, body.heightM);
+  const duration = imaginedFallTime(objectOf(body), heaviest, world, body.heightM);
   const landsAtS = body.releasedAtS + duration;
   if (labTimeS >= landsAtS) return { heightM: 0, speedMps: 0, landed: true, landsAtS };
   const t = labTimeS - body.releasedAtS;

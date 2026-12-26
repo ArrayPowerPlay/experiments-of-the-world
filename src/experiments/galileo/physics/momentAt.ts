@@ -4,7 +4,7 @@
  */
 import type { BodyMoment, BodyState, World } from '../types';
 import { fallDistance, fallSpeed, fallTime } from './fall';
-import { OBJECTS } from './objects';
+import { objectOf } from './objects';
 
 /** Bounces that would start slower than this (m/s) are skipped; their hop would stay under 2 cm. */
 const MIN_BOUNCE_SPEED = 0.6;
@@ -33,7 +33,7 @@ export function momentAt(body: BodyState, world: World, labTimeS: number): BodyM
   if (body.mode !== 'released' || body.releasedAtS === null) {
     return { heightM: body.heightM, speedMps: 0, landed: false, landsAtS: null };
   }
-  const object = OBJECTS[body.objectId];
+  const object = objectOf(body);
   const duration = fallTime(object, world, body.heightM);
   const landsAtS = body.releasedAtS + duration;
   if (labTimeS < landsAtS) {

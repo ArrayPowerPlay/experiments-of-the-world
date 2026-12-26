@@ -4,9 +4,9 @@ import type { Language } from '../../../i18n';
 import { en } from '../../../i18n/en';
 import { vi } from '../../../i18n/vi';
 import { readOutcome, type Guess, type Outcome } from '../lesson/outcome';
-import { OBJECTS } from '../physics';
+import { DEFAULT_TUNING, OBJECTS, WORLDS } from '../physics';
 import { initialLabState } from '../state/labReducer';
-import type { ObjectId } from '../types';
+import type { ObjectId, PlaceId, Tuning } from '../types';
 import { explainOutcome, type ExplainWords } from './explain';
 import { countWords, numbersIn } from '../../../story/testing';
 
@@ -33,13 +33,23 @@ function wordsIn(language: Language): ExplainWords {
 }
 
 /** The outcome of dropping these two. */
-function drop(a: ObjectId, b: ObjectId, heightA = 40, heightB = heightA, laterS = 0): Outcome {
+function drop(
+  a: ObjectId,
+  b: ObjectId,
+  heightA = 40,
+  heightB = heightA,
+  laterS = 0,
+  place: PlaceId = 'earth',
+  tuningA: Tuning = DEFAULT_TUNING,
+  tuningB: Tuning = DEFAULT_TUNING,
+): Outcome {
   const outcome = readOutcome(
     {
       ...initialLabState(),
+      world: WORLDS[place],
       bodies: [
-        { lane: 0, objectId: a, mode: 'released', heightM: heightA, x: 1.4, releasedAtS: 5 },
-        { lane: 1, objectId: b, mode: 'released', heightM: heightB, x: 3, releasedAtS: 5 + laterS },
+        { lane: 0, objectId: a, tuning: tuningA, mode: 'released', heightM: heightA, x: 1.4, releasedAtS: 5 },
+        { lane: 1, objectId: b, tuning: tuningB, mode: 'released', heightM: heightB, x: 3, releasedAtS: 5 + laterS },
       ],
     },
     10_000,
@@ -157,5 +167,93 @@ describe('explainOutcome', () => {
     const unfair = drop('cannonball', 'musketBall', 40, 10);
     expect(tell(unfair, null)).toContain(en['lab.reset']);
     expect(tell(unfair, null, 'vi')).toContain(vi['lab.reset']);
+  });
+});
+
+describe('explainOutcome per place and tuning', () => {
+  const noAirPlaces: PlaceId[] = ['vacuum', 'moon'];
+
+  it('never blames air for slowing anything down on the Moon or in the vacuum chamber (en and vi)', () => {
+    for (const place of noAirPlaces) {
+      for (const [a, b] of [['cannonball', 'feather'], ['hammer', 'feather'], ['cannonball', 'musketBall'], ['musketBall', 'basketball']] as const) {
+        for (const guess of GUESSES) {
+          const outcome = drop(a, b, 10, 10, 0, place);
+          const enText = tell(outcome, guess, 'en');
+          const viText = tell(outcome, guess, 'vi');
+
+          // Must NOT claim air pushes aside / holds back / slows anything down / creates a difference.
+          expect(enText, `${place} ${a}/${b} en`).not.toMatch(/push air aside|holds? it back|air holds|difference comes from the air|without air, both would|slowed one down/i);
+          expect(viText, `${place} ${a}/${b} vi`).not.toMatch(/rẽ không khí|rẽ nhiều không khí|không khí cản|khác biệt là do không khí|giữ lại một chút|giữ một vật lại|nếu không có không khí, cả hai sẽ/i);
+
+          // Must state there is no air.
+          expect(enText, `${place} ${a}/${b} en`).toMatch(/no air/i);
+          expect(viText, `${place} ${a}/${b} vi`).toMatch(/không có không khí/i);
+
+          // Must NOT mention the tower on the Moon.
+          if (place === 'moon') {
+            expect(enText).not.toMatch(/tower/i);
+            expect(viText).not.toMatch(/tháp/i);
+          }
+
+          // Numbers match across languages.
+          expect(numbersIn(viText, 'vi')).toEqual(numbersIn(enText, 'en'));
+        }
+      }
+    }
+  });
+
+  it('mentions weaker gravity and equal falling on the Moon and Mars', () => {
+    const moonEn = tell(drop('cannonball', 'feather', 10, 10, 0, 'moon'), 'same', 'en');
+    const moonVi = tell(drop('cannonball', 'feather', 10, 10, 0, 'moon'), 'same', 'vi');
+    expect(moonEn).toContain('more gently than Earth');
+    expect(moonEn).toContain('more slowly here, but equally so');
+    expect(moonVi).toContain('kéo nhẹ hơn Trái Đất');
+    expect(moonVi).toContain('chậm hơn, nhưng vẫn đều nhau');
+
+    const marsEn = tell(drop('cannonball', 'feather', 10, 10, 0, 'mars'), 'same', 'en');
+    const marsVi = tell(drop('cannonball', 'feather', 10, 10, 0, 'mars'), 'same', 'vi');
+    expect(marsEn).toContain('1/77');
+    expect(marsEn).toContain('more slowly here, but equally so');
+    expect(marsVi).toContain('1/77');
+    expect(marsVi).toContain('chậm hơn, nhưng vẫn đều nhau');
+    expect(marsEn).not.toMatch(/tower/i);
+    expect(marsVi).not.toMatch(/tháp/i);
+  });
+
+  it('highlights the feather and cannonball landing together without air, and Apollo 15 on the Moon', () => {
+    expect(tell(drop('cannonball', 'feather', 10, 10, 0, 'vacuum'), 'same', 'en')).toContain('everything falls alike');
+    expect(tell(drop('cannonball', 'feather', 10, 10, 0, 'vacuum'), 'same', 'vi')).toContain('mọi vật đều rơi như nhau');
+    expect(tell(drop('hammer', 'feather', 2, 2, 0, 'moon'), 'same', 'en')).toContain('Apollo 15');
+    expect(tell(drop('hammer', 'feather', 2, 2, 0, 'moon'), 'same', 'vi')).toContain('Apollo 15');
+  });
+
+  it('describes tuned mass or size and explains that mass alone changes nothing without air', () => {
+    const tunedEn = tell(drop('cannonball', 'musketBall', 40, 40, 0, 'earth', { mass: 3, size: 1 }), null, 'en');
+    const tunedVi = tell(drop('cannonball', 'musketBall', 40, 40, 0, 'earth', { mass: 3, size: 1 }), null, 'vi');
+    expect(tunedEn).toContain('mass to 3 times normal');
+    expect(tunedEn).toContain('Without air, a different mass would change nothing');
+    expect(tunedVi).toContain('khối lượng gấp 3 lần bình thường');
+    expect(tunedVi).toContain('đổi khối lượng chẳng làm vật rơi nhanh hay chậm đi');
+    expect(numbersIn(tunedVi, 'vi')).toEqual(numbersIn(tunedEn, 'en'));
+  });
+
+  it('does not call two of the same kind equal when one was made heavier', () => {
+    const outcome = drop('cannonball', 'cannonball', 40, 40, 0, 'earth', { mass: 0.1, size: 1 });
+    expect(outcome.kind).not.toBe('sameObject');
+    expect(tell(outcome, null, 'vi')).toContain('viên đạn thần công bên phải');
+    expect(tell(outcome, null, 'vi')).not.toContain('giống hệt nhau');
+  });
+
+  it('speaks of no heavier one when both weigh the same', () => {
+    for (const place of ['earth', 'vacuum', 'moon', 'mars'] as const) {
+      const outcome = drop('cannonball', 'cannonball', 40, 40, 0, place, { mass: 1, size: 2 });
+      for (const guess of GUESSES) {
+        const [enText, viText] = [tell(outcome, guess, 'en'), tell(outcome, guess, 'vi')];
+        expect(enText).not.toMatch(/heavier one is pulled|times as hard/);
+        expect(viText).not.toMatch(/bị kéo mạnh hơn chứ/);
+        expect(viText).toContain('nặng bằng nhau');
+        expect(numbersIn(viText, 'vi')).toEqual(numbersIn(enText, 'en'));
+      }
+    }
   });
 });
