@@ -33,12 +33,28 @@ it('flies into an open diorama and cannot be turned away on the way', () => {
 });
 
 it('does not fly into a covered one', () => {
-  home.goTo(2);
+  home.goTo(4);
   const listener = vi.fn();
   home.subscribe(listener);
   home.enter();
   expect(home.getState().entering).toBeNull();
   expect(listener).not.toHaveBeenCalled();
+});
+
+it('flies into newton and young once they are open', () => {
+  home.goTo(2);
+  home.enter();
+  expect(home.getState()).toEqual({ stop: 2, entering: 'newton' });
+  home.arrive();
+  home.standAt('newton');
+  expect(STOPS[home.getState().stop]!.id).toBe('newton');
+
+  home.goTo(3);
+  home.enter();
+  expect(home.getState()).toEqual({ stop: 3, entering: 'young' });
+  home.arrive();
+  home.standAt('young');
+  expect(STOPS[home.getState().stop]!.id).toBe('young');
 });
 
 it('stands in front of the experiment the visitor comes back from', () => {

@@ -36,13 +36,13 @@ export const STOPS: readonly Stop[] = [
     question: { en: 'Do heavy things fall faster?', vi: 'Vật nặng có rơi nhanh hơn không?' },
   },
   {
-    id: 'newton', opens: null, year: 1666,
+    id: 'newton', opens: 'newton', year: 1666,
     when: { en: '1666', vi: '1666' },
     title: { en: 'Newton and the prism', vi: 'Newton và lăng kính' },
     question: { en: 'Where do the colours come from?', vi: 'Màu sắc từ đâu ra?' },
   },
   {
-    id: 'young', opens: null, year: 1801,
+    id: 'young', opens: 'young', year: 1801,
     when: { en: '1801', vi: '1801' },
     title: { en: 'Young and the two slits', vi: 'Young và hai khe' },
     question: { en: 'Can light and light make darkness?', vi: 'Ánh sáng cộng ánh sáng có thể thành bóng tối không?' },

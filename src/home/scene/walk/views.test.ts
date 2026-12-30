@@ -3,8 +3,12 @@ import { PerspectiveCamera, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import * as era from '../../../experiments/eratosthenes/scene/camera/framing';
 import * as galileo from '../../../experiments/galileo/scene/camera/framing';
+import * as newton from '../../../experiments/newton/scene/camera/framing';
+import * as young from '../../../experiments/young/scene/camera/framing';
 import { TABLE_Y as ERA_TABLE_Y } from '../../../experiments/eratosthenes/layout';
 import { TABLE_Y as GALILEO_TABLE_Y } from '../../../experiments/galileo/layout';
+import { TABLE_Y as NEWTON_TABLE_Y } from '../../../experiments/newton/layout';
+import { TABLE_Y as YOUNG_TABLE_Y } from '../../../experiments/young/layout';
 import { FOV_DEG, insetsFor, viewShift, type ScreenSize } from '../../../scene/camera/framing';
 import { STOPS } from '../../catalogue';
 import { stopX } from '../../layout';
@@ -15,6 +19,8 @@ const SIZES: readonly ScreenSize[] = [{ width: 1440, height: 900 }, { width: 390
 const EXPERIMENTS = [
   { id: 'galileo', own: galileo, tableY: GALILEO_TABLE_Y },
   { id: 'eratosthenes', own: era, tableY: ERA_TABLE_Y },
+  { id: 'newton', own: newton, tableY: NEWTON_TABLE_Y },
+  { id: 'young', own: young, tableY: YOUNG_TABLE_Y },
 ] as const;
 
 /** Where a point of the page is seen, pixels. */

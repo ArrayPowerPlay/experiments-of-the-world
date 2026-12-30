@@ -8,4 +8,6 @@ import type { ExperimentId } from '../router/routes';
 export const PAGES: Record<ExperimentId, ComponentType> = {
   galileo: lazy(() => import('./galileo/GalileoPage').then((module) => ({ default: module.GalileoPage }))),
   eratosthenes: lazy(() => import('./eratosthenes/EratosthenesPage').then((module) => ({ default: module.EratosthenesPage }))),
+  newton: lazy(() => import('./newton/NewtonPage').then((module) => ({ default: module.NewtonPage }))),
+  young: lazy(() => import('./young/YoungPage').then((module) => ({ default: module.YoungPage }))),
 };

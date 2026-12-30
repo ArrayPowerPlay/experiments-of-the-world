@@ -5,11 +5,11 @@ import { buildCoveredStop, COVERED_STOP_IDS } from './coveredGeometry';
 import { COVERED_BASE_HEIGHT, MAX_COVERED_HEIGHT, MAX_COVERED_WIDTH } from './shelfLayout';
 
 describe('coveredGeometry', () => {
-  it('defines the four covered stops', () => {
-    expect(COVERED_STOP_IDS).toEqual(['newton', 'young', 'mendel', 'rutherford']);
+  it('defines the two remaining covered stops', () => {
+    expect(COVERED_STOP_IDS).toEqual(['mendel', 'rutherford']);
   });
 
-  it.each<StopId>(['newton', 'young', 'mendel', 'rutherford'])(
+  it.each<StopId>(['mendel', 'rutherford'])(
     'keeps %s grounded at y=0 and inside the size budget',
     (id) => {
       const parts = buildCoveredStop(id);

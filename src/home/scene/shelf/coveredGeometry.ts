@@ -11,14 +11,13 @@ import {
   SphereGeometry,
   Vector2,
 } from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createRandom } from '../../../scene/random';
 import type { StopId } from '../../catalogue';
 import { COVERED_BASE_HEIGHT } from './shelfLayout';
 
-/** The four upcoming experiments that stand under a linen cloth. */
-export const COVERED_STOP_IDS = ['newton', 'young', 'mendel', 'rutherford'] as const;
+/** The two upcoming experiments that still stand under a linen cloth. */
+export const COVERED_STOP_IDS = ['mendel', 'rutherford'] as const;
 export type CoveredStopId = (typeof COVERED_STOP_IDS)[number];
 
 /** Geometry bundle for one covered stop. Call `dispose()` when unmounting. */
@@ -104,25 +103,6 @@ function buildRoundPlinth(radius: number): { base: BufferGeometry; brassTrim: Bu
   return { base, brassTrim };
 }
 
-/** Builds a bevelled rectangular museum plinth from y = 0 to y = COVERED_BASE_HEIGHT. */
-function buildSquarePlinth(width: number, depth: number): { base: BufferGeometry; brassTrim: BufferGeometry } {
-  const h = COVERED_BASE_HEIGHT;
-  const lower = new RoundedBoxGeometry(width, h * 0.58, depth, 2, 0.08);
-  lower.translate(0, h * 0.29, 0);
-
-  const upper = new RoundedBoxGeometry(width - 0.36, h * 0.46, depth - 0.36, 2, 0.06);
-  upper.translate(0, h * 0.77, 0);
-
-  // Subtle brass corner accent strip recessed around the waist.
-  const trim = new RoundedBoxGeometry(width - 0.24, h * 0.1, depth - 0.24, 1, 0.03);
-  trim.translate(0, h * 0.58, 0);
-
-  return {
-    base: mergeParts([lower, upper]),
-    brassTrim: trim,
-  };
-}
-
 /** Adds vertex colours (warm wood grain variation) so walnut plinths match the table. */
 function applyWoodAttributes(geometry: BufferGeometry, seed: number): void {
   const pos = geometry.getAttribute('position') as BufferAttribute;
@@ -151,49 +131,7 @@ function buildHiddenProps(id: CoveredStopId): BufferGeometry {
   const h0 = COVERED_BASE_HEIGHT;
   const parts: BufferGeometry[] = [];
 
-  if (id === 'newton') {
-    // Stepped prism pedestal foot.
-    const foot = new CylinderGeometry(1.05, 1.3, 0.6, 24);
-    foot.translate(-0.2, h0 + 0.3, 0);
-    parts.push(foot);
-    const post = new CylinderGeometry(0.24, 0.34, 2.3, 16);
-    post.translate(-0.2, h0 + 1.7, 0);
-    parts.push(post);
-    // Triangular glass prism tucked cleanly inside the tented cloth ridge.
-    const prism = new CylinderGeometry(0.88, 0.88, 2.1, 3);
-    prism.rotateZ(Math.PI / 2);
-    prism.rotateY(0.32);
-    prism.translate(-0.2, h0 + 3.15, 0);
-    parts.push(prism);
-    // Small secondary lens stand.
-    const lensFoot = new CylinderGeometry(0.5, 0.65, 0.4, 20);
-    lensFoot.translate(2.05, h0 + 0.2, 0.45);
-    parts.push(lensFoot);
-    const lensDisk = new CylinderGeometry(0.52, 0.52, 0.2, 24);
-    lensDisk.rotateZ(Math.PI / 2);
-    lensDisk.translate(2.05, h0 + 1.3, 0.45);
-    parts.push(lensDisk);
-  } else if (id === 'young') {
-    // Two tall narrow slit barrier cards facing the lamp.
-    for (const x of [-1.8, -0.55]) {
-      const cardFoot = new RoundedBoxGeometry(0.5, 0.3, 2.7, 1, 0.04);
-      cardFoot.translate(x, h0 + 0.15, 0);
-      parts.push(cardFoot);
-      const card = new RoundedBoxGeometry(0.22, 4.4, 2.1, 1, 0.04);
-      card.translate(x, h0 + 2.35, 0);
-      parts.push(card);
-    }
-    // Rounded oil/arc lamp housing tucked cleanly under the cloth dome.
-    const lampFoot = new CylinderGeometry(0.7, 0.9, 0.42, 20);
-    lampFoot.translate(2.25, h0 + 0.21, 0.05);
-    parts.push(lampFoot);
-    const lampPost = new CylinderGeometry(0.2, 0.26, 1.45, 14);
-    lampPost.translate(2.25, h0 + 1.1, 0.05);
-    parts.push(lampPost);
-    const lampBody = new CylinderGeometry(0.68, 0.58, 1.05, 24);
-    lampBody.translate(2.25, h0 + 2.2, 0.05);
-    parts.push(lampBody);
-  } else if (id === 'mendel') {
+  if (id === 'mendel') {
     // Three tilted garden canes bound like a pea trellis, kept inside the canopy envelope.
     const canes = [
       { x: -0.65, z: -0.42, h: 4.85, rx: 0.07, rz: -0.08 },
@@ -251,36 +189,6 @@ function softPositive(value: number, softness = 0.22): number {
 function supportHeight(id: CoveredStopId, x: number, z: number): number {
   const h0 = COVERED_BASE_HEIGHT;
 
-  if (id === 'newton') {
-    // Rotated triangular prism ridge along diagonal (~0.32 rad), generous clearance over the prism inside.
-    const c = Math.cos(-0.32);
-    const s = Math.sin(-0.32);
-    const lx = (x + 0.2) * c - z * s;
-    const lz = (x + 0.2) * s + z * c;
-    const along = Math.abs(lx) - 1.65;
-    const ridgeEnd = 1 - smoothstep(0.0, 1.45, along);
-    // Smooth rounded triangular cross-section peaking softly above the prism apex.
-    const tri = Math.max(0, 5.45 - (Math.hypot(lz, 0.36) - 0.36) * 1.62) * ridgeEnd;
-    // Broad shoulder under the prism so the cloth hangs with realistic heavy volume.
-    const shoulder = Math.max(0, 4.32 - Math.hypot(lx * 0.68, lz * 0.85) * 1.06);
-    // Smaller round lens stand to the front right.
-    const lens = Math.max(0, 2.88 - Math.hypot(x - 2.05, z - 0.45) * 1.24);
-    return h0 + smax(smax(tri, shoulder, 0.65), lens, 0.5);
-  }
-
-  if (id === 'young') {
-    // Two tall slit barrier plates at x = -1.8 and x = -0.55, running along z.
-    const d1 = segmentDist(x, z, -1.8, -1.45, -1.8, 1.45);
-    const d2 = segmentDist(x, z, -0.55, -1.45, -0.55, 1.45);
-    const plate1 = 5.65 * Math.exp(-Math.pow(d1 / 1.28, 2.25));
-    const plate2 = 5.45 * Math.exp(-Math.pow(d2 / 1.28, 2.25));
-    // Taut cloth bridge slightly sagging between the two plates.
-    const bridge = smax(plate1, plate2, 0.68);
-    // Rounded oil/arc lamp on the right (+x = 2.25), generous dome clearance.
-    const lamp = 4.05 * Math.exp(-Math.pow(Math.hypot(x - 2.25, z - 0.05) / 1.76, 2.5));
-    return h0 + smax(bridge, lamp, 0.58);
-  }
-
   if (id === 'mendel') {
     // Three clustered garden canes with soft, rounded tented peaks (no sharp points).
     const c1 = 5.6 * Math.exp(-Math.pow(Math.hypot(x + 0.65, z + 0.42) / 1.82, 2.1));
@@ -310,8 +218,6 @@ interface ClothConfig {
 }
 
 const CLOTH_CONFIGS: Record<CoveredStopId, ClothConfig> = {
-  newton: { radiusX: 3.72, radiusZ: 3.65, primaryFolds: 10, foldDepth: 0.3, seed: 1666 },
-  young: { radiusX: 4.3, radiusZ: 3.4, primaryFolds: 11, foldDepth: 0.28, seed: 1801 },
   mendel: { radiusX: 3.8, radiusZ: 3.76, primaryFolds: 12, foldDepth: 0.31, seed: 1865 },
   rutherford: { radiusX: 3.75, radiusZ: 3.55, primaryFolds: 13, foldDepth: 0.27, seed: 1909 },
 };
@@ -627,25 +533,18 @@ function buildDrapedCloth(id: CoveredStopId): BufferGeometry {
   return geometry;
 }
 
-/** Resolves any StopId to a covered stop geometry set (falls back to 'newton' if called with an open id). */
+/** Resolves any StopId to a covered stop geometry set (falls back to 'mendel' if called with an open id). */
 function resolveCoveredId(id: StopId): CoveredStopId {
-  return (COVERED_STOP_IDS as readonly string[]).includes(id) ? (id as CoveredStopId) : 'newton';
+  return (COVERED_STOP_IDS as readonly string[]).includes(id) ? (id as CoveredStopId) : 'mendel';
 }
 
 /** Builds all geometries for one covered diorama stop, centred at x = 0, z = 0, resting on y = 0. */
 export function buildCoveredStop(id: StopId): CoveredStopGeometries {
   const stopId = resolveCoveredId(id);
 
-  const plinth =
-    stopId === 'newton'
-      ? buildSquarePlinth(8.9, 8.9)
-      : stopId === 'young'
-        ? buildSquarePlinth(10.0, 8.0)
-        : stopId === 'mendel'
-          ? buildRoundPlinth(4.85)
-          : buildRoundPlinth(4.55);
+  const plinth = stopId === 'mendel' ? buildRoundPlinth(4.85) : buildRoundPlinth(4.55);
 
-  applyWoodAttributes(plinth.base, stopId === 'newton' ? 1666 : stopId === 'young' ? 1801 : stopId === 'mendel' ? 1865 : 1909);
+  applyWoodAttributes(plinth.base, stopId === 'mendel' ? 1865 : 1909);
 
   const props = buildHiddenProps(stopId);
   const cloth = buildDrapedCloth(stopId);

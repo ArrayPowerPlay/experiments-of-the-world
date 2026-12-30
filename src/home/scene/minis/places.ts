@@ -28,6 +28,28 @@ import {
 } from '../../../experiments/galileo/scene/camera/framing';
 import { OBJECTS } from '../../../experiments/galileo/physics';
 import type { Lane, ObjectId } from '../../../experiments/galileo/types';
+import {
+  ROOM as NEWTON_ROOM,
+  TABLE_Y as NEWTON_TABLE_Y,
+  TURN_RANGE as NEWTON_TURN_RANGE,
+} from '../../../experiments/newton/layout';
+import { prismPose, traceLight } from '../../../experiments/newton/physics';
+import type { PrismPose } from '../../../experiments/newton/physics';
+import {
+  HOME as NEWTON_HOME,
+  KEEP_IN_VIEW as NEWTON_KEEP,
+  TOOLS_PX as NEWTON_TOOLS_PX,
+  homeView as newtonHomeView,
+} from '../../../experiments/newton/scene/camera/framing';
+import { ROOM_SHELL as NEWTON_SHELL } from '../../../experiments/newton/scene/room/roomConstants';
+import type { LightTrace, NewtonState } from '../../../experiments/newton/types';
+import { BENCH as YOUNG_BENCH, SCREEN as YOUNG_SCREEN, TABLE_Y as YOUNG_TABLE_Y } from '../../../experiments/young/layout';
+import {
+  HOME as YOUNG_HOME,
+  KEEP_IN_VIEW as YOUNG_KEEP,
+  TOOLS_PX as YOUNG_TOOLS_PX,
+  homeView as youngHomeView,
+} from '../../../experiments/young/scene/camera/framing';
 import type { ExperimentId } from '../../../router/routes';
 import type { Insets, Point, ScreenSize, ToolSizes } from '../../../scene/camera/framing';
 
@@ -80,6 +102,14 @@ const ERA_SUN_DISTANCE = 26;
 const [eraSunX, eraSunY, eraSunZ] = sunDirection(SUN_RANGE.start);
 const ERA_LIFT = -ERA_TABLE_Y;
 const GAL_LIFT = -GAL_TABLE_Y;
+const NEWTON_LIFT = -NEWTON_TABLE_Y;
+const YOUNG_LIFT = -YOUNG_TABLE_Y;
+/** Start sun position matching Newton's RoomLights rig. */
+const NEWTON_SUN: readonly [number, number, number] = [-22, 13.0, -0.3];
+/** Start key light direction matching Young's BenchLights rig. */
+const YOUNG_SUN: readonly [number, number, number] = [-9.5, 11.5, 9.0];
+const NEWTON_PAD = NEWTON_ROOM.wall + NEWTON_SHELL.plinthPad;
+const DEG = Math.PI / 180;
 
 /** Placement metadata for every live experiment miniature on the home row. */
 export const MINIATURES: Record<ExperimentId, MiniaturePlace> = {
@@ -129,6 +159,52 @@ export const MINIATURES: Record<ExperimentId, MiniaturePlace> = {
       return { x: view.x, y: view.y + GAL_LIFT, z: view.z, distance: view.distance };
     },
   },
+  newton: {
+    liftY: NEWTON_LIFT,
+    sun: [NEWTON_SUN[0], NEWTON_SUN[1] + NEWTON_LIFT, NEWTON_SUN[2]],
+    shadowScene: {
+      radius: 8.8,
+      bottom: 0,
+      top: NEWTON_ROOM.yTop + 0.5 + NEWTON_LIFT,
+    },
+    home: NEWTON_HOME,
+    toolsPx: NEWTON_TOOLS_PX,
+    keepInView: NEWTON_KEEP,
+    span: {
+      xMin: NEWTON_ROOM.xMin - NEWTON_PAD,
+      xMax: NEWTON_ROOM.xMax + NEWTON_PAD,
+      zMin: NEWTON_ROOM.zBack - NEWTON_PAD,
+      zMax: NEWTON_ROOM.zFront + NEWTON_SHELL.plinthPad,
+      height: NEWTON_ROOM.yTop + NEWTON_LIFT,
+    },
+    homeView: (size, insets) => {
+      const view = newtonHomeView(size, insets);
+      return { x: view.x, y: view.y + NEWTON_LIFT, z: view.z, distance: view.distance };
+    },
+  },
+  young: {
+    liftY: YOUNG_LIFT,
+    sun: [YOUNG_SUN[0], YOUNG_SUN[1] + YOUNG_LIFT, YOUNG_SUN[2]],
+    shadowScene: {
+      radius: 7.4,
+      bottom: 0,
+      top: YOUNG_SCREEN.topY + 0.8 + YOUNG_LIFT,
+    },
+    home: YOUNG_HOME,
+    toolsPx: YOUNG_TOOLS_PX,
+    keepInView: YOUNG_KEEP,
+    span: {
+      xMin: YOUNG_BENCH.xMin,
+      xMax: YOUNG_BENCH.xMax,
+      zMin: YOUNG_BENCH.zMin,
+      zMax: YOUNG_BENCH.zMax,
+      height: YOUNG_SCREEN.topY + 0.4 + YOUNG_LIFT,
+    },
+    homeView: (size, insets) => {
+      const view = youngHomeView(size, insets);
+      return { x: view.x, y: view.y + YOUNG_LIFT, z: view.z, distance: view.distance };
+    },
+  },
 };
 
 /** Returns an experiment's `keepInView` points shifted up by `liftY` into miniature coordinates. */
@@ -166,4 +242,54 @@ export function galileoStartRig(): { beamY: number; bodies: readonly [StartBody,
     };
   };
   return { beamY, bodies: [body(0), body(1)] };
+}
+
+/** Local endpoints of the green light ray inside Newton's first prism. */
+export interface NewtonInnerChord {
+  entryX: number;
+  entryY: number;
+  exitX: number;
+  exitY: number;
+}
+
+/** Exact start state, traced light, prism pose, and internal chord for Newton's miniature. */
+export interface NewtonStartSetup {
+  state: NewtonState;
+  pose: PrismPose;
+  trace: LightTrace;
+  innerChord: NewtonInnerChord;
+}
+
+/** Pure start setup of Newton's miniature: one flint prism at start turn, full colour band on the wall. */
+export function newtonStartState(): NewtonStartSetup {
+  const state: NewtonState = {
+    glass: 'flint',
+    prismTurnDeg: NEWTON_TURN_RANGE.start,
+    board: false,
+    boardNm: 540,
+    second: false,
+    imagined: false,
+  };
+  const pose = prismPose({ glass: state.glass, prismTurnDeg: state.prismTurnDeg });
+  const trace = traceLight(state);
+  const midPath = trace.paths[Math.floor(trace.paths.length / 2)];
+  const pEntry = midPath?.points[1];
+  const pExit = midPath?.points[2];
+  let innerChord: NewtonInnerChord = { entryX: -0.3, entryY: 0, exitX: 0.3, exitY: 0 };
+  if (pEntry && pExit) {
+    const rad = -pose.angleDeg * DEG;
+    const c = Math.cos(rad);
+    const s = Math.sin(rad);
+    const dx1 = pEntry.x - pose.x;
+    const dy1 = pEntry.y - pose.y;
+    const dx2 = pExit.x - pose.x;
+    const dy2 = pExit.y - pose.y;
+    innerChord = {
+      entryX: dx1 * c - dy1 * s,
+      entryY: dx1 * s + dy1 * c,
+      exitX: dx2 * c - dy2 * s,
+      exitY: dx2 * s + dy2 * c,
+    };
+  }
+  return { state, pose, trace, innerChord };
 }

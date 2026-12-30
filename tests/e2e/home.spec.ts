@@ -13,6 +13,7 @@ import { swipe } from './support/pointer';
 const ERATOSTHENES = STOPS[0]!;
 const GALILEO = STOPS[1]!;
 const NEWTON = STOPS[2]!;
+const MENDEL = STOPS[4]!;
 
 /** Opens the home page and waits for the 3D canvas and its stop tag. */
 async function openHome(page: Page, path = './') {
@@ -35,7 +36,7 @@ test('opens the home page at /, #/ and unknown addresses without downloading Gal
   }
 
   // The rig itself (rigCore) is allowed: the miniature on the table is built from it.
-  expect(requested.filter((url) => /\/(GalileoPage|GalileoScene|Hud)-[^/]*\.js$/.test(url))).toEqual([]);
+  expect(requested.filter((url) => /\/(GalileoPage|GalileoScene|NewtonPage|NewtonScene|YoungPage|YoungScene|Hud)-[^/]*\.js$/.test(url))).toEqual([]);
 });
 
 test('walks along the table with buttons, timeline pegs, and arrow keys', async ({ page }) => {
@@ -108,8 +109,8 @@ test('steps inside Galileo, arrives at a working scene, and comes back standing 
 
 test('shows covered stops as still being built and prevents entering them', async ({ page }) => {
   await openHome(page);
-  await page.getByRole('button', { name: new RegExp(NEWTON.title.en) }).click();
-  await expect(activeTitle(page)).toHaveText(NEWTON.title.en);
+  await page.getByRole('button', { name: new RegExp(MENDEL.title.en) }).click();
+  await expect(activeTitle(page)).toHaveText(MENDEL.title.en);
   const waiting = page.getByRole('button', { name: HOME_TEXTS.stillBuilding.en });
   await expect(waiting).toBeDisabled();
   await expect(page.getByRole('button', { name: HOME_TEXTS.stepInside.en })).toHaveCount(0);

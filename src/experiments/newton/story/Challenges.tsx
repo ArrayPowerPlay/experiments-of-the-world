@@ -1,0 +1,48 @@
+/** The three small discovery challenges of the Newton lesson. */
+import { useI18n } from '../../../i18n';
+import type { ChallengeId } from './challenges';
+import styles from './NewtonStory.module.css';
+import { useStoryState } from './storyState';
+import { CHALLENGES, STORY_TEXTS } from './texts';
+
+/** Challenges in display order. */
+const ORDER: readonly ChallengeId[] = ['white', 'single', 'minDev'];
+
+/** An empty ink circle, or a stamped prism mark when the challenge is complete. */
+function Stamp({ done }: { done: boolean }) {
+  const { pick } = useI18n();
+  const spoken = done ? { role: 'img', 'aria-label': pick(STORY_TEXTS.done) } : { 'aria-hidden': true };
+  return (
+    <svg viewBox="0 0 28 28" width="28" height="28" {...spoken}>
+      <circle className={styles.stampRing} cx="14" cy="14" r="12" />
+      {done && (
+        <polygon className={styles.stampMark} points="14,7 21,20 7,20" />
+      )}
+    </svg>
+  );
+}
+
+/** Renders the challenge list; completed items stay in place so nothing jumps. */
+export function Challenges() {
+  const { pick } = useI18n();
+  const done = useStoryState((state) => state.done);
+  return (
+    <>
+      <h3>{pick(STORY_TEXTS.challenges)}</h3>
+      <ul className={styles.challenges}>
+        {ORDER.map((id) => {
+          const isDone = done.includes(id);
+          return (
+            <li key={id} data-challenge={id} data-done={isDone}>
+              <Stamp done={isDone} />
+              <span>
+                {pick(CHALLENGES[id].task)}
+                {isDone && <strong>{pick(CHALLENGES[id].found)}</strong>}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}

@@ -9,6 +9,10 @@ import { eraStore } from '../../../experiments/eratosthenes/state/labStore';
 import { storyState } from '../../../experiments/eratosthenes/state/storyState';
 import { lessonStore } from '../../../experiments/galileo/lesson/lessonStore';
 import * as galileo from '../../../experiments/galileo/scene/camera/framing';
+import * as newton from '../../../experiments/newton/scene/camera/framing';
+import { storyState as newtonStoryState } from '../../../experiments/newton/story/storyState';
+import * as young from '../../../experiments/young/scene/camera/framing';
+import { storyState as youngStoryState } from '../../../experiments/young/story/storyState';
 import type { ExperimentId } from '../../../router/routes';
 import { FOV_DEG, fitView, insetsFor, viewShift, type Point, type ScreenSize } from '../../../scene/camera/framing';
 import { STOPS, type StopId } from '../../catalogue';
@@ -46,13 +50,15 @@ interface Shape {
 const SHAPES: Partial<Record<StopId, Shape>> = {
   eratosthenes: { left: -8.6, right: 7.6, height: 11.8, front: 3.4 },
   galileo: { left: -7.2, right: 7.2, height: 15.8, front: 9.5 },
+  newton: { left: -6.7, right: 6.7, height: 9.6, front: 2.8 },
+  young: { left: -6.2, right: 5.8, height: 4.5, front: 3.2 },
 };
 /** Covered dioramas at the size they have in the row. */
 const COVERED: Shape = { left: -8.8, right: 8.8, height: 11, front: 8.6 };
 /** Lower edge of the year plate on the front edge of the table. */
 const PLATE_FOOT: Point = [0, -1, 14.3];
 /** Half the width of the bases, and how much of a neighbour's is visible at the least on windows wide enough for it. */
-const HALF_BASE: Partial<Record<StopId, number>> = { eratosthenes: 7.4, galileo: 11 };
+const HALF_BASE: Partial<Record<StopId, number>> = { eratosthenes: 7.4, galileo: 11, newton: 6.7, young: 6.2 };
 const HALF_COVERED_BASE = 6 * COVERED_SCALE;
 const PEEK_IN = 2.5;
 /** Width divided by height of the free area from which on the neighbours get their room. */
@@ -122,15 +128,47 @@ const clamp = (value: number, low: number, high: number): number => Math.min(hig
 
 /** The first view of an experiment's page for this window, as the visitor left the experiment (or as at a first visit). */
 export function experimentView(id: ExperimentId, size: ScreenSize): View {
-  const isGalileo = id === 'galileo';
-  const { open, imagined } = lessonStore.getState();
-  const { third, distanceStadia } = eraStore.getState();
-  const own = isGalileo ? galileo : era;
-  const insets = insetsFor(size, isGalileo ? open : storyState.getState().open, own.TOOLS_PX);
-  const home = isGalileo
-    ? galileo.homeView(size, insets, imagined ? 1 : 0)
-    : era.homeView(size, insets, third ? 1 : 0, distanceStadia);
-  const direction = !isGalileo && third ? era.THIRD_HOME : own.HOME;
+  let own: {
+    TOOLS_PX: typeof galileo.TOOLS_PX;
+    AIM_BOX: {
+      readonly min: { readonly x: number; readonly y: number; readonly z: number };
+      readonly max: { readonly x: number; readonly y: number; readonly z: number };
+    };
+    HOME: { readonly yaw: number; readonly pitch: number };
+  };
+  let open: boolean;
+  let home: { x: number; y: number; z: number; distance: number };
+  let direction: { readonly yaw: number; readonly pitch: number };
+
+  if (id === 'galileo') {
+    const state = lessonStore.getState();
+    open = state.open;
+    own = galileo;
+    const insets = insetsFor(size, open, own.TOOLS_PX);
+    home = galileo.homeView(size, insets, state.imagined ? 1 : 0);
+    direction = galileo.HOME;
+  } else if (id === 'newton') {
+    open = newtonStoryState.getState().open;
+    own = newton;
+    const insets = insetsFor(size, open, own.TOOLS_PX);
+    home = newton.homeView(size, insets);
+    direction = newton.HOME;
+  } else if (id === 'young') {
+    open = youngStoryState.getState().open;
+    own = young;
+    const insets = insetsFor(size, open, own.TOOLS_PX);
+    home = young.homeView(size, insets);
+    direction = young.HOME;
+  } else {
+    const { third, distanceStadia } = eraStore.getState();
+    open = storyState.getState().open;
+    own = era;
+    const insets = insetsFor(size, open, own.TOOLS_PX);
+    home = era.homeView(size, insets, third ? 1 : 0, distanceStadia);
+    direction = third ? era.THIRD_HOME : era.HOME;
+  }
+
+  const insets = insetsFor(size, open, own.TOOLS_PX);
   const { min, max } = own.AIM_BOX;
   const shift = viewShift(insets);
   return {

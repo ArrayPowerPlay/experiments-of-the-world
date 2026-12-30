@@ -140,3 +140,30 @@ Mỗi mục ghi quyết định và lý do. Mục mới thêm xuống cuối.
 - Chủ dự án thấy khối đất thứ ba nghiêng hẳn mà không hiểu vì sao. Góc đó là thật (36° là 1/10 vòng), nên giữ hình và thêm lời:
   một câu ngay trong bài, hai tấm biển "Trái Đất thật" và "Tưởng tượng: Trái Đất phẳng", và đường nét đứt theo mặt đất cong.
 - Đường nét đứt ngắt ở khe hở. Nối liền thì nó phải vọt lên ở đó, trông như Trái Đất có gợn sóng.
+
+## Newton và lăng kính (2026-12-26)
+
+- Ba câu của bài. Người xem tưởng: ánh sáng trắng là tinh khiết, kính nhuộm màu cho nó. Bất ngờ: tách riêng một màu cho qua lăng kính
+  thứ hai thì vẫn là màu đó, còn cho mọi màu qua lăng kính úp ngược thì lại thành trắng. Đổi thế giới: màu là tính chất của ánh sáng,
+  đo được, nên về sau biết được các ngôi sao làm từ gì.
+- Cảnh là căn phòng tối cắt mở như nhà búp bê, đứng trên cùng chiếc bàn gỗ. Phòng tối nhưng ấm, không phải nền đen phát sáng.
+- Góc giữa đỏ và tím thật ra chỉ khoảng 1,4° (thuỷ tinh crown) đến 3,4° (flint), nên dải màu được vẽ xoè rộng gấp 4 lần. Trang có ghi chú, và các con số
+  trên trang là số thật.
+- Tia nắng chạm giữa mặt kính chứ không nhắm vào tâm lăng kính. Nhắm vào tâm thì tia chạm sát mép, xoay vài độ là trượt sang mặt khác.
+- Khi đứng một mình, lăng kính thứ hai luôn có các mặt song song với lăng kính thứ nhất: nhờ vậy mọi màu ra song song ở mọi góc xoay.
+- Góc xoay giới hạn từ -7° đến 22°. Xa hơn về bên trái thì tia tím bay trượt lăng kính thứ hai.
+- Newton dùng hai tấm bảng; bài này dùng một, và có nói rõ. Ở *Opticks* ông gộp màu bằng thấu kính; thư năm 1672 dùng lăng kính thứ hai.
+- Chuyện mua lăng kính ở hội chợ Stourbridge và chuyện chờ Hooke mất mới in *Opticks* được kể là giai thoại.
+- Căn phòng gồm gần 200 vật đứng yên. `StaticMerge` gộp các vật cùng chất liệu thành một, nên cả trang chủ lẫn trang bài vẽ ít lệnh hơn nhiều.
+  Đứng ở sa bàn Newton: 251 lệnh vẽ mỗi khung còn 140, bóng đổ 177 còn 80. Phần đứng yên của bài mới nên bọc trong `StaticMerge`.
+- Chỉ sàn nhà có hoạ tiết độ nhám riêng. Mỗi hoạ tiết là một lần vẽ thêm lúc trang chủ mở.
+
+## Young và hai khe (2026-12-30)
+
+- Ba câu của bài. Người xem tưởng: ánh sáng đi thẳng như hạt nên qua hai khe sẽ ra hai vạch sáng. Bất ngờ: mở cả hai khe lại ra nhiều vạch sáng tối xen kẽ (ánh sáng cộng ánh sáng có thể thành bóng tối), còn che một khe thì vân biến mất. Đổi thế giới: ánh sáng có tính chất sóng, và về sau cả electron lẫn phân tử lớn cũng cho cùng kiểu vân giao thoa đó.
+- Cảnh là bàn quang học bằng gỗ óc chó, đồng thau và lòng đá phiến đặt trên cùng chiếc bàn gỗ của web. Phần tĩnh của bàn bọc trong `StaticMerge`.
+- Cao độ mặt trên hai thanh ray đồng đặt bằng mặt đá phiến (`BENCH.bedY = 0.36`), để mặt gợn sóng (`WAVE_FIELD_Y = 0.44`) nổi gọn bên trên mà không cắt vào ray; bề rộng mặt gợn sóng kẹp trong lòng đá phiến (`BENCH.railHalfZ - 0.12`).
+- Sương mù nền xưởng đặt `fogNear: 52, fogFar: 110` để camera điện thoại dọc (lùi xa để ôm trọn chiều ngang bàn) không bị sương mù tối nuốt mất phần bàn gỗ/đồng.
+- Phép tính dùng công thức Fraunhofer chính xác với bề rộng khe hữu hạn (`a = 40 µm`, `L = 1,0 m`, `d = 100–500 µm`, `λ = 400–700 nm`, màn rộng `±15 mm`). Sóng vẽ trên bàn được phóng to và chạy chậm hơn ánh sáng thật rất nhiều, và ghi chú rõ trên cả thẻ đọc số lẫn phần giải thích.
+- Thao tác kéo/chạm (`picking.ts`) chọn mục tiêu gần con trỏ nhất trong số núm vặn và hai màn chắn trượt, thay vì ưu tiên cứng núm vặn, để thao tác trên màn hình điện thoại nhỏ không bị chạm nhầm.
+- Nội dung lịch sử phân biệt rõ: bài giảng Bakerian 1801 (in 1802) nêu nguyên lý giao thoa; thí nghiệm năm 1803 (in 1804) dùng mảnh bìa mỏng rộng khoảng 1/30 inch; hình vẽ hai lỗ và phép ví gợn sóng mặt nước xuất hiện năm 1807.

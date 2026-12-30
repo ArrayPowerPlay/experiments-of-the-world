@@ -26,8 +26,6 @@ const LINEN_BUMP = new Vector2(0.55, 0.55);
 /** Unique phase seed per stop so neighbours never breathe in lockstep. */
 function stopPhase(id: StopId): number {
   switch (id) {
-    case 'newton': return 0.4;
-    case 'young': return 2.1;
     case 'mendel': return 3.7;
     case 'rutherford': return 5.2;
     default: return 1.1;

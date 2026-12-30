@@ -165,19 +165,23 @@ cảnh và thử thách ở dưới là **(đề xuất)**, hỏi chủ dự án
 - [x] Điện thoại xoay ngang: phải cuộn mới thấy đủ ba câu trả lời; hai nhãn dưới thanh "Mặt trời giữa trưa" dính vào nhau
 
 ### 5.2 Newton và lăng kính
-- [ ] Phép tính: khúc xạ theo định luật Snell, chiết suất đổi theo màu, phản xạ toàn phần. Test góc lệch nhỏ nhất
-- [ ] Cảnh (đề xuất): căn phòng tối, một tia nắng lọt qua lỗ cửa chớp, bụi bay trong tia sáng, dải màu trên tường
-- [ ] Tay làm: xoay lăng kính, đặt thêm lăng kính thứ hai. Chỉnh thêm: loại kính
-- [ ] Thử thách (đề xuất): gộp dải màu lại thành ánh sáng trắng; tách riêng một màu xem có đổi màu nữa không
-- [ ] Kiểm chứng: năm làm và năm công bố, chiết suất từng loại kính, người thời đó nghĩ màu từ đâu ra
+- [x] Phép tính: khúc xạ theo định luật Snell, chiết suất đổi theo màu. Test góc lệch nhỏ nhất, và mọi góc xoay của cả hai loại kính
+- [~] Cảnh: căn phòng tối cắt mở, một tia nắng lọt qua lỗ cửa chớp, bụi bay trong tia sáng, dải màu trên tường
+- [~] Tay làm: xoay lăng kính, tấm bảng có lỗ chọn một màu, đặt thêm lăng kính thứ hai. Chỉnh thêm: loại kính
+- [~] Thử thách: gộp dải màu lại thành ánh sáng trắng; tách riêng một màu xem có đổi màu nữa không; tìm góc lệch nhỏ nhất
+- [x] Kiểm chứng: năm làm và năm công bố, chiết suất từng loại kính, người thời đó nghĩ màu từ đâu ra
+- [~] Sa bàn nhỏ ở trang chủ
+- [ ] **DỪNG**: chủ dự án duyệt hình và chuyển động
 
 ### 5.3 Young và hai khe
-- [ ] Phép tính: vân giao thoa hai khe có tính bề rộng khe; che một khe thì còn vân nhiễu xạ một khe
-- [ ] Cảnh (đề xuất): bàn quang học bằng gỗ và đồng, sóng sáng lan ra thấy được, vân hiện trên màn
-- [ ] Tay làm: che một khe, kéo hai khe xa gần. Chỉnh thêm: màu ánh sáng
-- [ ] Thử thách (đề xuất): làm vân mất đi; làm vân thưa gấp đôi; đoán màu nào cho vân thưa nhất
-- [ ] Kiểm chứng: Young thật ra đã làm với hai khe hay với một tấm thẻ mỏng, năm nào
-- [ ] Ghi rõ trên trang: sóng được vẽ to và chậm hơn thật rất nhiều
+- [x] Phép tính: vân giao thoa hai khe có tính bề rộng khe; che một khe thì còn vân nhiễu xạ một khe
+- [~] Cảnh: bàn quang học bằng gỗ và đồng, sóng sáng lan ra thấy được (3D trên lòng đá phiến), vân hiện trên màn kèm đồ thị cường độ
+- [~] Tay làm: che một khe (màn chắn trượt), kéo hai khe xa gần (núm vặn đồng). Chỉnh thêm: màu ánh sáng
+- [~] Thử thách: làm vân mất đi; làm vân thưa gấp đôi; tìm màu cho vân thưa nhất
+- [x] Kiểm chứng: Young thật ra đã làm với một tấm thẻ mỏng (1803/1804) chứ không phải bộ hai khe (hình hai lỗ xuất hiện năm 1807), đã ghi vào `docs/sources.md`
+- [x] Ghi rõ trên trang: sóng được vẽ to và chậm hơn thật rất nhiều
+- [~] Sa bàn nhỏ ở trang chủ
+- [ ] **DỪNG**: chủ dự án duyệt hình và chuyển động
 
 ### 5.4 Mendel và đậu Hà Lan
 - [ ] Phép tính: chọn ngẫu nhiên một nửa từ mỗi cây bố mẹ, có hạt giống ngẫu nhiên để test lặp lại được

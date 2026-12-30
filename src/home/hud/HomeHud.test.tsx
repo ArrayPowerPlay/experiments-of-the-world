@@ -48,6 +48,14 @@ describe('HomePage HUD', () => {
     await user.click(pegs[2]!);
     expect(homeStore.getState().stop).toBe(2);
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(STOPS[2]!.title.en);
+    expect(screen.getByRole('button', { name: 'Step inside' })).toBeEnabled();
+    await user.click(pegs[3]!);
+    expect(homeStore.getState().stop).toBe(3);
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(STOPS[3]!.title.en);
+    expect(screen.getByRole('button', { name: 'Step inside' })).toBeEnabled();
+    await user.click(pegs[4]!);
+    expect(homeStore.getState().stop).toBe(4);
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(STOPS[4]!.title.en);
     expect(screen.getByRole('button', { name: 'Still being built' })).toBeDisabled();
   });
 
@@ -66,6 +74,8 @@ describe('HomePage HUD', () => {
     const dialog = screen.getByRole('dialog');
     expect(within(dialog).getByRole('link', { name: /Eratosthenes/i })).toHaveAttribute('href', '#/eratosthenes');
     expect(within(dialog).getByRole('link', { name: /Galileo/i })).toHaveAttribute('href', '#/galileo');
+    expect(within(dialog).getByRole('link', { name: /Newton/i })).toHaveAttribute('href', '#/newton');
+    expect(within(dialog).getByRole('link', { name: /Young/i })).toHaveAttribute('href', '#/young');
 
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -84,8 +94,8 @@ describe('HomePage HUD', () => {
     const user = userEvent.setup();
     render(<HomePage />);
     await user.click(screen.getByRole('button', { name: 'Tiếng Việt' }));
-    act(() => { homeStore.goTo(2); });
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(STOPS[2]!.title.vi);
+    act(() => { homeStore.goTo(4); });
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(STOPS[4]!.title.vi);
     expect(screen.getByRole('button', { name: 'Đang làm' })).toBeDisabled();
   });
 });

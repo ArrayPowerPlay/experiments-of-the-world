@@ -5,6 +5,8 @@
 import type { ExperimentId } from '../../../router/routes';
 import { EratosthenesMini } from './EratosthenesMini';
 import { GalileoMini } from './GalileoMini';
+import { NewtonMini } from './NewtonMini';
+import { YoungMini } from './YoungMini';
 import { MINIATURES } from './places';
 
 /** Props for Miniature. */
@@ -18,7 +20,7 @@ export interface MiniatureProps {
 export function Miniature({ id, live }: MiniatureProps) {
   return (
     <group name={`mini-${id}`} position={[0, MINIATURES[id].liftY, 0]}>
-      {id === 'galileo' ? <GalileoMini live={live} /> : <EratosthenesMini live={live} />}
+      {id === 'galileo' ? <GalileoMini live={live} /> : id === 'newton' ? <NewtonMini live={live} /> : id === 'young' ? <YoungMini live={live} /> : <EratosthenesMini live={live} />}
     </group>
   );
 }

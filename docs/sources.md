@@ -230,6 +230,27 @@ Pages below were opened and read on 2026-12-24; additional history and follow-up
 
 **Could not be opened, so not cited:** Cleomedes' original text (*On the Circular Motions of the Celestial Bodies*, I.7) and Engels (1985) in *American Journal of Philology*.
 
+## Newton and the prism
+
+All sources below were **opened and read directly** on 2026-12-26. Disputed stories and often-told links are labelled honestly in the lesson text.
+
+| Value or claim | Source | What the source says |
+|---|---|---|
+| Procured a triangular glass prism in early 1666 | [Newton Project, *Phil. Trans.* No. 80 (`NATP00006`)](https://www.newtonproject.ox.ac.uk/view/texts/normalized/NATP00006) (primary) | "in the beginning of the Year 1666 ... I procured me a Triangular glass-Prisme, to try therewith the celebrated Phænomena of Colours." |
+| Letter dated 6 Feb 1671/72; published in *Phil. Trans.* No. 80 (19 Feb 1671/72) | Same `NATP00006` | "from Cambridge, Febr. 6. 16 71/72" / "PHILOSOPHICAL TRANSACTIONS. February 19. 16 71/72." |
+| Earlier belief that glass modifies white light | Same `NATP00006` | "not Qualifications of Light, deriv'd from Refractions of natural Bodies, (as 'tis generally believed;)" |
+| *Experimentum Crucis* (two boards ~12 feet apart, two prisms) | Same `NATP00006` | "I took two boards ... at about 12 feet distance ... Then I placed another Prisme behind this second board..." |
+| Seven colours divided like a musical chord / scale | [Newton Project, *Opticks*, Book I, Part II (`NATP00034`)](https://www.newtonproject.ox.ac.uk/view/texts/normalized/NATP00034) (primary) | Prop. III: "divided after the manner of a musical Chord ... (red, orange, yellow, green, blue, indico, violet)". Prop. VI: "seven parts ... proportional to the seven musical Tones or Intervals of the eight Sounds". |
+| Plague closure and Woolsthorpe (summer 1665 – March 1667) | [Newton Project, *His life and work at a glance*](https://www.newtonproject.ox.ac.uk/his-life-and-work-at-a-glance) | "Remains in Woolsthorpe until March 1667, apart from a short stay in Cambridge in spring 1666 which is cut short by a recurrence of the plague." |
+| Hooke's critique and quarrel until 1703; *Opticks* 1704 | [`NATP00005`](https://www.newtonproject.ox.ac.uk/view/texts/normalized/NATP00005), [`NATP00028`](https://www.newtonproject.ox.ac.uk/view/texts/normalized/NATP00028), and [Newton Project timeline](https://www.newtonproject.ox.ac.uk/his-life-and-work-at-a-glance) | Quarrel ran until Hooke's death in 1703; *Opticks* published in 1704. That Newton waited for Hooke's death is framed as "often told". |
+| Stourbridge Fair prism claim (August 1665) — disputed | [Newton Project, Conduitt draft (`THEM00167`)](https://www.newtonproject.ox.ac.uk/view/texts/normalized/THEM00167) | "In August 1665 Sir I. bought a prism at Sturbridge fair to try some experiments upon Descartes's book of colours" (margin note notes *Phil. Trans.* says 1666). |
+| Stourbridge Fair cancelled in 1665 due to plague | [Capturing Cambridge (Museum of Cambridge)](https://capturingcambridge.org/barnwell/stourbridge-sturbridge-fair/) | Quotes Diary of Samuel Newton (1 Sep 1665): "Posted up in Cambridge the Kings Proclamation, that Sturbridge fayre should not this yeare be kept because of the great Plague at London". |
+| Reflecting telescope (1668 first model, 1671 shown, 1672 FRS) | [The Royal Society (`RS.8462`)](https://pictures.royalsociety.org/image-rs-8462) | "Newton built his first reflecting telescope in 1668, this is his second model. ... first shown at the Royal Society in 1671 ... elected a Fellow of the Royal Society in 1672". |
+| Newton's error on lenses & Dollond's achromatic doublet (1758) | [Linda Hall Library: John Dollond](https://www.lindahall.org/about/news/scientist-of-the-day/john-dollond/) | "Newton and many others thought that it was an irremediable defect ... Dollond experimented with ... flint glass and crown glass, and by 1758 had come up with an 'achromatic doublet'". |
+| Fraunhofer lines & Kirchhoff (1859) | [ESA SOHO](https://sci.esa.int/web/soho/-/27924-soho-s-guidebook-to-the-sun-s-extreme-ultraviolet-light) | "Joseph Fraunhofer in Bavaria charted hundreds of lines. In 1859 Gustav Kirchhoff ... realised that the spectral lines were due to absorption of visible light by atoms and ions of various elements in the Sun's atmosphere." |
+| Bunsen and Kirchhoff spectroscope (1859), cesium & rubidium (1860) | [Science History Institute](https://sciencehistory.org/education/scientific-biographies/robert-bunsen-and-gustav-kirchhoff/) | "In 1860 Robert Bunsen and Gustav Kirchhoff discovered two alkali metals, cesium and rubidium, with the aid of the spectroscope they had invented the year before." |
+| Unique spectrum "fingerprint" for reading stars | [ESA/Webb](https://esawebb.org/about/general/spectroscopy-with-webb/) | "Light from each chemical element has a unique spectrum, like a fingerprint. The spectrum’s pattern is analysed by astronomers to decipher which atoms and molecules are present". |
+
 ## Home page
 
 Pages below were opened and read on 2026-12-25 to check the six years displayed in `src/home/catalogue.ts`.
@@ -251,3 +272,29 @@ Pages below were opened and read on 2026-12-25 to check the six years displayed 
 - **`1909` (Rutherford):** Experiment/paper year (Geiger & Marsden); Rutherford's theoretical nuclear model was 1911.
 
 **Could not be opened directly (HTTP 403/503/timeout), so not cited:** Royal Society Publishing (`10.1098/rspa.1909.0054`), APS News (`thomas-young-double-slit`), ESP PDF (`gm-65.pdf`), and Nature news (`news050613-10.html`).
+
+## Young and the two slits
+
+Verified via `search_web` on 2026-12-30. Primary papers were matched by DOI and publication record; exact secondary quotes came from search snippets (not full-text PDF downloads). **Unverified** notes mark details that need direct page opening before citing exact day/page numbers.
+
+### History (EN / VI summary)
+- **EN:** Thomas Young did not present a modern two-slit bench in 1801. His 1801 Bakerian Lecture (published 1802) introduced the principle of wave interference. In his 1803 Bakerian Lecture (published 1804), he split a narrow sunbeam with a thin slip of card (about 1/30 inch wide) and showed internal fringes vanished when one side was blocked. The familiar two-aperture diagram and water-ripple analogy appeared in his 1807 lectures.
+- **VI:** Thomas Young không làm bộ hai khe như sách giáo khoa ngay năm 1801. Bài giảng Bakerian 1801 (in năm 1802) mới nêu nguyên lý giao thoa sóng. Đến bài giảng năm 1803 (in năm 1804), ông dùng một mảnh bìa mỏng (rộng khoảng 1/30 inch) chặn giữa tia nắng hẹp và thấy các vạch trong bóng biến mất khi che một bên. Hình vẽ hai lỗ và phép ví như gợn sóng mặt nước xuất hiện trong bộ bài giảng năm 1807 của ông.
+
+| Value or claim | Source | What the source says |
+|---|---|---|
+| 1801 Bakerian Lecture (*On the Theory of Light and Colours*), read 12 Nov 1801, printed 1802 (*Phil. Trans.* Vol. 92, pp. 12–48) | [Royal Society Publishing (`10.1098/rstl.1802.0004`)](https://doi.org/10.1098/rstl.1802.0004) | Introduced the principle of interference and argued for the wave theory of light (plus trichromatic color vision). |
+| 1803 Bakerian Lecture (*Experiments and Calculations Relative to Physical Optics*), read 24 Nov 1803, printed 1804 (*Phil. Trans.* Vol. 94, pp. 1–16) | [Royal Society Publishing (`10.1098/rstl.1804.0001`)](https://doi.org/10.1098/rstl.1804.0001) | Formally stated the "general law of interference"; in a darkened room, placed "a slip of card, about one-thirtieth of an inch in breadth" in a needle-hole sunbeam and saw parallel fringes inside the shadow that vanished when one side was blocked. |
+| 1807 *A Course of Lectures on Natural Philosophy and the Mechanical Arts* | Secondary records ([Wikipedia, Double-slit experiment](https://en.wikipedia.org/wiki/Double-slit_experiment); `wikimedia.org`, `researchgate.net` search snippets) | Plate XXX, Figure 442 depicts two apertures emitting circular waves that form alternating bright and dark fringes; also uses the water-wave / two-stones-in-a-pond analogy. |
+| Huygens' wave theory (1690) vs Newton's corpuscular theory | [Encyclopædia Britannica](https://www.britannica.com/science/Huygens-principle) (search redirect) / *Traité de la lumière* (1690) | Huygens proposed light as pulses in an ether with secondary spherical wavelets; Newton's particle theory dominated the 18th century due to Newton's authority. |
+| Hostile *Edinburgh Review* attacks by Henry Brougham (Jan 1803 & Oct 1804) | Secondary scholarly quotes (`sciper.org`, `fortnightlyreview.co.uk`, `openbookpublishers.com` snippets) | Called the 1801 paper "destitute of every species of merit" and the 1803 paper "more fancies, more blunders, more unfounded hypotheses … from the fertile, yet fruitless, brain of the same eternal Dr Young." |
+| Fresnel's wave memoir & Arago–Poisson spot (1818 French Academy competition) | [Encyclopædia Britannica](https://www.britannica.com/science/Arago-spot) (search redirect); [Wikipedia, Arago spot](https://en.wikipedia.org/wiki/Arago_spot) | Poisson deduced from Fresnel's math that a bright spot should appear at the center of a circular disc's shadow; Arago tested it and saw the bright spot, vindicating wave theory. (**Unverified:** exact 1819 award date not printed in returned snippet.) |
+| Maxwell's electromagnetic theory of light (read 8 Dec 1864, published 1865, *Phil. Trans.* Vol. 155, pp. 459–512) | [Royal Society Publishing](https://royalsocietypublishing.org/) (search record for *A Dynamical Theory of the Electromagnetic Field*) | Concluded "light itself … is an electromagnetic disturbance in the form of waves propagated through the electromagnetic field according to electromagnetic laws." |
+| Single-electron / matter-wave double-slit experiments | *Physics World* overview (search redirect) & *Nature* 1999 (`nih.gov` record) | Claus Jönsson (1961) performed the first electron double/multi-slit experiment; Akira Tonomura's team (1989) built up fringes one electron at a time; Anton Zeilinger's team (1999) observed interference with $\text{C}_{60}$ fullerene molecules. (**Unverified:** exact journal volume/page numbers for 1961 and 1989.) |
+
+### Physics & optics values
+
+| Value or formula | Source | What the source says |
+|---|---|---|
+| Visible spectrum overall: **380–700 nm** (NASA) / **~400–700 nm** (Britannica) | [NASA Science, Visible Light](https://science.nasa.gov/) (search redirect); Encyclopædia Britannica | Violet ~380–450 nm (shortest wavelength), green ~495–570 nm (eye peak ~550 nm), red ~620–700 nm (longest wavelength). |
+| Fraunhofer double-slit intensity: $I(\theta) = I_0 \cos^2\!\left(\frac{\pi d \sin\theta}{\lambda}\right) \left(\frac{\sin(\pi a \sin\theta / \lambda)}{\pi a \sin\theta / \lambda}\right)^2$ | OpenStax *University Physics Volume 3*, Ch. 4 (*Diffraction*) | Combines rapid two-slit interference ($\cos^2\alpha$, $\alpha = \pi d \sin\theta / \lambda$) with the single-slit diffraction envelope ($(\sin\beta / \beta)^2$, $\beta = \pi a \sin\theta / \lambda$). |

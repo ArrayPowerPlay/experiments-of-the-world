@@ -1,0 +1,127 @@
+/* Styles specific to the Young story panel; everything else comes from src/story/StoryContent.module.css.
+   Selectors start with .storyWrap so they apply consistently regardless of stylesheet order. */
+
+.storyWrap p,
+.storyWrap dd,
+.storyWrap li {
+  text-wrap: pretty;
+}
+
+.storyWrap h3 {
+  text-wrap: balance;
+}
+
+/* ---- Guess: three equal rows so no answer stands out ---- */
+
+.storyWrap .answers {
+  grid-template-columns: 1fr;
+}
+
+.storyWrap .answer {
+  flex-direction: row;
+  gap: 0.75rem;
+  padding: 0.375rem 0.75rem;
+  text-align: left;
+}
+
+.storyWrap .answer strong {
+  text-wrap: balance;
+}
+
+.icon {
+  flex: none;
+}
+
+/* ---- Do step list ---- */
+
+.tryList {
+  margin: 0 0 1rem;
+  padding-left: 1.25rem;
+  line-height: 1.45;
+}
+
+.tryList li {
+  margin-bottom: 0.35rem;
+}
+
+/* ---- Imagined world note ---- */
+
+.imaginedNote {
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--copper);
+  background: rgb(255 246 220 / 60%);
+  font-weight: 600;
+}
+
+/* ---- Scale note ---- */
+
+.scaleNote {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+/* ---- Challenges ---- */
+
+.challenges {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.challenges li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 0.625rem;
+  margin-bottom: 0.75rem;
+  line-height: 1.35;
+}
+
+.challenges strong {
+  display: block;
+  color: var(--copper);
+}
+
+.stampRing {
+  fill: rgb(255 246 220 / 60%);
+  stroke: var(--ink-soft);
+  stroke-width: 1.6;
+}
+
+.challenges li[data-done='true'] .stampRing {
+  stroke: var(--copper);
+  stroke-width: 2.4;
+}
+
+.stampMark {
+  fill: var(--copper);
+  stroke: var(--copper);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  transform-origin: 14px 14px;
+  animation: stampDown 0.35s cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+@keyframes stampDown {
+  from {
+    opacity: 0;
+    transform: scale(1.8) rotate(-12deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stampMark {
+    animation: none;
+  }
+}
+
+/* Small windows */
+@media (width < 700px) {
+  .storyWrap .answer {
+    padding-block: 0.2rem;
+  }
+
+  .icon {
+    width: 44px;
+    height: 36px;
+  }
+}
