@@ -12,11 +12,11 @@ Bản hiện tại đẹp nhưng chưa cho người xem thấy điều bất ng�
 Chủ dự án đã duyệt hình trang chủ và cho đưa các phần này lên web.
 **Cập nhật 2026-12-26:** chủ dự án đã duyệt mục 3B và thành phố thứ ba, cho đưa lên web sau khi bỏ các góc máy định sẵn.
 **Cập nhật 2026-12-30:** đã hoàn tất code, test, ảnh chụp và push commit `a8eb61a` cho bài **5.2 Newton và lăng kính** và bài **5.3 Young và hai khe** (kèm sa bàn trang chủ và `StaticMerge`). Cả hai đang chờ chủ dự án duyệt hình và chuyển động.
+**Cập nhật 2026-12-30 (tiếp):** đã hoàn tất code, test, ảnh chụp v1/v2 (đã tự mở xem và sửa lỗi z-fighting, cắt quỹ đạo trong kính lúp, badge `IMAGINED` trên mobile 390 px, vị trí hạt pha màu trong khay) và E2E desktop cho cả bài **5.4 Mendel và đậu Hà Lan** lẫn bài **5.5 Rutherford và lá vàng** (kèm hai sa bàn trang chủ). **Chưa commit/push**, đang chờ chủ dự án duyệt.
 
 **Làm tiếp, theo thứ tự:**
-1. Chủ dự án xem và duyệt hình/chuyển động bài **5.2 Newton** và **5.3 Young** (trên web hoặc máy thật để đánh giá thêm độ mượt FPS).
-2. Bài **5.4 Mendel và đậu Hà Lan** (rồi **5.5 Rutherford và lá vàng**).
-3. Commit và push: hỏi lại mỗi lần.
+1. Chủ dự án xem và duyệt hình/chuyển động bài **5.2 Newton**, **5.3 Young**, **5.4 Mendel** và **5.5 Rutherford** (trên web hoặc máy thật để đánh giá thêm độ mượt FPS).
+2. Nếu ổn thì commit/push (chưa tự commit/push theo quy ước).
 
 ## 0. Chốt với chủ dự án trước khi code
 - [x] Tên repo, 3D, song ngữ, tham gia trực tiếp, làm một bài trước
@@ -186,19 +186,23 @@ cảnh và thử thách ở dưới là **(đề xuất)**, hỏi chủ dự án
 - [ ] **DỪNG**: chủ dự án duyệt hình và chuyển động
 
 ### 5.4 Mendel và đậu Hà Lan
-- [ ] Phép tính: chọn ngẫu nhiên một nửa từ mỗi cây bố mẹ, có hạt giống ngẫu nhiên để test lặp lại được
-- [ ] Cảnh (đề xuất): vườn tu viện, luống đậu leo giàn, hoa, quả đậu tách ra được
-- [ ] Tay làm: quét phấn hoa từ cây này sang cây kia, bóc vỏ đậu ra đếm. Chỉnh thêm: số lần lai
-- [ ] Thử thách (đề xuất): làm hạt xanh biến mất rồi hiện lại ở đời sau; đếm đủ nhiều để thấy gần 3:1
-- [ ] Kiểm chứng: số hạt Mendel đếm được, năm công bố, tranh luận về số liệu quá đẹp
+- [x] Phép tính: chọn ngẫu nhiên một nửa từ mỗi cây bố mẹ, có hạt giống ngẫu nhiên để test lặp lại được
+- [x] Cảnh: vườn tu viện, luống đậu leo giàn, hoa, quả đậu tách ra được, khay phân loại, bướm & phấn hoa bay trong nắng
+- [x] Tay làm: quét phấn hoa từ cây này sang cây kia, bóc vỏ đậu ra đếm. Chỉnh thêm: số hạt mỗi lần gieo, cặp bố mẹ (`YY × yy` / `Yy × Yy`), thế giới pha màu tưởng tượng
+- [x] Thử thách: làm hạt xanh biến mất rồi hiện lại ở đời sau; đếm đủ nhiều (≥64) để thấy gần 3:1
+- [x] Kiểm chứng: số hạt Mendel đếm được (6.022 vàng : 2.001 xanh, 5.474 tròn : 1.850 nhăn), năm trình bày (1865) và năm in (1866), tranh luận Fisher 1936 (ghi vào `docs/sources.md`)
+- [x] Sa bàn nhỏ ở trang chủ
+- [ ] **DỪNG**: chủ dự án duyệt hình và chuyển động (chưa đo FPS máy thật; chưa chạy riêng E2E mobile)
 
 ### 5.5 Rutherford và lá vàng
-- [ ] Phép tính: tán xạ Coulomb, góc lệch theo khoảng cách ngắm. So kiểu "bánh mận" với kiểu có hạt nhân
-- [ ] Cảnh (đề xuất): phòng thí nghiệm tối, nguồn hạt bọc chì, lá vàng, màn phát sáng chớp từng điểm. Phóng to vào trong nguyên tử
-- [ ] Tay làm: ngắm và bắn hạt. Chỉnh thêm: kiểu nguyên tử, số hạt
-- [ ] Thử thách (đề xuất): bắn được một hạt bật ngược lại; chọn kiểu nguyên tử khớp với kết quả đếm
-- [ ] Kiểm chứng: vai trò của Geiger và Marsden, năm làm và năm công bố, tỉ lệ hạt bật ngược
-- [ ] Ghi rõ trên trang: hạt nhân được vẽ to hơn thật rất nhiều
+- [x] Phép tính: tán xạ Coulomb, góc lệch theo khoảng cách ngắm. So kiểu "bánh mận" với kiểu có hạt nhân
+- [x] Cảnh: phòng thí nghiệm tối bằng gỗ óc chó và đồng, nguồn hạt bọc chì, khe chuẩn trực, lá vàng, màn huỳnh quang ZnS chớp từng điểm, kính lúp phóng to vào trong nguyên tử
+- [x] Tay làm: ngắm (`b / d₀`) và bắn hạt đơn hoặc theo loạt (20/200/1000). Chỉnh thêm: kiểu nguyên tử, góc nhìn bàn thí nghiệm / bên trong nguyên tử
+- [x] Thử thách: bắn được một hạt bật ngược lại (>90°); thử cả hai mô hình; bắn đủ ≥100 hạt
+- [x] Kiểm chứng: vai trò của Geiger và Marsden (1909, 1913), tỉ lệ phản xạ ~1/8.000 ở tấm bạch kim (1909), bài 1911 của Rutherford, câu ví đạn 15 inch và tờ giấy lụa (ghi vào `docs/sources.md`)
+- [x] Ghi rõ trên trang: hạt nhân được vẽ to hơn thật rất nhiều
+- [x] Sa bàn nhỏ ở trang chủ
+- [ ] **DỪNG**: chủ dự án duyệt hình và chuyển động (chưa đo FPS máy thật; chưa chạy riêng E2E mobile)
 
 ### Chung cho mỗi bài
 - [ ] Trước khi code, viết ra ba câu và cho chủ dự án xem: người xem tưởng gì, thấy gì bất ngờ, điều đó đổi thế giới ra sao

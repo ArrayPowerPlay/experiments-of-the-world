@@ -1,5 +1,5 @@
 /** Tests of the walk along the row of dioramas. */
-import { beforeEach, expect, it, vi } from 'vitest';
+import { beforeEach, expect, it } from 'vitest';
 import { STOPS } from './catalogue';
 import { createHomeStore, type HomeStore } from './homeStore';
 
@@ -32,29 +32,21 @@ it('flies into an open diorama and cannot be turned away on the way', () => {
   expect(home.getState()).toEqual({ stop: 1, entering: null });
 });
 
-it('does not fly into a covered one', () => {
-  home.goTo(4);
-  const listener = vi.fn();
-  home.subscribe(listener);
-  home.enter();
-  expect(home.getState().entering).toBeNull();
-  expect(listener).not.toHaveBeenCalled();
-});
-
-it('flies into newton and young once they are open', () => {
-  home.goTo(2);
-  home.enter();
-  expect(home.getState()).toEqual({ stop: 2, entering: 'newton' });
-  home.arrive();
-  home.standAt('newton');
-  expect(STOPS[home.getState().stop]!.id).toBe('newton');
-
-  home.goTo(3);
-  home.enter();
-  expect(home.getState()).toEqual({ stop: 3, entering: 'young' });
-  home.arrive();
-  home.standAt('young');
-  expect(STOPS[home.getState().stop]!.id).toBe('young');
+it('flies into newton, young, mendel, and rutherford now that all are open', () => {
+  const openStops: readonly [number, string][] = [
+    [2, 'newton'],
+    [3, 'young'],
+    [4, 'mendel'],
+    [5, 'rutherford'],
+  ];
+  for (const [index, id] of openStops) {
+    home.goTo(index);
+    home.enter();
+    expect(home.getState()).toEqual({ stop: index, entering: id });
+    home.arrive();
+    home.standAt(id as 'newton' | 'young' | 'mendel' | 'rutherford');
+    expect(STOPS[home.getState().stop]!.id).toBe(id);
+  }
 });
 
 it('stands in front of the experiment the visitor comes back from', () => {

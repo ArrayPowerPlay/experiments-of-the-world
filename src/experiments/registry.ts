@@ -10,4 +10,6 @@ export const PAGES: Record<ExperimentId, ComponentType> = {
   eratosthenes: lazy(() => import('./eratosthenes/EratosthenesPage').then((module) => ({ default: module.EratosthenesPage }))),
   newton: lazy(() => import('./newton/NewtonPage').then((module) => ({ default: module.NewtonPage }))),
   young: lazy(() => import('./young/YoungPage').then((module) => ({ default: module.YoungPage }))),
+  mendel: lazy(() => import('./mendel/MendelPage').then((module) => ({ default: module.MendelPage }))),
+  rutherford: lazy(() => import('./rutherford/RutherfordPage').then((module) => ({ default: module.RutherfordPage }))),
 };

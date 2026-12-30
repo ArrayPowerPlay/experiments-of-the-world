@@ -298,3 +298,47 @@ Verified via `search_web` on 2026-12-30. Primary papers were matched by DOI and 
 |---|---|---|
 | Visible spectrum overall: **380–700 nm** (NASA) / **~400–700 nm** (Britannica) | [NASA Science, Visible Light](https://science.nasa.gov/) (search redirect); Encyclopædia Britannica | Violet ~380–450 nm (shortest wavelength), green ~495–570 nm (eye peak ~550 nm), red ~620–700 nm (longest wavelength). |
 | Fraunhofer double-slit intensity: $I(\theta) = I_0 \cos^2\!\left(\frac{\pi d \sin\theta}{\lambda}\right) \left(\frac{\sin(\pi a \sin\theta / \lambda)}{\pi a \sin\theta / \lambda}\right)^2$ | OpenStax *University Physics Volume 3*, Ch. 4 (*Diffraction*) | Combines rapid two-slit interference ($\cos^2\alpha$, $\alpha = \pi d \sin\theta / \lambda$) with the single-slit diffraction envelope ($(\sin\beta / \beta)^2$, $\beta = \pi a \sin\theta / \lambda$). |
+
+
+## Mendel and the peas
+
+Verified via `search_web` on 2026-12-30.
+
+### History (EN / VI summary)
+- **EN:** Between 1856 and 1863, Gregor Mendel grew roughly 28,000 pea plants (*Pisum sativum*) in his monastery garden in Brünn (now Brno, Czech Republic). He presented *Versuche über Pflanzen-Hybriden* in two lectures in February and March 1865 and published it in 1866. His work was largely overlooked until 1900, when Hugo de Vries, Carl Correns, and Erich von Tschermak independently rediscovered it. In 1936, statistician Ronald Fisher analyzed Mendel's published counts and argued they fit theoretical 3:1 ratios surprisingly closely ("too good to be true"), sparking an ongoing debate about unconscious bias, experimental design, and data presentation rather than simple fraud.
+- **VI:** Từ năm 1856 đến 1863, Gregor Mendel trồng khoảng 28.000 cây đậu Hà Lan (*Pisum sativum*) trong vườn tu viện ở Brünn (nay là Brno, Cộng hoà Séc). Ông trình bày công trình *Versuche über Pflanzen-Hybriden* trong hai buổi họp tháng 2 và tháng 3 năm 1865 và đăng báo năm 1866. Công trình gần như bị lãng quên cho tới năm 1900, khi Hugo de Vries, Carl Correns và Erich von Tschermak độc lập tìm lại được. Năm 1936, nhà thống kê học Ronald Fisher phân tích các con số Mendel công bố và cho rằng chúng khớp tỉ lệ 3:1 gần đến mức khó tin, mở ra cuộc tranh luận kéo dài về thiên lệch vô thức, cách thiết kế thí nghiệm và cách trình bày số liệu.
+
+| Value or claim | Source | What the source says |
+|---|---|---|
+| Experiments 1856–1863, ~28,000 pea plants | [NHGRI / genome.gov](https://www.genome.gov/); [John Innes Centre](https://www.jic.ac.uk/) (search snippets) | Mendel cultivated and scored tens of thousands (~28,000) of *Pisum sativum* plants over roughly eight years in the monastery garden. |
+| Lectures Feb & Mar 1865; published 1866 (*Versuche über Pflanzen-Hybriden*) | [Electronic Scholarly Publishing](https://www.esp.org/); [Wikipedia](https://en.wikipedia.org/wiki/Experiments_on_Plant_Hybridization) | Read before the Natural History Society of Brünn in Feb–Mar 1865, printed in 1866. |
+| Seed colour (yellow vs green) F2 count: **6,022 yellow : 2,001 green** (total **8,023**, ratio **3.01 : 1**) from 258 plants | [NIH / PubMed Central](https://www.ncbi.nlm.nih.gov/pmc/) (search snippet quoting Mendel 1866) | Dominant yellow to recessive green cotyledon colour in F2. |
+| Seed shape (round vs wrinkled) F2 count: **5,474 round : 1,850 wrinkled** (total **7,324**, ratio **2.96 : 1**) | [Brown University](https://www.brown.edu/) (search snippet) | Dominant round to recessive wrinkled seed shape in F2. |
+| 1900 rediscovery by Hugo de Vries, Carl Correns, Erich von Tschermak | [Wikipedia, Gregor Mendel](https://en.wikipedia.org/wiki/Gregor_Mendel); [NIH / PMC](https://www.ncbi.nlm.nih.gov/pmc/) | Three European botanists independently rediscovered Mendel's laws in 1900, 16 years after his death (1884). |
+| 1936 Fisher controversy (*"Has Mendel's work been rediscovered?"*, *Annals of Science*) | [Wikipedia, Mendel–Fisher controversy](https://en.wikipedia.org/wiki/Mendel%E2%80%93Fisher_controversy); [University of Adelaide](https://www.adelaide.edu.au/) | Fisher applied chi-square tests and concluded Mendel's deviations from expected ratios were unusually small ("too good to be true"). Later authors (e.g. Sewall Wright, A.W.F. Edwards) debated unconscious bias, stopping rules, and progeny-test variance. |
+
+### Physics / genetics rule
+
+Each parent carries two discrete alleles (`Y` dominant yellow, `y` recessive green). Each gamete receives one allele chosen independently at random with probability 1/2 from each parent. Offspring phenotype is yellow for `YY`, `Yy`, or `yY`, and green for `yy`. Under blending inheritance (the imagined pre-Mendelian world), crossing yellow and green would produce an intermediate yellow-green colour that stays blended rather than reappearing pure green in F2.
+
+## Rutherford and the gold foil
+
+Verified via `search_web` on 2026-12-30.
+
+### History (EN / VI summary)
+- **EN:** In 1909, Hans Geiger and undergraduate Ernest Marsden, working under Ernest Rutherford at the University of Manchester, measured alpha particles reflected backward by thin metal foils (*Proceedings of the Royal Society* A, Vol. 82, pp. 495–500, July 1909). For a platinum reflector, roughly 1 in 8,000 incident alpha particles bounced back by more than 90°. This contradicted J.J. Thomson's "plum pudding" model, in which positive charge was spread smoothly across the whole atom. In May 1911, Rutherford published the nuclear model (*Philosophical Magazine*, Series 6, Vol. 21, pp. 669–688), deriving the scattering distribution proportional to $1/\sin^4(\theta/2)$. In 1913, Geiger and Marsden confirmed those laws in detail across metals and thicknesses. Decades later (Cambridge, 1936; printed 1938), Rutherford recalled the shock as firing a 15-inch shell at a piece of tissue paper and having it bounce back.
+- **VI:** Năm 1909, Hans Geiger và sinh viên Ernest Marsden, làm việc dưới sự hướng dẫn của Ernest Rutherford tại Đại học Manchester, đo các hạt alpha bị phản xạ ngược lại bởi các lá kim loại mỏng (*Proceedings of the Royal Society* A, Tập 82, tr. 495–500, tháng 7/1909). Với tấm bạch kim (platinum), cứ khoảng 8.000 hạt alpha bắn vào thì có chừng 1 hạt bật ngược hơn 90°. Kết quả này trái hẳn với mẫu "bánh mận" của J.J. Thomson, nơi điện tích dương trải đều khắp nguyên tử. Tháng 5/1911, Rutherford công bố mẫu nguyên tử có hạt nhân (*Philosophical Magazine*, Tập 21, tr. 669–688), suy ra quy luật phân bố tán xạ tỉ lệ với $1/\sin^4(\theta/2)$. Năm 1913, Geiger và Marsden đo đạc kiểm chứng chi tiết các quy luật đó. Nhiều năm sau (tại Cambridge năm 1936, in năm 1938), Rutherford ví cú sốc ấy giống như bắn một viên đạn pháo 15 inch vào tờ giấy lụa rồi nó bật ngược lại trúng mình.
+
+| Value or claim | Source | What the source says |
+|---|---|---|
+| Geiger & Marsden (1909), *"On a Diffuse Reflection of the α-Particles"*, *Proc. R. Soc.* A 82(557), pp. 495–500 (31 July 1909) | [UFRJ PDF snippet](https://www.ufrj.br/) & bibliographic records | Quotes: "about 1 in 8000 was reflected" off a platinum reflector under the described conditions. |
+| Rutherford (May 1911), *"The Scattering of α and β Particles by Matter and the Structure of the Atom"*, *Phil. Mag.* Series 6, Vol. 21, pp. 669–688 | [Wikipedia, Rutherford scattering](https://en.wikipedia.org/wiki/Rutherford_scattering); [University of Tübingen](https://www.uni-tuebingen.de/) | Proposed concentrated positive central charge (nucleus) and derived $1/\sin^4(\theta/2)$ scattering law. |
+| Geiger & Marsden (1913), *"The Laws of Deflexion of α Particles through Large Angles"*, *Phil. Mag.* | [Wikipedia, Rutherford scattering](https://en.wikipedia.org/wiki/Rutherford_scattering) | Verified dependence on angle, foil thickness, atomic weight, and alpha velocity. |
+| "15-inch shell at a piece of tissue paper" quote (1936 Cambridge lecture, published 1938 in *Background to Modern Science*) | [Internet Archive](https://archive.org/); [Today in Science](https://todayinsci.com/) | Rutherford recalled the 1909 backscattering as "almost as incredible as if you fired a 15-inch shell at a piece of tissue paper and it came back and hit you." |
+| Scale: atom radius ~ $10^{-10}$ m; gold nucleus radius ~ $7 \times 10^{-15}$ m (roughly 10,000–20,000× smaller in diameter) | [Wikipedia, Rutherford scattering](https://en.wikipedia.org/wiki/Rutherford_scattering) | Virtually all atomic mass sits inside a tiny dense core; the nucleus is drawn far larger than true scale in this simulation. |
+
+### Physics formula
+
+Classical hyperbolic Coulomb scattering of an alpha particle (charge $+2e$, mass $m_\alpha$) off a fixed gold nucleus (charge $+Ze$, $Z = 79$):
+$$\tan\!\left(\frac{\theta}{2}\right) = \frac{d_0}{2b}, \qquad d_0 = \frac{2 Z e^2}{4\pi\varepsilon_0 E_k}$$
+where $b$ is the impact parameter (sideways offset from the nucleus) and $d_0$ is the distance of closest approach for a head-on collision ($b = 0$, $\theta = 180^\circ$). Exact trajectory in polar coordinates $(r, \phi)$ follows the hyperbola with eccentricity $\varepsilon = \sqrt{1 + (2b/d_0)^2}$. For the imagined Thomson "plum pudding" sphere of uniform charge radius $R$, the maximum deflection from a single gold atom is tiny (a fraction of a degree), so alpha particles pass nearly straight through.

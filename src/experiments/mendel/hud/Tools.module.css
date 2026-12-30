@@ -1,0 +1,334 @@
+/*
+ * Walnut and brass tool bar for the Mendel and the Peas lesson, matching Young's style:
+ * manila paper readout tag on twine, compact genotype preset chips, batch-size selector,
+ * Pollinate / Breed F2 & Open pod buttons, and Start over button.
+ * Fits cleanly on desktop (1440×900) and mobile (390×844) without covering the pea pod or tray.
+ */
+.tools {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: minmax(15rem, 20rem) minmax(0, 60rem);
+  justify-content: center;
+  align-items: end;
+  column-gap: 0.9rem;
+  padding: 0 1rem max(calc(0.5rem + var(--story-strip, 0px)), env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+.tools > * {
+  pointer-events: auto;
+}
+
+.tools::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(5.2rem + var(--story-strip, 0px));
+  background: var(--wood-grain), linear-gradient(var(--walnut-light), var(--walnut) 55%);
+  border-top: 2px solid #9a6a40;
+  box-shadow: 0 -1px 0 var(--ink), 0 -8px 22px rgb(43 27 16 / 30%);
+  pointer-events: auto;
+}
+
+/* ---- Manila readout tag ---- */
+.tag {
+  --hole: 50%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  filter: drop-shadow(0 1px 1px rgb(43 27 16 / 45%)) drop-shadow(0 5px 9px rgb(43 27 16 / 32%));
+}
+
+.twine {
+  position: absolute;
+  bottom: calc(100% - 0.875rem);
+  left: calc(var(--hole) - 1.125rem);
+  z-index: 1;
+  width: 2.25rem;
+  fill: none;
+  stroke: var(--twine);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.paper {
+  --corner: 0.85rem;
+  padding: 0.92rem 0.72rem 0.36rem;
+  clip-path: polygon(
+    var(--corner) 0,
+    calc(100% - var(--corner)) 0,
+    100% var(--corner),
+    100% 100%,
+    0 100%,
+    0 var(--corner)
+  );
+  background:
+    radial-gradient(
+      circle at var(--hole) 0.42rem,
+      var(--walnut) 0 3px,
+      var(--brass) 3.5px 5.5px,
+      var(--brass-dark) 6px,
+      transparent 6.5px
+    ),
+    var(--paper-grain),
+    linear-gradient(var(--paper-light), var(--paper));
+}
+
+.readouts {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.55rem;
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.metric span {
+  font: 700 0.68rem/1.1 var(--font-engraved);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.metric output {
+  font-size: 0.96rem;
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.scaleNote {
+  margin: 0.22rem 0 0;
+  font-size: 0.64rem;
+  line-height: 1.15;
+  color: var(--ink-soft);
+}
+
+.scaleShort {
+  display: none;
+  margin: 0.14rem 0 0;
+  font-size: 0.62rem;
+  line-height: 1.1;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+/* ---- Main controls row ---- */
+.controls {
+  position: relative;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.48rem;
+  padding-bottom: 0.22rem;
+}
+
+.group,
+.actionGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.28rem;
+  flex: 0 0 auto;
+}
+
+.controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.34rem;
+  min-width: 40px;
+  height: 42px;
+  padding: 0 0.64rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink);
+  white-space: nowrap;
+  background: linear-gradient(170deg, var(--brass-light), var(--brass));
+  border: 1px solid rgb(43 27 16 / 40%);
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 rgb(255 244 214 / 65%), 0 2px 5px rgb(20 10 4 / 45%);
+  cursor: pointer;
+}
+
+.controls button:hover {
+  background: var(--brass-light);
+}
+
+.controls button:focus-visible {
+  outline: 3px solid #fff8e4;
+  outline-offset: 2px;
+}
+
+.chipBtn,
+.sizeBtn {
+  background: linear-gradient(180deg, #c9a672, #b18b52);
+  padding: 0 0.52rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.chipBtn[aria-pressed='true'],
+.sizeBtn[aria-pressed='true'] {
+  color: var(--on-copper);
+  border-color: var(--brass-light);
+  background: linear-gradient(var(--copper-light), var(--copper));
+  box-shadow: inset 0 0 0 1px var(--brass-light), 0 2px 5px rgb(20 10 4 / 55%);
+}
+
+.primaryBtn {
+  color: var(--on-copper);
+  border-color: var(--brass-light);
+  background: linear-gradient(var(--copper-light), var(--copper));
+}
+
+.secondaryBtn {
+  background: linear-gradient(170deg, var(--brass-light), var(--brass));
+}
+
+/* ---- Tablets ---- */
+@media (width < 1180px) {
+  .tools {
+    grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+    column-gap: 0.55rem;
+  }
+
+  .reset span {
+    display: none;
+  }
+
+  .reset {
+    width: 42px;
+    padding: 0;
+  }
+}
+
+/* ---- Narrow phones (< 700 px) ---- */
+@media (width < 700px) {
+  .tools {
+    grid-template-columns: 1fr;
+    gap: 0.22rem;
+    padding: 0 0.42rem max(calc(0.28rem + var(--story-strip, 0px)), env(safe-area-inset-bottom));
+  }
+
+  .tools::before {
+    height: calc(100% - 0.9rem);
+  }
+
+  .twine {
+    display: none;
+  }
+
+  .paper {
+    padding: 0.26rem 0.5rem 0.2rem;
+    background: var(--paper-grain), linear-gradient(var(--paper-light), var(--paper));
+  }
+
+  .readouts {
+    gap: 0.4rem;
+  }
+
+  .metric span {
+    font-size: 0.62rem;
+  }
+
+  .metric output {
+    font-size: 0.86rem;
+  }
+
+  .scaleNote {
+    display: none;
+  }
+
+  .scaleShort {
+    display: block;
+  }
+
+  .controls {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.24rem;
+    padding-bottom: 0.08rem;
+  }
+
+  .controls button {
+    height: 36px;
+    min-width: 34px;
+    padding: 0 0.44rem;
+    font-size: 0.72rem;
+  }
+
+  .actionGroup {
+    flex: 1 1 auto;
+  }
+
+  .actionGroup button {
+    flex: 1 1 auto;
+  }
+
+  .reset {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+  }
+
+  .reset span {
+    display: none;
+  }
+}
+
+/* ---- Short wide windows (phones held sideways, e.g. 844x390) ---- */
+@media (width >= 700px) and (max-height: 500px) {
+  .tools {
+    grid-template-columns: minmax(10rem, 12.5rem) minmax(0, 1fr);
+    column-gap: 0.38rem;
+    padding: 0 0.35rem max(calc(0.18rem + var(--story-strip, 0px)), env(safe-area-inset-bottom));
+  }
+
+  .tools::before {
+    height: calc(3.8rem + var(--story-strip, 0px));
+  }
+
+  .twine {
+    display: none;
+  }
+
+  .paper {
+    --corner: 0.65rem;
+    padding: 0.2rem 0.4rem 0.18rem;
+    background: var(--paper-grain), linear-gradient(var(--paper-light), var(--paper));
+  }
+
+  .metric span {
+    font-size: 0.58rem;
+  }
+
+  .metric output {
+    font-size: 0.76rem;
+  }
+
+  .scaleNote,
+  .scaleShort {
+    display: none;
+  }
+
+  .controls button {
+    height: 36px;
+    padding: 0 0.44rem;
+    font-size: 0.7rem;
+  }
+
+  .reset {
+    width: 36px;
+    padding: 0;
+  }
+
+  .reset span {
+    display: none;
+  }
+}

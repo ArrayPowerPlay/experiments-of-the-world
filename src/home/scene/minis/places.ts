@@ -50,6 +50,20 @@ import {
   TOOLS_PX as YOUNG_TOOLS_PX,
   homeView as youngHomeView,
 } from '../../../experiments/young/scene/camera/framing';
+import { BED as MENDEL_BED, TABLE_Y as MENDEL_TABLE_Y } from '../../../experiments/mendel/layout';
+import {
+  HOME as MENDEL_HOME,
+  KEEP_IN_VIEW as MENDEL_KEEP,
+  TOOLS_PX as MENDEL_TOOLS_PX,
+  homeView as mendelHomeView,
+} from '../../../experiments/mendel/scene/camera/framing';
+import { PLATE as RUTH_PLATE, SCREEN_HEIGHT as RUTH_SCREEN_H, TABLE_Y as RUTH_TABLE_Y } from '../../../experiments/rutherford/layout';
+import {
+  HOME as RUTH_HOME,
+  KEEP_IN_VIEW as RUTH_KEEP,
+  TOOLS_PX as RUTH_TOOLS_PX,
+  homeView as rutherfordHomeView,
+} from '../../../experiments/rutherford/scene/camera/framing';
 import type { ExperimentId } from '../../../router/routes';
 import type { Insets, Point, ScreenSize, ToolSizes } from '../../../scene/camera/framing';
 
@@ -104,10 +118,16 @@ const ERA_LIFT = -ERA_TABLE_Y;
 const GAL_LIFT = -GAL_TABLE_Y;
 const NEWTON_LIFT = -NEWTON_TABLE_Y;
 const YOUNG_LIFT = -YOUNG_TABLE_Y;
+const MENDEL_LIFT = -MENDEL_TABLE_Y;
+const RUTH_LIFT = -RUTH_TABLE_Y;
 /** Start sun position matching Newton's RoomLights rig. */
 const NEWTON_SUN: readonly [number, number, number] = [-22, 13.0, -0.3];
 /** Start key light direction matching Young's BenchLights rig. */
 const YOUNG_SUN: readonly [number, number, number] = [-9.5, 11.5, 9.0];
+/** Start key light direction matching Mendel's GardenLights rig. */
+const MENDEL_SUN: readonly [number, number, number] = [-11, 12.5, 9.5];
+/** Start key light direction matching Rutherford's LabLights rig. */
+const RUTH_SUN: readonly [number, number, number] = [-9.5, 11.0, 9.0];
 const NEWTON_PAD = NEWTON_ROOM.wall + NEWTON_SHELL.plinthPad;
 const DEG = Math.PI / 180;
 
@@ -203,6 +223,52 @@ export const MINIATURES: Record<ExperimentId, MiniaturePlace> = {
     homeView: (size, insets) => {
       const view = youngHomeView(size, insets);
       return { x: view.x, y: view.y + YOUNG_LIFT, z: view.z, distance: view.distance };
+    },
+  },
+  mendel: {
+    liftY: MENDEL_LIFT,
+    sun: [MENDEL_SUN[0], MENDEL_SUN[1] + MENDEL_LIFT, MENDEL_SUN[2]],
+    shadowScene: {
+      radius: 7.4,
+      bottom: 0,
+      top: 3.4 + MENDEL_LIFT,
+    },
+    home: MENDEL_HOME,
+    toolsPx: MENDEL_TOOLS_PX,
+    keepInView: MENDEL_KEEP,
+    span: {
+      xMin: MENDEL_BED.xMin,
+      xMax: MENDEL_BED.xMax,
+      zMin: MENDEL_BED.zMin,
+      zMax: MENDEL_BED.zMax,
+      height: 3.1 + MENDEL_LIFT,
+    },
+    homeView: (size, insets) => {
+      const view = mendelHomeView(size, insets);
+      return { x: view.x, y: view.y + MENDEL_LIFT, z: view.z, distance: view.distance };
+    },
+  },
+  rutherford: {
+    liftY: RUTH_LIFT,
+    sun: [RUTH_SUN[0], RUTH_SUN[1] + RUTH_LIFT, RUTH_SUN[2]],
+    shadowScene: {
+      radius: 6.8,
+      bottom: 0,
+      top: RUTH_SCREEN_H + 1.8 + RUTH_LIFT,
+    },
+    home: RUTH_HOME,
+    toolsPx: RUTH_TOOLS_PX,
+    keepInView: RUTH_KEEP,
+    span: {
+      xMin: -RUTH_PLATE.radius,
+      xMax: RUTH_PLATE.radius,
+      zMin: -RUTH_PLATE.radius,
+      zMax: RUTH_PLATE.radius,
+      height: RUTH_SCREEN_H + 1.4 + RUTH_LIFT,
+    },
+    homeView: (size, insets) => {
+      const view = rutherfordHomeView(size, insets);
+      return { x: view.x, y: view.y + RUTH_LIFT, z: view.z, distance: view.distance };
     },
   },
 };

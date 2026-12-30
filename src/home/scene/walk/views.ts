@@ -13,6 +13,10 @@ import * as newton from '../../../experiments/newton/scene/camera/framing';
 import { storyState as newtonStoryState } from '../../../experiments/newton/story/storyState';
 import * as young from '../../../experiments/young/scene/camera/framing';
 import { storyState as youngStoryState } from '../../../experiments/young/story/storyState';
+import * as mendel from '../../../experiments/mendel/scene/camera/framing';
+import { storyState as mendelStoryState } from '../../../experiments/mendel/story/storyState';
+import * as rutherford from '../../../experiments/rutherford/scene/camera/framing';
+import { storyState as rutherfordStoryState } from '../../../experiments/rutherford/story/storyState';
 import type { ExperimentId } from '../../../router/routes';
 import { FOV_DEG, fitView, insetsFor, viewShift, type Point, type ScreenSize } from '../../../scene/camera/framing';
 import { STOPS, type StopId } from '../../catalogue';
@@ -52,6 +56,8 @@ const SHAPES: Partial<Record<StopId, Shape>> = {
   galileo: { left: -7.2, right: 7.2, height: 15.8, front: 9.5 },
   newton: { left: -6.7, right: 6.7, height: 9.6, front: 2.8 },
   young: { left: -6.2, right: 5.8, height: 4.5, front: 3.2 },
+  mendel: { left: -5.8, right: 5.8, height: 4.2, front: 3.6 },
+  rutherford: { left: -5.4, right: 5.4, height: 3.8, front: 5.0 },
 };
 /** Covered dioramas at the size they have in the row. */
 const COVERED: Shape = { left: -8.8, right: 8.8, height: 11, front: 8.6 };
@@ -159,6 +165,18 @@ export function experimentView(id: ExperimentId, size: ScreenSize): View {
     const insets = insetsFor(size, open, own.TOOLS_PX);
     home = young.homeView(size, insets);
     direction = young.HOME;
+  } else if (id === 'mendel') {
+    open = mendelStoryState.getState().open;
+    own = mendel;
+    const insets = insetsFor(size, open, own.TOOLS_PX);
+    home = mendel.homeView(size, insets);
+    direction = mendel.HOME;
+  } else if (id === 'rutherford') {
+    open = rutherfordStoryState.getState().open;
+    own = rutherford;
+    const insets = insetsFor(size, open, own.TOOLS_PX);
+    home = rutherford.homeView(size, insets);
+    direction = rutherford.HOME;
   } else {
     const { third, distanceStadia } = eraStore.getState();
     open = storyState.getState().open;

@@ -3,7 +3,7 @@
  */
 
 /** Id of every experiment that has a page. */
-export const EXPERIMENTS = ['galileo', 'eratosthenes', 'newton', 'young'] as const;
+export const EXPERIMENTS = ['galileo', 'eratosthenes', 'newton', 'young', 'mendel', 'rutherford'] as const;
 export type ExperimentId = (typeof EXPERIMENTS)[number];
 
 /** A place in the site. */

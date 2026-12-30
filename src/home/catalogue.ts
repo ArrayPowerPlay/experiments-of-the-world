@@ -6,7 +6,7 @@ import type { Localized } from '../i18n';
 import type { ExperimentId } from '../router/routes';
 
 /** Every place in the row. */
-export type StopId = ExperimentId | 'newton' | 'young' | 'mendel' | 'rutherford';
+export type StopId = ExperimentId;
 
 /** One place in the row. */
 export interface Stop {
@@ -48,13 +48,13 @@ export const STOPS: readonly Stop[] = [
     question: { en: 'Can light and light make darkness?', vi: 'Ánh sáng cộng ánh sáng có thể thành bóng tối không?' },
   },
   {
-    id: 'mendel', opens: null, year: 1865,
+    id: 'mendel', opens: 'mendel', year: 1865,
     when: { en: '1865', vi: '1865' },
     title: { en: 'Mendel and the peas', vi: 'Mendel và đậu Hà Lan' },
     question: { en: 'Why does a grandchild look like a grandparent?', vi: 'Vì sao cháu lại giống ông bà?' },
   },
   {
-    id: 'rutherford', opens: null, year: 1909,
+    id: 'rutherford', opens: 'rutherford', year: 1909,
     when: { en: '1909', vi: '1909' },
     title: { en: 'Rutherford and the gold foil', vi: 'Rutherford và lá vàng' },
     question: { en: 'What is inside an atom?', vi: 'Bên trong nguyên tử có gì?' },

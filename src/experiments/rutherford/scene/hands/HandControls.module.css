@@ -1,0 +1,38 @@
+/* Visually hidden keyboard controls over the canvas, revealed only when focused by keyboard. */
+.controls {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 5;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  pointer-events: none;
+}
+
+.controls button,
+.controls input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.controls button:focus-visible,
+.controls input:focus-visible {
+  position: static;
+  width: auto;
+  height: 2rem;
+  padding: 0 0.65rem;
+  overflow: visible;
+  clip-path: none;
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--paper);
+  border: 0;
+  border-radius: 6px;
+  outline: 3px solid var(--brass-light);
+}

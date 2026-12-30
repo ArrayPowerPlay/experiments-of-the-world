@@ -56,7 +56,11 @@ describe('HomePage HUD', () => {
     await user.click(pegs[4]!);
     expect(homeStore.getState().stop).toBe(4);
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(STOPS[4]!.title.en);
-    expect(screen.getByRole('button', { name: 'Still being built' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Step inside' })).toBeEnabled();
+    await user.click(pegs[5]!);
+    expect(homeStore.getState().stop).toBe(5);
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(STOPS[5]!.title.en);
+    expect(screen.getByRole('button', { name: 'Step inside' })).toBeEnabled();
   });
 
   it('starts entering when clicking Step inside and fades the HUD while entering', async () => {
@@ -76,6 +80,8 @@ describe('HomePage HUD', () => {
     expect(within(dialog).getByRole('link', { name: /Galileo/i })).toHaveAttribute('href', '#/galileo');
     expect(within(dialog).getByRole('link', { name: /Newton/i })).toHaveAttribute('href', '#/newton');
     expect(within(dialog).getByRole('link', { name: /Young/i })).toHaveAttribute('href', '#/young');
+    expect(within(dialog).getByRole('link', { name: /Mendel/i })).toHaveAttribute('href', '#/mendel');
+    expect(within(dialog).getByRole('link', { name: /Rutherford/i })).toHaveAttribute('href', '#/rutherford');
 
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -96,6 +102,9 @@ describe('HomePage HUD', () => {
     await user.click(screen.getByRole('button', { name: 'Tiếng Việt' }));
     act(() => { homeStore.goTo(4); });
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(STOPS[4]!.title.vi);
-    expect(screen.getByRole('button', { name: 'Đang làm' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Bước vào' })).toBeEnabled();
+    act(() => { homeStore.goTo(5); });
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(STOPS[5]!.title.vi);
+    expect(screen.getByRole('button', { name: 'Bước vào' })).toBeEnabled();
   });
 });

@@ -36,7 +36,7 @@ test('opens the home page at /, #/ and unknown addresses without downloading Gal
   }
 
   // The rig itself (rigCore) is allowed: the miniature on the table is built from it.
-  expect(requested.filter((url) => /\/(GalileoPage|GalileoScene|NewtonPage|NewtonScene|YoungPage|YoungScene|Hud)-[^/]*\.js$/.test(url))).toEqual([]);
+  expect(requested.filter((url) => /\/(GalileoPage|GalileoScene|NewtonPage|NewtonScene|YoungPage|YoungScene|MendelPage|MendelScene|RutherfordPage|RutherfordScene|Hud)-[^/]*\.js$/.test(url))).toEqual([]);
 });
 
 test('walks along the table with buttons, timeline pegs, and arrow keys', async ({ page }) => {
@@ -107,13 +107,16 @@ test('steps inside Galileo, arrives at a working scene, and comes back standing 
   await expect(activeTitle(page)).toHaveText(GALILEO.title.en);
 });
 
-test('shows covered stops as still being built and prevents entering them', async ({ page }) => {
+test('opens Mendel and Rutherford from the home page row', async ({ page }) => {
   await openHome(page);
   await page.getByRole('button', { name: new RegExp(MENDEL.title.en) }).click();
   await expect(activeTitle(page)).toHaveText(MENDEL.title.en);
-  const waiting = page.getByRole('button', { name: HOME_TEXTS.stillBuilding.en });
-  await expect(waiting).toBeDisabled();
-  await expect(page.getByRole('button', { name: HOME_TEXTS.stepInside.en })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: HOME_TEXTS.stepInside.en })).toBeEnabled();
+
+  const RUTHERFORD = STOPS[5]!;
+  await page.getByRole('button', { name: new RegExp(RUTHERFORD.title.en) }).click();
+  await expect(activeTitle(page)).toHaveText(RUTHERFORD.title.en);
+  await expect(page.getByRole('button', { name: HOME_TEXTS.stepInside.en })).toBeEnabled();
 });
 
 test('shows the full chronological text list when WebGL is unavailable', async ({ page }) => {
