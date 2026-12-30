@@ -12,11 +12,12 @@ import { PlantBuilder } from '../../../../scene/life/plantBuilder';
 import { noise2 } from '../../../../scene/noise';
 import { CYPRESS_SPOTS, PINE_SPOTS, disposeInstanced } from './trees';
 import type { WindUniforms } from '../../../../scene/life/wind';
-import { createPlantMaterial, type PlantMotion } from '../../../../scene/life/windMaterial';
+import { createPlantMaterial, type PlantMotion, type PlantShadeHook } from '../../../../scene/life/windMaterial';
+import { CLOUD_SHADOW_GLSL, type CloudShadowUniforms } from './cloudShadows';
 
 /** Tall tufts stand in a short, dense under-layer, which hides the soil cheaply. */
-const TALL: TuftStyle = { count: 740, blades: 6, bent: true, halfWidth: 0.05, spread: 0.4, size: 0.25 };
-const SHORT: TuftStyle = { count: 4100, blades: 9, bent: false, halfWidth: 0.09, spread: 0.95, size: 0.13 };
+const TALL: TuftStyle = { count: 740, blades: 6, bent: true, halfWidth: 0.08, spread: 0.4, size: 0.27 };
+const SHORT: TuftStyle = { count: 4100, blades: 9, bent: false, halfWidth: 0.13, spread: 0.95, size: 0.145 };
 const FLOWER_COUNT = 100;
 /** One layer of the lawn. Widths and spread are shares of the tuft's height, `size` is that height in scene units. */
 interface TuftStyle {
@@ -146,15 +147,27 @@ function scatter(
 }
 
 /** Creates the lawn and its flowers. */
-export function createGrass(wind: WindUniforms): LifePart {
+export function createGrass(wind: WindUniforms, cloudShadow?: CloudShadowUniforms): LifePart {
   const object = new Group();
   object.name = 'grass';
   const trunks = [...CYPRESS_SPOTS, ...PINE_SPOTS];
   const free = (x: number, z: number): boolean => trunks.every(([tx, tz]) => Math.hypot(x - tx, z - tz) > 0.2);
 
+  const shadeHook: PlantShadeHook | undefined = cloudShadow
+    ? {
+      cacheKey: 'galileo-clouds-v1',
+      uniforms: {
+        uCloudTime: cloudShadow.uCloudTime,
+        uCloudStrength: cloudShadow.uCloudStrength,
+      },
+      glsl: CLOUD_SHADOW_GLSL,
+      apply: 'diffuseColor.rgb *= galileoCloudShadowFactor(vWorldXZ);',
+    }
+    : undefined;
+
   const [dark, mid, straw] = [new Color(PALETTE.grassDark), new Color(PALETTE.grass), new Color(PALETTE.grassLight)];
   const layers = [TALL, SHORT].map((style, i) => {
-    const layer = new InstancedMesh(buildTuft(style), createPlantMaterial(wind, GRASS_MOTION), style.count);
+    const layer = new InstancedMesh(buildTuft(style), createPlantMaterial(wind, GRASS_MOTION, shadeHook), style.count);
     const density = i === 0 ? tallDensity : grassDensity;
     const accept = (x: number, z: number, chance: number): boolean => chance < density(x, z) && free(x, z);
     scatter(layer, 71 + i, style.size, accept, (x, z, random) => {
@@ -165,7 +178,7 @@ export function createGrass(wind: WindUniforms): LifePart {
     return layer;
   });
 
-  const flowers = new InstancedMesh(buildFlower(), createPlantMaterial(wind, FLOWER_MOTION), FLOWER_COUNT);
+  const flowers = new InstancedMesh(buildFlower(), createPlantMaterial(wind, FLOWER_MOTION, shadeHook), FLOWER_COUNT);
   scatter(
     flowers,
     37,

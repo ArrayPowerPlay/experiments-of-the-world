@@ -66,48 +66,90 @@ export function birdPoseAt(index: number, t: number, out: BirdPose, detour = 0):
   return out;
 }
 
-/** Builds a bird 0.94 units across, flying towards +z: slim body, forked tail, pointed swept wings. */
+/** Builds a smooth sculpted bird 0.98 units across, flying towards +z: rounded body, forked tail, curved swept wings. */
 function buildBird(): BufferGeometry {
   const positions: number[] = [];
   const colors: number[] = [];
   const back = new Color(PALETTE.iron);
-  const belly = new Color(PALETTE.paper);
-  const wing = new Color(PALETTE.iron).lerp(new Color(PALETTE.stoneDark), 0.3);
-  const hand = wing.clone().lerp(back, 0.4);
-  /** Adds one triangle in one colour. */
-  const face = (c: Color, ...points: readonly (readonly [number, number, number])[]): void => {
-    for (const p of points) {
-      positions.push(...p);
-      colors.push(c.r, c.g, c.b);
-    }
+  const belly = new Color(PALETTE.paper).lerp(new Color(PALETTE.stoneLight), 0.25);
+  const wing = new Color(PALETTE.iron).lerp(new Color(PALETTE.stoneDark), 0.36);
+  const hand = wing.clone().lerp(back, 0.42);
+  const beak = new Color(PALETTE.woodDark);
+  /** Adds one triangle with per-vertex colours so tones blend softly across body and wings. */
+  const face = (
+    a: readonly [number, number, number], ca: Color,
+    b: readonly [number, number, number], cb: Color,
+    c: readonly [number, number, number], cc: Color,
+  ): void => {
+    positions.push(...a, ...b, ...c);
+    colors.push(ca.r, ca.g, ca.b, cb.r, cb.g, cb.b, cc.r, cc.g, cc.b);
   };
-  // Body: rings of eight points between beak and tail.
-  const rings = [[0.215, 0.002], [0.18, 0.011], [0.155, 0.026], [0.12, 0.028], [0.05, 0.04], [-0.06, 0.034], [-0.17, 0.012]] as const;
+  // Body: 10-sided smooth lofted rings from beak tip to tail base.
+  const sides = 10;
+  const rings = [
+    [0.24, 0.002, 0.002],
+    [0.20, 0.012, 0.011],
+    [0.16, 0.028, 0.024],
+    [0.10, 0.036, 0.033],
+    [0.02, 0.044, 0.038],
+    [-0.08, 0.035, 0.030],
+    [-0.19, 0.014, 0.012],
+  ] as const;
   for (let i = 0; i < rings.length - 1; i++) {
-    const [z0, r0] = rings[i] ?? [0, 0];
-    const [z1, r1] = rings[i + 1] ?? [0, 0];
-    for (let j = 0; j < 8; j++) {
-      const [a, b] = [(j / 8) * TAU, ((j + 1) / 8) * TAU];
-      const at = (angle: number, r: number, z: number) => [Math.cos(angle) * r, Math.sin(angle) * r, z] as const;
-      const c = j >= 4 ? belly : back;
-      face(c, at(a, r0, z0), at(b, r0, z0), at(b, r1, z1));
-      face(c, at(a, r0, z0), at(b, r1, z1), at(a, r1, z1));
+    const [z0, rx0, ry0] = rings[i] ?? [0, 0, 0];
+    const [z1, rx1, ry1] = rings[i + 1] ?? [0, 0, 0];
+    const bodyCol = (angle: number, ring: number) => {
+      if (ring === 0) return beak;
+      const lower = Math.sin(angle);
+      return lower < -0.15 ? belly : back.clone().lerp(wing, Math.max(0, 0.35 + lower * 0.25));
+    };
+    for (let j = 0; j < sides; j++) {
+      const [a, b] = [(j / sides) * TAU, ((j + 1) / sides) * TAU];
+      const at = (angle: number, rx: number, ry: number, z: number) =>
+        [Math.cos(angle) * rx, Math.sin(angle) * ry, z] as const;
+      const p0a = at(a, rx0, ry0, z0);
+      const p0b = at(b, rx0, ry0, z0);
+      const p1a = at(a, rx1, ry1, z1);
+      const p1b = at(b, rx1, ry1, z1);
+      const c0a = bodyCol(a, i);
+      const c0b = bodyCol(b, i);
+      const c1a = bodyCol(a, i + 1);
+      const c1b = bodyCol(b, i + 1);
+      face(p0a, c0a, p0b, c0b, p1b, c1b);
+      face(p0a, c0a, p1b, c1b, p1a, c1a);
     }
   }
   for (const s of [-1, 1]) {
-    // Half of the forked tail.
-    face(back, [0, 0.005, -0.14], [s * 0.016, 0.005, -0.14], [s * 0.07, 0.005, -0.3]);
-    face(back, [0, 0.005, -0.14], [s * 0.07, 0.005, -0.3], [0, 0.005, -0.23]);
-    /** A point of the flat, open wing. */
-    const at = (x: number, z: number) => [s * x, 0.02, z] as const;
-    // Broad inner wing, then a hand that narrows in a curve to the swept tip.
-    const [shoulder, wrist, inner, armpit] = [at(0.02, 0.09), at(0.17, 0.125), at(0.17, -0.045), at(0.02, -0.07)];
-    const [front, rear, tip] = [at(0.32, 0.06), at(0.3, -0.055), at(0.47, -0.09)];
-    face(wing, shoulder, wrist, inner);
-    face(wing, shoulder, inner, armpit);
-    face(hand, wrist, front, rear);
-    face(hand, wrist, rear, inner);
-    face(hand, front, tip, rear);
+    // Gently arched forked tail.
+    face([0, 0.008, -0.15], back, [s * 0.018, 0.008, -0.15], back, [s * 0.075, 0.012, -0.32], hand);
+    face([0, 0.008, -0.15], back, [s * 0.075, 0.012, -0.32], hand, [0, 0.01, -0.24], wing);
+    // Smoothly cambered wing: 5 curved ribs from shoulder out to swept tip.
+    const rib = (x: number, y: number, zLead: number, zTrail: number) => ({
+      lead: [s * x, y, zLead] as const,
+      mid: [s * x, y + 0.009, (zLead + zTrail) * 0.5 + 0.012] as const,
+      trail: [s * x, y - 0.002, zTrail] as const,
+    });
+    const ribs = [
+      rib(0.02, 0.018, 0.10, -0.075),
+      rib(0.11, 0.028, 0.125, -0.055),
+      rib(0.21, 0.032, 0.115, -0.042),
+      rib(0.34, 0.024, 0.055, -0.052),
+    ] as const;
+    const ribColors = [back, wing, wing, hand] as const;
+    for (let i = 0; i < ribs.length - 1; i++) {
+      const a = ribs[i]!;
+      const b = ribs[i + 1]!;
+      const ca = ribColors[i]!;
+      const cb = ribColors[i + 1]!;
+      face(a.lead, ca, b.lead, cb, b.mid, cb);
+      face(a.lead, ca, b.mid, cb, a.mid, ca);
+      face(a.mid, ca, b.mid, cb, b.trail, cb);
+      face(a.mid, ca, b.trail, cb, a.trail, ca);
+    }
+    const last = ribs[ribs.length - 1]!;
+    const tip = [s * 0.49, 0.012, -0.095] as const;
+    face(last.lead, hand, tip, back, last.mid, hand);
+    face(last.mid, hand, tip, back, last.trail, hand);
   }
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
@@ -136,8 +178,8 @@ export function createBirds(): LifePart {
   const geometry = buildBird();
   const flap = new InstancedBufferAttribute(new Float32Array(BIRDS * 2), 2).setUsage(DynamicDrawUsage);
   geometry.setAttribute('aFlap', flap);
-  // Flat shading recomputes the light from the bent wing, so each beat catches the sun.
-  const material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: DoubleSide, flatShading: true });
+  // Smooth shading across the curved wing and rounded torso avoids a folded-paper look.
+  const material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: DoubleSide, flatShading: false });
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec2 aFlap;')

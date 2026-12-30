@@ -13,15 +13,15 @@ import { objectParts, prepareObject, tieParts } from '../objects/library';
 import { isBusy } from './warmUpRule';
 
 /** Quiet time after the scene appears before the first step, and pause between steps, ms. */
-const START_MS = 2500;
-const PAUSE_MS = 250;
+const START_MS = 400;
+const PAUSE_MS = 60;
 /** Painting time in one go, ms. The last small step is still finished, so a piece can take slightly more. */
-const PAINT_MS = 4;
+const PAINT_MS = 6;
 /**
  * Longest wait for an idle moment, ms: before a new step, and between the small pieces of one step. The second is short,
  * because a slow machine is never idle and an object needs a few hundred pieces.
  */
-const PATIENCE_MS = { newStep: 4000, nextPiece: 40 };
+const PATIENCE_MS = { newStep: 1000, nextPiece: 30 };
 
 /** Runs `step` when the browser has nothing better to do, or after `patienceMs` at the latest; returns the function that cancels it. */
 function whenIdle(step: () => void, patienceMs: number): () => void {

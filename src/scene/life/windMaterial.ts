@@ -73,19 +73,42 @@ float leafFlecks() {
   return mix(leaf * 1.25, 0.9, blur);
 }`;
 
+/** Optional fragment shading hook for effects such as drifting cloud shadows on a lawn. */
+export interface PlantShadeHook {
+  readonly cacheKey: string;
+  readonly uniforms: Record<string, { value: unknown }>;
+  /** Extra GLSL declarations inserted into the fragment shader `#include <common>`. */
+  readonly glsl: string;
+  /** Expression run inside `#include <color_fragment>` that may multiply `diffuseColor.rgb` using `vWorldXZ`. */
+  readonly apply: string;
+}
+
 /** Adds the wind to a material's vertex shader. */
-function addWind(material: Material, wind: WindUniforms, motion: PlantMotion, foliageLight: boolean): void {
+function addWind(
+  material: Material,
+  wind: WindUniforms,
+  motion: PlantMotion,
+  foliageLight: boolean,
+  shadeHook?: PlantShadeHook,
+): void {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, wind);
+    if (shadeHook) Object.assign(shader.uniforms, shadeHook.uniforms);
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>\nattribute vec2 aSway;\nvarying float vGust;\nvarying vec4 vFleck;\n${windGlsl}`)
+      .replace('#include <common>', `#include <common>\nattribute vec2 aSway;\nvarying float vGust;\nvarying vec4 vFleck;${shadeHook ? '\nvarying vec2 vWorldXZ;' : ''}\n${windGlsl}`)
       .replace('#include <begin_vertex>', bendGlsl(motion));
+    if (shadeHook) {
+      shader.vertexShader = shader.vertexShader.replace(
+        '#include <worldpos_vertex>',
+        `#include <worldpos_vertex>\nvec4 windWorldPos = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\n  windWorldPos = instanceMatrix * windWorldPos;\n#endif\nwindWorldPos = modelMatrix * windWorldPos;\nvWorldXZ = windWorldPos.xz;`,
+      );
+    }
     if (!foliageLight) return;
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying float vGust;\nvarying vec4 vFleck;\n${FLECK_GLSL}`)
+      .replace('#include <common>', `#include <common>\nvarying float vGust;\nvarying vec4 vFleck;${shadeHook ? `\nvarying vec2 vWorldXZ;\n${shadeHook.glsl}` : ''}\n${FLECK_GLSL}`)
       .replace(
         '#include <color_fragment>',
-        `#include <color_fragment>\ndiffuseColor.rgb *= 1.0 + ${motion.sheen.toFixed(3)} * (smoothstep(0.25, 0.85, vGust) - 0.35);\ndiffuseColor.rgb *= leafFlecks();`,
+        `#include <color_fragment>\ndiffuseColor.rgb *= 1.0 + ${motion.sheen.toFixed(3)} * (smoothstep(0.25, 0.85, vGust) - 0.35);\ndiffuseColor.rgb *= leafFlecks();${shadeHook ? `\n${shadeHook.apply}` : ''}`,
       )
       // Leaves are lit by the volume they belong to, so the back of a leaf must not flip the normal.
       .replace(
@@ -107,13 +130,17 @@ function addWind(material: Material, wind: WindUniforms, motion: PlantMotion, fo
 #endif`,
       );
   };
-  material.customProgramCacheKey = () => `wind:${foliageLight}:${JSON.stringify(motion)}`;
+  material.customProgramCacheKey = () => `wind:${foliageLight}:${shadeHook?.cacheKey ?? 'plain'}:${JSON.stringify(motion)}`;
 }
 
 /** A leafy, vertex-coloured material that sways, with soft light through the leaves. */
-export function createPlantMaterial(wind: WindUniforms, motion: PlantMotion): MeshStandardMaterial {
+export function createPlantMaterial(
+  wind: WindUniforms,
+  motion: PlantMotion,
+  shadeHook?: PlantShadeHook,
+): MeshStandardMaterial {
   const material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, side: DoubleSide });
-  addWind(material, wind, motion, true);
+  addWind(material, wind, motion, true, shadeHook);
   return material;
 }
 

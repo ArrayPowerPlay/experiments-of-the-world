@@ -4,6 +4,7 @@ import { plazaDistance } from '../ground/groundPlan';
 import { BEAM_END_X, TOWER } from '../../layout';
 import { birdPoseAt, createBirdPose, type BirdPose } from './birds';
 import { CLOUDS, cloudMomentAt, cloudVeil, createCloudMoment, type CloudMoment } from './clouds';
+import { CLOUD_SHADOW_MAX_DEPTH, cloudShadowFactorAt } from './cloudShadows';
 import { grassDensity, isDropArea } from './grass';
 import { IMAGINED_BOX } from '../imagined/places';
 
@@ -72,6 +73,23 @@ describe('birds beside the imagined world', () => {
       }
       expect(passed).toBeGreaterThan(20);
     }
+  });
+});
+
+describe('cloud shadows', () => {
+  it('stay within subtle bounds, move smoothly with time, and fade cleanly to 1 when strength is 0', () => {
+    let sawShade = false;
+    let prev = cloudShadowFactorAt(0, 0, 0, 1);
+    for (let t = 0.25; t <= 120; t += 0.25) {
+      const value = cloudShadowFactorAt(0, 0, t, 1);
+      expect(value).toBeGreaterThanOrEqual(1 - CLOUD_SHADOW_MAX_DEPTH - 1e-6);
+      expect(value).toBeLessThanOrEqual(1);
+      expect(Math.abs(value - prev)).toBeLessThan(0.03);
+      if (value < 0.92) sawShade = true;
+      prev = value;
+    }
+    expect(sawShade).toBe(true);
+    expect(cloudShadowFactorAt(0, 0, 20, 0)).toBe(1);
   });
 });
 

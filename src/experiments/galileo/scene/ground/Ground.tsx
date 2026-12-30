@@ -11,6 +11,7 @@ import { LIMESTONE, WALNUT } from '../../../../scene/textures/surfaces';
 import { Table } from '../../../../scene/table/Table';
 import { BASE_RADIUS, TABLE_Y } from '../../layout';
 import { applyGroundWipe, type GroundWipeUniforms } from '../places/groundWipe';
+import type { CloudShadowUniforms } from '../life/cloudShadows';
 import {
   buildContactShade, buildPlate, buildRim, buildSoilEdge, buildSoilSurface, buildStones,
 } from './groundGeometry';
@@ -70,10 +71,12 @@ export function Ground({
   table = true,
   baseParts = true,
   wipe,
+  cloudShadow,
 }: {
   table?: boolean;
   baseParts?: boolean;
   wipe?: GroundWipeUniforms;
+  cloudShadow?: CloudShadowUniforms;
 }) {
   const gl = useThree((state) => state.gl);
   const textures = useMemo(() => bakeGround(gl), [gl]);
@@ -86,10 +89,10 @@ export function Ground({
 
   useEffect(() => {
     if (!wipe) return;
-    if (soilMatRef.current) applyGroundWipe(soilMatRef.current, wipe);
+    if (soilMatRef.current) applyGroundWipe(soilMatRef.current, wipe, cloudShadow);
     if (edgeMatRef.current) applyGroundWipe(edgeMatRef.current, wipe);
-    if (stonesMatRef.current) applyGroundWipe(stonesMatRef.current, wipe);
-  }, [wipe]);
+    if (stonesMatRef.current) applyGroundWipe(stonesMatRef.current, wipe, cloudShadow);
+  }, [wipe, cloudShadow]);
 
   return (
     <group name="ground">

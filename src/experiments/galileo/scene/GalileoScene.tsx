@@ -21,6 +21,7 @@ import { buildContactShade, buildPlate, buildRim } from './ground/groundGeometry
 import { BRASS_PLATE } from './ground/groundSurfaces';
 import { ImaginedWorld } from './imagined/ImaginedWorld';
 import { Life } from './life/Life';
+import { createCloudShadowUniforms } from './life/cloudShadows';
 import { releaseSharedMaterials } from './objects/library';
 import { createGroundWipeUniforms, updateGroundWipe } from './places/groundWipe';
 import { getFrozenTransition, setBracePose, setPlaceTransitioning } from './places/placeRuntime';
@@ -152,6 +153,7 @@ function PlaceStage() {
   const marsSkyOpacityRef = useRef(1);
 
   const earthWipe = useMemo(() => createGroundWipeUniforms(), []);
+  const earthCloudShadow = useMemo(() => createCloudShadowUniforms(), []);
   const moonWipe = useMemo(() => createGroundWipeUniforms(), []);
   const marsWipe = useMemo(() => createGroundWipeUniforms(), []);
 
@@ -294,11 +296,11 @@ function PlaceStage() {
 
       {mounted.earth && (
         <group name="place-earth">
-          <Ground table={false} baseParts={false} wipe={earthWipe} />
+          <Ground table={false} baseParts={false} wipe={earthWipe} cloudShadow={earthCloudShadow} />
           <group ref={earthTowerRef} name="earth-tower-fold">
             <Tower />
           </group>
-          <Life propsScaleRef={earthPropsScaleRef} airOpacityRef={earthAirOpacityRef} />
+          <Life propsScaleRef={earthPropsScaleRef} airOpacityRef={earthAirOpacityRef} cloudShadow={earthCloudShadow} />
         </group>
       )}
 

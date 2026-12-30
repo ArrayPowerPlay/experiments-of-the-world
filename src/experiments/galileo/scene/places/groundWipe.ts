@@ -5,6 +5,7 @@
  */
 import { Vector2, type MeshStandardMaterial } from 'three';
 import { MAST } from '../../layout';
+import { CLOUD_SHADOW_GLSL, type CloudShadowUniforms } from '../life/cloudShadows';
 
 /** Shared uniforms mutated inside `useFrame` without triggering React re-renders. */
 export interface GroundWipeUniforms {
@@ -38,16 +39,25 @@ export function updateGroundWipe(
 }
 
 /**
- * Patches a `MeshStandardMaterial` so fragments are cleanly clipped against a circle around the mast.
+ * Patches a `MeshStandardMaterial` so fragments are cleanly clipped against a circle around the mast,
+ * and optionally tinted by soft drifting cloud shadows when `cloudShadow` is supplied.
  * When `uWipeEnabled` is 0, nothing is discarded and lighting/shadows are untouched.
  */
-export function applyGroundWipe(material: MeshStandardMaterial, uniforms: GroundWipeUniforms): void {
-  material.customProgramCacheKey = () => 'galileo-ground-wipe-v1';
+export function applyGroundWipe(
+  material: MeshStandardMaterial,
+  uniforms: GroundWipeUniforms,
+  cloudShadow?: CloudShadowUniforms,
+): void {
+  material.customProgramCacheKey = () => (cloudShadow ? 'galileo-ground-wipe-clouds-v1' : 'galileo-ground-wipe-v1');
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uWipeCenter = uniforms.uWipeCenter;
     shader.uniforms.uWipeRadius = uniforms.uWipeRadius;
     shader.uniforms.uWipeInvert = uniforms.uWipeInvert;
     shader.uniforms.uWipeEnabled = uniforms.uWipeEnabled;
+    if (cloudShadow) {
+      shader.uniforms.uCloudTime = cloudShadow.uCloudTime;
+      shader.uniforms.uCloudStrength = cloudShadow.uCloudStrength;
+    }
 
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -74,7 +84,7 @@ uniform vec2 uWipeCenter;
 uniform float uWipeRadius;
 uniform float uWipeInvert;
 uniform float uWipeEnabled;
-varying vec2 vWipeXZ;`,
+varying vec2 vWipeXZ;${cloudShadow ? `\n${CLOUD_SHADOW_GLSL}` : ''}`,
       )
       .replace(
         '#include <clipping_planes_fragment>',
@@ -88,6 +98,13 @@ if (uWipeEnabled > 0.5) {
   }
 }`,
       );
+    if (cloudShadow) {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+diffuseColor.rgb *= galileoCloudShadowFactor(vWipeXZ);`,
+      );
+    }
   };
   material.needsUpdate = true;
 }

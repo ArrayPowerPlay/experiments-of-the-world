@@ -8,6 +8,7 @@ import { useEffect, useLayoutEffect, useMemo, useSyncExternalStore, type RefObje
 import { Group, Mesh, type MeshStandardMaterial, type ShaderMaterial } from 'three';
 import { createBirds } from './birds';
 import { createClouds } from './clouds';
+import { updateCloudShadowUniforms, type CloudShadowUniforms } from './cloudShadows';
 import { createDust } from './dust';
 import { createGrass } from './grass';
 import type { LifeFrame, LifePart } from '../../../../scene/life/lifePart';
@@ -36,14 +37,16 @@ class LivingDiorama {
   private readonly wind = createWindUniforms();
   private readonly phases = createWindPhases();
   private readonly trees = createTrees(this.wind);
-  private readonly grass = createGrass(this.wind);
+  private readonly grass: LifePart;
   private readonly clouds = createClouds();
   private readonly dust = createDust();
   private readonly birds = createBirds();
-  private readonly parts: readonly LifePart[] = [this.trees, this.grass, this.clouds, this.dust, this.birds];
+  private readonly parts: readonly LifePart[];
   private readonly frame: { time: number; camera: LifeFrame['camera'] | null } = { time: START_TIME, camera: null };
 
-  constructor() {
+  constructor(private readonly cloudShadow?: CloudShadowUniforms) {
+    this.grass = createGrass(this.wind, cloudShadow);
+    this.parts = [this.trees, this.grass, this.clouds, this.dust, this.birds];
     this.group.name = 'life';
     this.propsGroup.name = 'life-props';
     this.airGroup.name = 'life-air';
@@ -65,6 +68,7 @@ class LivingDiorama {
     this.frame.camera = camera;
     this.wind.uWindSway.value = reducedMotion ? REDUCED_SWAY : 1;
     applyWind(this.wind, windPhasesAt(this.frame.time, this.phases));
+    if (this.cloudShadow) updateCloudShadowUniforms(this.cloudShadow, this.frame.time, airOpacity);
     for (const part of this.parts) part.update?.(this.frame as LifeFrame);
 
     // Only trees and grass fold during place transitions; clouds, birds, and sun dust fade out before the ground changes.
@@ -122,14 +126,15 @@ function LifeRunner({
 
 /** Clouds, grass, trees, sun dust and birds. `atSeconds` freezes one moment; `live=false` stops per-frame work. */
 export function Life({
-  atSeconds, live = true, propsScaleRef, airOpacityRef,
+  atSeconds, live = true, propsScaleRef, airOpacityRef, cloudShadow,
 }: {
   atSeconds?: number;
   live?: boolean;
   propsScaleRef?: RefObject<number>;
   airOpacityRef?: RefObject<number>;
+  cloudShadow?: CloudShadowUniforms;
 }) {
-  const living = useMemo(() => new LivingDiorama(), []);
+  const living = useMemo(() => new LivingDiorama(cloudShadow), [cloudShadow]);
   const camera = useThree((state) => state.camera);
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, () => window.matchMedia(REDUCED_MOTION).matches);
   useLayoutEffect(() => {
