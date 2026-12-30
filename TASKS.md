@@ -12,7 +12,8 @@ Bản hiện tại đẹp nhưng chưa cho người xem thấy điều bất ng�
 Chủ dự án đã duyệt hình trang chủ và cho đưa các phần này lên web.
 **Cập nhật 2026-12-26:** chủ dự án đã duyệt mục 3B và thành phố thứ ba, cho đưa lên web sau khi bỏ các góc máy định sẵn.
 **Cập nhật 2026-12-30:** đã hoàn tất code, test, ảnh chụp và push commit `a8eb61a` cho bài **5.2 Newton và lăng kính** và bài **5.3 Young và hai khe** (kèm sa bàn trang chủ và `StaticMerge`). Cả hai đang chờ chủ dự án duyệt hình và chuyển động.
-**Cập nhật 2026-12-30 (tiếp):** đã hoàn tất code, test, ảnh chụp v1/v2 (đã tự mở xem và sửa lỗi z-fighting, cắt quỹ đạo trong kính lúp, badge `IMAGINED` trên mobile 390 px, vị trí hạt pha màu trong khay) và E2E desktop cho cả bài **5.4 Mendel và đậu Hà Lan** lẫn bài **5.5 Rutherford và lá vàng** (kèm hai sa bàn trang chủ). **Chưa commit/push**, đang chờ chủ dự án duyệt.
+**Cập nhật 2026-12-30 (tiếp):** đã hoàn tất code, test, ảnh chụp v1/v2 (đã tự mở xem và sửa lỗi z-fighting, cắt quỹ đạo trong kính lúp, badge `IMAGINED` trên mobile 390 px, vị trí hạt pha màu trong khay) và push commit `a489286` cho bài **5.4 Mendel và đậu Hà Lan** lẫn bài **5.5 Rutherford và lá vàng** (kèm hai sa bàn trang chủ). Đang chờ chủ dự án duyệt.
+**Cập nhật 2026-12-30 (sửa lỗi nhỏ):** đã thêm cảnh bay ra khi quay về trang chủ, bóng mây trôi trên cỏ/nền đá bài Galileo, cỏ dày hơn, chim mượt hơn, tăng tốc vẽ nền vật thả (`WarmUp`), làm rõ bóng lúc trưa bài Eratosthenes và thu gọn thanh dụng cụ xoay ngang, sửa E2E bỏ qua tấm đoán trên mobile cho Mendel/Rutherford (đã chạy pass).
 
 **Làm tiếp, theo thứ tự:**
 1. Chủ dự án xem và duyệt hình/chuyển động bài **5.2 Newton**, **5.3 Young**, **5.4 Mendel** và **5.5 Rutherford** (trên web hoặc máy thật để đánh giá thêm độ mượt FPS).
@@ -47,10 +48,10 @@ Mục tiêu là có thứ để chủ dự án xem sớm. Chưa làm trang chủ
 
 Còn yếu, không cản việc duyệt, sửa khi tiện:
 - [ ] Chưa đo độ mượt trên máy có card đồ hoạ thật và trên điện thoại thật
-- [ ] Mây chưa đổ bóng xuống cỏ. Nhìn thật gần thì cỏ mỏng, chim giống giấy gấp
+- [x] Mây đổ bóng mềm trôi trên cỏ và nền đá (`cloudShadows.ts`), cỏ dày hơn khi nhìn gần, chim mượt hơn không còn kiểu giấy gấp (`flatShading: false`, thân/cánh cong) — đã kiểm chứng ảnh 1440×900 và `budget.test.ts` (2026-12-30)
 - [x] Bóng mờ của lông vũ và bóng bàn hơi nhạt trên nền đá sáng (2026-12-25: đậm hơn, bốn vật kia giữ nguyên)
-- [ ] Chọn vật mới ngay khi vừa mở trang có thể khựng một nhịp
-- [x] Điện thoại xoay ngang: dòng gợi ý che đỉnh tháp (hết từ mục 3A, lời nhắc đã chuyển sang bảng câu chuyện; xem lại ảnh 2026-12-25)
+- [x] Chọn vật mới ngay khi vừa mở trang bớt khựng (`WarmUp.tsx`: giảm thời gian chờ bắt đầu từ 2500 → 400 ms, nghỉ 250 → 60 ms, ngân sách vẽ 4 → 6 ms) (2026-12-30)
+- [x] Điện thoại xoay ngang: dòng gợi ý che đỉnh tháp (hết từ mục 3A, lời nhắc đã chuyển sang bảng câu chuyện; xem lại ảnh 2026-2025)
 
 ## 3. Hoàn thiện bài Galileo
 
@@ -116,7 +117,8 @@ Còn yếu, chủ dự án giao em tự soát và sửa nếu cần (2026-12-24)
 - [x] Kiểm chứng năm của sáu bài (`docs/sources.md`). Eratosthenes chỉ ghi "thế kỷ 3 TCN" vì không ai biết năm đo
 - [x] E2E trang chủ và toàn bộ bài thử cũ, máy tính và điện thoại (2026-12-25)
 - [x] Chủ dự án duyệt hình và chuyển động (2026-12-25)
-- [ ] Còn yếu: chưa có cảnh bay ra khi quay về trang chủ; chưa đo được độ mượt trên máy thật; điện thoại xoay ngang bay vào hầu như không gần hơn
+- [x] Cảnh bay ra khi quay về trang chủ (`homeStore.returnTo`, `App.tsx`, `Journey`, `HomeSession`) — đã kiểm chứng unit test và E2E `home.spec.ts` desktop (2026-12-30)
+- [ ] Còn yếu: chưa đo được độ mượt trên máy thật; điện thoại xoay ngang (844×390) khi tấm câu chuyện mở mặc định vẫn chỉ còn 115 px chiều cao nên camera không bay gần hơn cho tới khi thu gọn câu chuyện
 
 ## 5. Các thí nghiệm tiếp theo (làm sau mục 3A)
 Mỗi bài: hình và thao tác trước, chủ dự án duyệt, rồi mới viết nội dung. Thao tác chính đã chốt trong `CLAUDE.md`;
@@ -162,7 +164,7 @@ cảnh và thử thách ở dưới là **(đề xuất)**, hỏi chủ dự án
 - [x] Đường nối hai bài ở bước cuối, và nút về trang chủ trên mọi bài
 
 **Còn yếu, biết trước**
-- [ ] Điện thoại xoay ngang (844x390): cảnh nhỏ. Điện thoại dọc: bóng lúc trưa rất ngắn, phải nhìn miếng vàng và con số
+- [x] Điện thoại dọc: bóng lúc trưa đậm hơn và có vạch đánh dấu đầu bóng rõ trên nền đá (`AngleWedges.tsx`). Điện thoại xoay ngang (844×390): giảm thanh dụng cụ xuống 74 px và biên trên `TOP_Y` xuống 6.65 — đã xem lại ảnh (2026-12-30). Còn hạn chế chung: khung tấm câu chuyện dùng chung vẫn giữ cảnh gọn ở `height < 560`
 - [x] Đoàn lạc đà đứng yên (giờ cử động nhẹ đầu, đuôi). Mặt đĩa ghi "≈ 62,5" ở 4.000 stadion (đã bỏ dấu "≈")
 - [x] Điện thoại xoay ngang: phải cuộn mới thấy đủ ba câu trả lời; hai nhãn dưới thanh "Mặt trời giữa trưa" dính vào nhau
 
@@ -192,7 +194,7 @@ cảnh và thử thách ở dưới là **(đề xuất)**, hỏi chủ dự án
 - [x] Thử thách: làm hạt xanh biến mất rồi hiện lại ở đời sau; đếm đủ nhiều (≥64) để thấy gần 3:1
 - [x] Kiểm chứng: số hạt Mendel đếm được (6.022 vàng : 2.001 xanh, 5.474 tròn : 1.850 nhăn), năm trình bày (1865) và năm in (1866), tranh luận Fisher 1936 (ghi vào `docs/sources.md`)
 - [x] Sa bàn nhỏ ở trang chủ
-- [ ] **DỪNG**: chủ dự án duyệt hình và chuyển động (chưa đo FPS máy thật; chưa chạy riêng E2E mobile)
+- [ ] **DỪNG**: chủ dự án duyệt hình và chuyển động (chưa đo FPS máy thật; đã sửa E2E mobile và chạy pass 2026-12-30)
 
 ### 5.5 Rutherford và lá vàng
 - [x] Phép tính: tán xạ Coulomb, góc lệch theo khoảng cách ngắm. So kiểu "bánh mận" với kiểu có hạt nhân
@@ -202,7 +204,7 @@ cảnh và thử thách ở dưới là **(đề xuất)**, hỏi chủ dự án
 - [x] Kiểm chứng: vai trò của Geiger và Marsden (1909, 1913), tỉ lệ phản xạ ~1/8.000 ở tấm bạch kim (1909), bài 1911 của Rutherford, câu ví đạn 15 inch và tờ giấy lụa (ghi vào `docs/sources.md`)
 - [x] Ghi rõ trên trang: hạt nhân được vẽ to hơn thật rất nhiều
 - [x] Sa bàn nhỏ ở trang chủ
-- [ ] **DỪNG**: chủ dự án duyệt hình và chuyển động (chưa đo FPS máy thật; chưa chạy riêng E2E mobile)
+- [ ] **DỪNG**: chủ dự án duyệt hình và chuyển động (chưa đo FPS máy thật; đã sửa E2E mobile và chạy pass 2026-12-30)
 
 ### Chung cho mỗi bài
 - [ ] Trước khi code, viết ra ba câu và cho chủ dự án xem: người xem tưởng gì, thấy gì bất ngờ, điều đó đổi thế giới ra sao

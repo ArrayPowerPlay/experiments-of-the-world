@@ -26,12 +26,13 @@ const NOON_WIDTH_DEG = 3;
 const THREAD = 0.028;
 const BESIDE = 0.05;
 
-/** Dark wash over the real shadow: how strong, and how high above the floor. */
-const WASH = { color: '#33241c', opacity: 0.45, lift: 0.008 } as const;
+/** Dark wash and end tick over the real shadow so short noon shadows remain readable on narrow phones. */
+const WASH = { color: '#1f140d', opacity: 0.72, lift: 0.01 } as const;
+const END_TICK = { color: '#2b1a0e', thickness: 0.032, overhang: 0.07, lift: 0.013 } as const;
 
 /**
  * Deepens the real shadows, which are pale on pale stone. The wash covers exactly the shadow band of the lath, from the foot to
- * `shadowTip`; without it the shadow of the light is still there and has the same size (measured in pictures).
+ * `shadowTip`, and adds a crisp dark end-tick across the lane so even short midday shadows stand out clearly on mobile screens.
  */
 class ShadowWash {
   readonly group = new Group();
@@ -39,28 +40,42 @@ class ShadowWash {
   private readonly ink = new MeshBasicMaterial({
     color: WASH.color, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
   });
+  private readonly tickInk = new MeshBasicMaterial({
+    color: END_TICK.color, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
+  });
   private readonly bands = [0, 1, 2].map(() => new Mesh(this.plane, this.ink));
+  private readonly ticks = [0, 1, 2].map(() => new Mesh(this.plane, this.tickInk));
 
-  /** One band per stick. */
+  /** One band and one end-tick per stick. */
   constructor() {
     this.ink.opacity = WASH.opacity;
-    this.group.add(...this.bands);
+    this.tickInk.opacity = 0.9;
+    this.group.add(...this.bands, ...this.ticks);
   }
 
-  /** Lays band `index` over the shadow of the stick at `place`. */
+  /** Lays band and end-tick `index` over the shadow of the stick at `place`. */
   update(index: number, place: GroundPlace, shadowDeg: number, shown = true): void {
     const band = this.bands[index]!;
+    const tick = this.ticks[index]!;
     const [x, y] = shadowTip(place, shadowDeg);
-    band.visible = shown && shadowDeg !== 0;
+    const visible = shown && shadowDeg !== 0;
+    band.visible = visible;
+    tick.visible = visible;
+    if (!visible) return;
     band.position.set((place.x + x) / 2 - Math.sin(place.tiltRad) * WASH.lift, (place.y + y) / 2 + Math.cos(place.tiltRad) * WASH.lift, STICK.z);
     band.rotation.z = place.tiltRad;
     band.scale.set(Math.max(1e-6, Math.hypot(x - place.x, y - place.y)), 1, 2 * HALF_DEPTH);
+
+    tick.position.set(x - Math.sin(place.tiltRad) * END_TICK.lift, y + Math.cos(place.tiltRad) * END_TICK.lift, STICK.z);
+    tick.rotation.z = place.tiltRad;
+    tick.scale.set(END_TICK.thickness, 1, 2 * (HALF_DEPTH + END_TICK.overhang));
   }
 
   /** Frees everything on the graphics card. */
   dispose(): void {
     this.plane.dispose();
     this.ink.dispose();
+    this.tickInk.dispose();
   }
 }
 

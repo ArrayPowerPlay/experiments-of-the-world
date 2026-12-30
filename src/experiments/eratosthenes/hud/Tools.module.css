@@ -404,16 +404,16 @@
   }
 }
 
-/* ---- Short wide windows (phones held sideways, e.g. 844x390): rail <= 83 px ---- */
+/* ---- Short wide windows (phones held sideways, e.g. 844x390): rail <= 74 px ---- */
 @media (width >= 700px) and (max-height: 500px) {
   .tools {
     grid-template-columns: minmax(0, 10.5rem) minmax(0, 1fr) minmax(0, 10.5rem);
     column-gap: 0.5rem;
-    padding: 0 0.5rem max(calc(0.1875rem + var(--story-strip, 0px)), env(safe-area-inset-bottom));
+    padding: 0 0.5rem max(calc(0.125rem + var(--story-strip, 0px)), env(safe-area-inset-bottom));
   }
 
   .tools::before {
-    height: calc(4.75rem + var(--story-strip, 0px));
+    height: calc(4.375rem + var(--story-strip, 0px));
   }
 
   .twine {

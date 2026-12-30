@@ -22,7 +22,7 @@ const BASE_LEFT_X = -6.65;
 /** Right edge (Syene, well, and sun arc). */
 const RIGHT_X = 7.3;
 /** Top edge (sun ball at the top of the arc). */
-const TOP_Y = 7.0;
+const TOP_Y = 6.65;
 /** Bottom edge (well bottom and slab cut). */
 const BOTTOM_Y = -3.9;
 /** Top of the flat-Earth sun (radius 0.26 + longest spike 0.16 + breathing room). */
@@ -73,7 +73,7 @@ export function thirdPoints({ width }: ScreenSize): readonly Point[] {
 }
 
 /** Height of the tools with their tags, measured in the page (narrow < 700 px, wide, low <= 500 px tall). */
-export const TOOLS_PX: ToolSizes = { narrow: 256, wide: 120, low: 82 };
+export const TOOLS_PX: ToolSizes = { narrow: 256, wide: 120, low: 74 };
 
 /** How far the visitor may turn and move the view. */
 export const YAW_RANGE = { min: -0.9, max: 0.9 } as const;
