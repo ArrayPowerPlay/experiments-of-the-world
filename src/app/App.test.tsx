@@ -69,5 +69,12 @@ describe('App', () => {
       expect(homeStore.getState().stop).toBe(STOPS.findIndex((stop) => stop.opens === 'galileo'));
       expect(homeStore.getState().entering).toBeNull();
     });
+
+    await userEvent.click(screen.getByRole('link', { name: 'Home' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Home row' }, LAZY)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(homeStore.getState().stop).toBe(STOPS.findIndex((stop) => stop.opens === 'galileo'));
+      expect(homeStore.getState().returning).toBe(true);
+    });
   }, 2 * LAZY.timeout);
 });

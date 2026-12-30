@@ -3,7 +3,9 @@
  * One object per scene; never React state, because it changes with every picture.
  */
 import { createContext, useContext } from 'react';
+import type { ExperimentId } from '../../../router/routes';
 import { FOV_DEG, type ScreenSize } from '../../../scene/camera/framing';
+import { STOPS } from '../../catalogue';
 import { homeStore } from '../../homeStore';
 import { stopX } from '../../layout';
 import { Journey } from './journey';
@@ -16,7 +18,7 @@ const BACK_Z = 12;
 
 /** The moving state of one home scene. */
 export class HomeSession {
-  readonly journey = new Journey(homeStore.getState().stop);
+  readonly journey: Journey;
   /** Stop under the pointer, or -1. */
   hoveredStop = -1;
   /** The view and the light of this frame. */
@@ -26,10 +28,21 @@ export class HomeSession {
   egypt = 0;
   /** Half width of the visible row while standing. */
   halfWidth = 30;
+  private exiting: ExperimentId | null;
+  private readonly exitStop: number;
   private readonly rowLight = createLightState();
   private readonly goalLight = createLightState();
   private readonly calmQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   private timeS = 0;
+
+  constructor() {
+    const { stop, returning } = homeStore.getState();
+    const startStop = STOPS[stop];
+    const shouldFlyOut = returning && startStop?.opens != null && !this.calmQuery.matches;
+    this.exiting = shouldFlyOut ? startStop.opens : null;
+    this.exitStop = stop;
+    this.journey = new Journey(stop, shouldFlyOut);
+  }
 
   /** Seconds this scene has been alive. */
   readonly now = (): number => this.timeS;
@@ -41,9 +54,17 @@ export class HomeSession {
 
   /** Moves everything by one frame. */
   readonly advance = (deltaS: number): void => {
-    const { stop, entering } = homeStore.getState();
+    const { stop, entering, returning } = homeStore.getState();
     this.timeS += Math.min(deltaS, 0.1);
     this.journey.step(deltaS, { goal: stop, entering: entering !== null, calm: this.calm, hovered: this.hoveredStop === stop });
+    if (this.exiting !== null) {
+      if (entering !== null || stop !== this.exitStop || !returning) {
+        this.exiting = null;
+      } else if (this.journey.flight <= 0) {
+        this.exiting = null;
+        homeStore.arrive();
+      }
+    }
   };
 
   /** Works out view and light for the present window. */
@@ -55,10 +76,11 @@ export class HomeSession {
     // A fast walk is seen from a little farther away: a quarter more covers it. The size stays the same while walking.
     this.halfWidth = Math.min(36, 1.25 * (standing.distance + BACK_Z) * HALF_FOV_TAN * (size.width / size.height));
     this.egypt = egyptShare(position);
-    if (entering !== null && flight > 0) {
-      this.view = flyView(row, experimentView(entering, size), flight);
+    const flightId = entering ?? this.exiting;
+    if (flightId !== null && flight > 0) {
+      this.view = flyView(row, experimentView(flightId, size), flight);
       lightOfRow(position, this.halfWidth, this.rowLight);
-      lightOfExperiment(entering, this.goalLight);
+      lightOfExperiment(flightId, this.goalLight);
       mixLight(this.rowLight, this.goalLight, flight, this.light);
       this.egypt += (this.goalLight.front - this.egypt) * flight;
     } else {

@@ -11,6 +11,8 @@ export interface HomeState {
   stop: number;
   /** The experiment the camera is flying into, or null. While flying nothing else can be chosen. */
   entering: ExperimentId | null;
+  /** True right after coming back from an experiment so the home camera flies back out to the row. */
+  returning: boolean;
 }
 
 /** Public shape of the store. All methods can be passed around without `this`. */
@@ -26,17 +28,19 @@ export interface HomeStore {
   arrive: () => void;
   /** Stands in front of an experiment at once, for a visitor who comes back from it. */
   standAt: (id: ExperimentId) => void;
+  /** Stands in front of an experiment and asks the home scene to fly smoothly back out to the row. */
+  returnTo: (id: ExperimentId) => void;
 }
 
 /** Creates an independent row, at its oldest experiment. */
 export function createHomeStore(): HomeStore {
-  let state: HomeState = { stop: 0, entering: null };
+  let state: HomeState = { stop: 0, entering: null, returning: false };
   const listeners = new Set<() => void>();
 
   /** Merges a change and tells the listeners, unless nothing is different. */
   const set = (change: Partial<HomeState>): void => {
     const next = { ...state, ...change };
-    if (next.stop === state.stop && next.entering === state.entering) return;
+    if (next.stop === state.stop && next.entering === state.entering && next.returning === state.returning) return;
     state = next;
     listeners.forEach((listener) => listener());
   };
@@ -49,13 +53,14 @@ export function createHomeStore(): HomeStore {
     },
     goTo: (stop) => {
       if (state.entering !== null || !Number.isFinite(stop)) return;
-      set({ stop: Math.min(STOPS.length - 1, Math.max(0, Math.round(stop))) });
+      set({ stop: Math.min(STOPS.length - 1, Math.max(0, Math.round(stop))), returning: false });
     },
     enter: () => {
-      if (state.entering === null) set({ entering: STOPS[state.stop]!.opens });
+      if (state.entering === null) set({ entering: STOPS[state.stop]!.opens, returning: false });
     },
-    arrive: () => set({ entering: null }),
-    standAt: (id) => set({ stop: STOPS.findIndex((stop) => stop.opens === id), entering: null }),
+    arrive: () => set({ entering: null, returning: false }),
+    standAt: (id) => set({ stop: STOPS.findIndex((stop) => stop.opens === id), entering: null, returning: false }),
+    returnTo: (id) => set({ stop: STOPS.findIndex((stop) => stop.opens === id), entering: null, returning: true }),
   };
 }
 

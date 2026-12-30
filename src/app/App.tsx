@@ -1,11 +1,12 @@
 /** The application shell: keeps the document language in step and shows the page of the current address. */
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { Notice } from '../components/Notice';
 import { PAGES } from '../experiments/registry';
 import { homeStore } from '../home/homeStore';
 import { useI18n } from '../i18n';
 import { Loading } from '../page/Loading';
+import type { Route } from '../router/routes';
 import { useRoute } from '../router/useRoute';
 
 const HomePage = lazy(() => import('../home/HomePage').then((module) => ({ default: module.HomePage })));
@@ -14,6 +15,7 @@ const HomePage = lazy(() => import('../home/HomePage').then((module) => ({ defau
 export function App() {
   const { language, t } = useI18n();
   const { page } = useRoute();
+  const prevPageRef = useRef<Route['page'] | null>(null);
   const Page = page === 'home' ? HomePage : PAGES[page];
 
   useEffect(() => {
@@ -21,8 +23,14 @@ export function App() {
   }, [language]);
 
   useEffect(() => {
-    if (page === 'home') homeStore.arrive();
-    else homeStore.standAt(page);
+    const prevPage = prevPageRef.current;
+    prevPageRef.current = page;
+    if (page === 'home') {
+      if (prevPage !== null && prevPage !== 'home') homeStore.returnTo(prevPage);
+      else homeStore.arrive();
+    } else {
+      homeStore.standAt(page);
+    }
   }, [page]);
 
   return (

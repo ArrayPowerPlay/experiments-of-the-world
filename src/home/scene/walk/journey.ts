@@ -62,11 +62,12 @@ export class Journey {
   private fade = 1;
   private calmArrival = false;
 
-  /** Stands still at a stop. */
-  constructor(stop: number) {
+  /** Stands still at a stop, or starts at the end of a flight when `startFlown` is true (for flying back out). */
+  constructor(stop: number, startFlown = false) {
     this.lead = createSpring(stop);
     this.body = createSpring(stop);
     this.goal = stop;
+    this.flownS = startFlown ? FLIGHT_S : 0;
   }
 
   /** Place in the row; whole numbers are stops. */

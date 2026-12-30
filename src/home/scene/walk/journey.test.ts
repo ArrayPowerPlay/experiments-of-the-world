@@ -102,6 +102,25 @@ describe('the flight', () => {
     expect(journey.flight).toBe(0);
     expect(journey.arrived).toBe(true);
   });
+
+  it('flies smoothly back out from an experiment when started at the end of a flight', () => {
+    const journey = new Journey(1, true);
+    expect(journey.flight).toBe(1);
+    const shares: number[] = [];
+    for (let i = 0; i < FLIGHT_S / FRAME_S + 2; i++) {
+      journey.step(FRAME_S, wish(1, { entering: false }));
+      shares.push(journey.flight);
+    }
+    expect(shares[1]).toBeGreaterThan(0.999);
+    expect(shares.at(-1)).toBe(0);
+    shares.forEach((share, i) => expect(share).toBeLessThanOrEqual(shares[i - 1] ?? 1));
+  });
+
+  it('snaps back to the row at once when returning with less motion', () => {
+    const journey = new Journey(1, true);
+    journey.step(FRAME_S, wish(1, { entering: false, calm: true }));
+    expect(journey.flight).toBe(0);
+  });
 });
 
 describe('less motion', () => {
