@@ -11,10 +11,12 @@ Bản hiện tại đẹp nhưng chưa cho người xem thấy điều bất ng�
 **Cập nhật 2026-12-25:** phần chữ bài Eratosthenes đã lên web. Chủ dự án giao cho chọn: đã làm ba thử thách, đường nối hai bài, và **trang chủ (mục 4)**.
 Chủ dự án đã duyệt hình trang chủ và cho đưa các phần này lên web.
 **Cập nhật 2026-12-26:** chủ dự án đã duyệt mục 3B và thành phố thứ ba, cho đưa lên web sau khi bỏ các góc máy định sẵn.
+**Cập nhật 2026-12-30:** đã hoàn tất code, test, ảnh chụp và push commit `a8eb61a` cho bài **5.2 Newton và lăng kính** và bài **5.3 Young và hai khe** (kèm sa bàn trang chủ và `StaticMerge`). Cả hai đang chờ chủ dự án duyệt hình và chuyển động.
 
 **Làm tiếp, theo thứ tự:**
-1. Bài 5.2 Newton (đang làm). Chủ dự án giao cho chọn các chỗ (đề xuất).
-2. Commit và push: hỏi lại mỗi lần.
+1. Chủ dự án xem và duyệt hình/chuyển động bài **5.2 Newton** và **5.3 Young** (trên web hoặc máy thật để đánh giá thêm độ mượt FPS).
+2. Bài **5.4 Mendel và đậu Hà Lan** (rồi **5.5 Rutherford và lá vàng**).
+3. Commit và push: hỏi lại mỗi lần.
 
 ## 0. Chốt với chủ dự án trước khi code
 - [x] Tên repo, 3D, song ngữ, tham gia trực tiếp, làm một bài trước
